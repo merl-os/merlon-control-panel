@@ -6,6 +6,7 @@
 #include <KFormat>
 #include <KLocalizedString>
 #include <KOSRelease>
+#include <KSharedConfig>
 #include <KUser>
 #include <QClipboard>
 #include <QDir>
@@ -179,6 +180,26 @@ QVariantList SystemInfo::softwareSpecs() const
     return specs;
 }
 
+namespace
+{
+QUrl pictureOf(const QString &path, bool dark)
+{
+    const QFileInfo file(path);
+    if (file.isFile()) {
+        return QUrl::fromLocalFile(path);
+    }
+    // Plasma's own wallpapers are folders with the same picture in several sizes.
+    const QStringList folders = dark ? QStringList{u"images_dark"_s, u"images"_s} : QStringList{u"images"_s};
+    for (const QString &folder : folders) {
+        const auto pictures = QDir(path + u"/contents/"_s + folder).entryInfoList(QDir::Files, QDir::Size | QDir::Reversed);
+        if (file.isDir() && !pictures.isEmpty()) {
+            return QUrl::fromLocalFile(pictures.first().filePath());
+        }
+    }
+    return {};
+}
+}
+
 QUrl SystemInfo::wallpaper(bool dark) const
 {
     // Written by plasmashell. There may be several containments: panels, other screens or
@@ -188,21 +209,19 @@ QUrl SystemInfo::wallpaper(bool dark) const
     const auto ids = containments.groupList();
     for (const QString &id : ids) {
         const QString image = containments.group(id).group(u"Wallpaper"_s).group(u"org.kde.image"_s).group(u"General"_s).readEntry("Image");
-        const QString path = image.startsWith("file:"_L1) ? QUrl(image).toLocalFile() : image;
-        const QFileInfo file(path);
-        if (file.isFile()) {
-            return QUrl::fromLocalFile(path);
-        }
-        // Plasma's own wallpapers are folders with the same picture in several sizes.
-        const QStringList folders = dark ? QStringList{u"images_dark"_s, u"images"_s} : QStringList{u"images"_s};
-        for (const QString &folder : folders) {
-            const auto pictures = QDir(path + u"/contents/"_s + folder).entryInfoList(QDir::Files, QDir::Size | QDir::Reversed);
-            if (file.isDir() && !pictures.isEmpty()) {
-                return QUrl::fromLocalFile(pictures.first().filePath());
-            }
+        const QUrl picture = pictureOf(image.startsWith("file:"_L1) ? QUrl(image).toLocalFile() : image, dark);
+        if (!picture.isEmpty()) {
+            return picture;
         }
     }
-    return {};
+    // Never changed: the one of the global theme.
+    const QString theme = KSharedConfig::openConfig(u"kdeglobals"_s)->group(u"KDE"_s).readEntry("LookAndFeelPackage", u"org.kde.breeze.desktop"_s);
+    const QString defaults = QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"plasma/look-and-feel/"_s + theme + u"/contents/defaults"_s);
+    const QString name = KConfig(defaults, KConfig::SimpleConfig).group(u"Wallpaper"_s).readEntry("Image");
+    if (defaults.isEmpty() || name.isEmpty()) {
+        return {};
+    }
+    return pictureOf(QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"wallpapers/"_s + name, QStandardPaths::LocateDirectory), dark);
 }
 
 void SystemInfo::copy(const QString &text) const

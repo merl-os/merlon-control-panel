@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Description": "Low title bar with wide buttons and rounded corners",
+        "Description[es]": "Barra de título baja, con botones anchos y esquinas redondeadas",
+        "EnabledByDefault": true,
+        "Id": "org.plasmacenter.decoration",
+        "Name": "PlasmaCenter",
+        "Version": "0.1.0"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "recommendedBorderSize": "None"
+    }
+}

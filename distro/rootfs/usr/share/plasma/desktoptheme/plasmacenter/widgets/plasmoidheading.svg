@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="329" viewBox="0 0 260 329">
+<style id="current-color-scheme" type="text/css">
+.ColorScheme-Text { color:#1b1b1b; }
+.ColorScheme-Background { color:#f3f3f3; }
+.ColorScheme-ViewBackground { color:#ffffff; }
+.ColorScheme-Highlight { color:#0067c0; }
+.ColorScheme-NeutralText { color:#9d5d00; }
+.ColorScheme-PositiveText { color:#0f7b0f; }
+</style>
+<rect id="hint-stretch-borders" x="200" y="0" width="1" height="1" fill="none"/>
+<g id="header-topleft" transform="translate(0 5)"><rect width="8" height="8" fill="#000" fill-opacity="0"/></g>
+<g id="header-topright" transform="translate(0 17)"><rect width="8" height="8" fill="#000" fill-opacity="0"/><g transform="translate(8 0) scale(-1 1)"></g></g>
+<g id="header-bottomleft" transform="translate(0 29)"><rect width="8" height="8" fill="#000" fill-opacity="0"/><g transform="translate(0 8) scale(1 -1)"></g></g>
+<g id="header-bottomright" transform="translate(0 41)"><rect width="8" height="8" fill="#000" fill-opacity="0"/><g transform="translate(8 8) scale(-1 -1)"></g></g>
+<g id="header-top" transform="translate(0 53)"><rect width="16" height="8" fill="#000" fill-opacity="0"/></g>
+<g id="header-bottom" transform="translate(0 65)"><rect width="16" height="8" fill="#000" fill-opacity="0"/></g>
+<g id="header-left" transform="translate(0 77)"><rect width="8" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="header-right" transform="translate(0 97)"><rect width="8" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="header-center" transform="translate(0 117)"><rect width="16" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="footer-topleft" transform="translate(0 137)"><rect width="8" height="8" fill="#000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 7A7 0 0 0 1 7 0H8V8H0Z"/></g>
+<g id="footer-topright" transform="translate(0 149)"><rect width="8" height="8" fill="#000" fill-opacity="0"/><g transform="translate(8 0) scale(-1 1)"><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 7A7 0 0 0 1 7 0H8V8H0Z"/></g></g>
+<g id="footer-bottomleft" transform="translate(0 161)"><rect width="8" height="8" fill="#000" fill-opacity="0"/><g transform="translate(0 8) scale(1 -1)"><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 7A7 7 0 0 1 7 0H8V8H0Z"/></g></g>
+<g id="footer-bottomright" transform="translate(0 173)"><rect width="8" height="8" fill="#000" fill-opacity="0"/><g transform="translate(8 8) scale(-1 -1)"><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 7A7 7 0 0 1 7 0H8V8H0Z"/></g></g>
+<g id="footer-top" transform="translate(0 185)"><rect width="16" height="8" fill="#000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 0H16V8H0Z"/></g>
+<g id="footer-bottom" transform="translate(0 197)"><rect width="16" height="8" fill="#000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 0H16V8H0Z"/></g>
+<g id="footer-left" transform="translate(0 209)"><rect width="8" height="16" fill="#000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 0H8V16H0Z"/></g>
+<g id="footer-right" transform="translate(0 229)"><rect width="8" height="16" fill="#000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 0H8V16H0Z"/></g>
+<g id="footer-center" transform="translate(0 249)"><rect width="16" height="16" fill="#000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.04" d="M0 0H16V16H0Z"/></g>
+<rect id="hint-top-margin" x="200" y="269" width="10" height="7" fill="none"/>
+<rect id="hint-bottom-margin" x="200" y="280" width="10" height="7" fill="none"/>
+<rect id="hint-left-margin" x="200" y="291" width="7" height="10" fill="none"/>
+<rect id="hint-right-margin" x="200" y="305" width="7" height="10" fill="none"/>
+</svg>

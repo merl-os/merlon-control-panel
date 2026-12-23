@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Id": "PlasmaCenter",
+        "Name": "Silk",
+        "Name[es]": "Seda"
+    }
+}

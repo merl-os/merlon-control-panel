@@ -1,0 +1,163 @@
+# Paquetes de la distribución. Se crean con: scripts/dev.sh rpm
+#
+#   plasmacenter            la aplicación de ajustes
+#   plasmacenter-desktop    tema: colores, iconos, estilo, ventanas, menú Inicio y fondos
+#   selawik-fonts           fuente de la interfaz, con su propia licencia
+#   plasmacenter-defaults   lo anterior como valores de serie de todas las cuentas
+
+# TODO: el proyecto aún no tiene licencia. Al elegirla, ponerla aquí y añadir su texto.
+%global project_license LicenseRef-Undecided
+# %%{version} cambia al declarar el paquete de la fuente, que lleva la suya.
+%global app_version 0.1.0
+
+Name:           plasmacenter
+Version:        %{app_version}
+Release:        1%{?dist}
+Summary:        Settings application for Plasma
+
+License:        %{project_license} AND MIT
+Source0:        %{name}-%{version}.tar.gz
+
+BuildRequires:  cmake >= 3.22
+BuildRequires:  desktop-file-utils
+BuildRequires:  extra-cmake-modules
+BuildRequires:  gcc-c++
+BuildRequires:  gettext
+BuildRequires:  ninja-build
+BuildRequires:  python3
+BuildRequires:  fontpackages-filesystem
+BuildRequires:  cmake(KDecoration3)
+BuildRequires:  cmake(KF6Config)
+BuildRequires:  cmake(KF6CoreAddons)
+BuildRequires:  cmake(KF6Crash)
+BuildRequires:  cmake(KF6DBusAddons)
+BuildRequires:  cmake(KF6I18n)
+BuildRequires:  cmake(KF6IconThemes)
+BuildRequires:  cmake(KF6KCMUtils)
+BuildRequires:  cmake(KF6Kirigami)
+BuildRequires:  cmake(Qt6Core)
+BuildRequires:  cmake(Qt6Quick)
+BuildRequires:  cmake(Qt6QuickWidgets)
+# For the tests.
+BuildRequires:  appstream
+BuildRequires:  breeze-icon-theme
+BuildRequires:  kf6-qqc2-desktop-style
+
+Requires:       kf6-kirigami
+Requires:       kf6-qqc2-desktop-style
+Requires:       plasma-workspace
+
+%description
+Settings application for KDE Plasma with the layout of a modern control panel:
+a sidebar with sections and pages made of cards. It shows the modules of System
+Settings that are installed.
+
+%package desktop
+Summary:        Desktop theme with a centered taskbar and a Start menu
+License:        %{project_license} AND MIT
+Requires:       breeze-cursor-theme
+Requires:       breeze-icon-theme
+Requires:       kf6-kirigami-addons
+Requires:       plasma-breeze
+Requires:       plasma-desktop
+Requires:       plasma-workspace
+Recommends:     %{name}%{?_isa} = %{version}-%{release}
+
+%description desktop
+Global themes, light and dark, for KDE Plasma: color schemes, icons, Plasma
+style, window decoration, wallpapers, taskbar and Start menu. The icons are from
+Fluent System Icons, under the MIT license.
+
+%package -n selawik-fonts
+Summary:        Open replacement for the Segoe UI typeface
+Version:        1.01
+License:        OFL-1.1-RFN
+URL:            https://github.com/microsoft/Selawik
+BuildArch:      noarch
+Requires:       fontpackages-filesystem
+
+%description -n selawik-fonts
+Sans-serif typeface that is metric compatible with Segoe UI, in five weights.
+The files are the ones that its authors published, without changes.
+
+%package defaults
+Summary:        PlasmaCenter as the default look of every account
+License:        %{project_license}
+BuildArch:      noarch
+Requires:       %{name} = %{app_version}-%{release}
+Requires:       %{name}-desktop = %{app_version}-%{release}
+Requires:       selawik-fonts
+Requires:       cascadia-mono-fonts
+Requires:       google-noto-color-emoji-fonts
+Requires:       google-noto-sans-mono-vf-fonts
+Requires:       google-noto-sans-vf-fonts
+Requires:       google-noto-serif-vf-fonts
+Requires:       plasma-login-manager
+Requires(post): dconf
+Requires(postun): dconf
+
+%description defaults
+Default settings of the distribution: theme, fonts, text smoothing, taskbar and
+backgrounds of the lock and login screens. What each user chooses prevails.
+
+%prep
+%autosetup
+
+%build
+%cmake -G Ninja
+%cmake_build
+
+%install
+%cmake_install
+DESTDIR=%{buildroot} cmake --install %{_vpath_builddir} --component distro
+%find_lang %{name}
+%find_lang plasma_applet_org.plasmacenter.startmenu
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
+%ctest
+
+%files -f %{name}.lang
+%{_bindir}/%{name}
+%{_datadir}/applications/%{name}.desktop
+%dir %{_datadir}/licenses/%{name}
+%license %{_datadir}/licenses/%{name}/fluentui-system-icons.txt
+
+%files desktop -f plasma_applet_org.plasmacenter.startmenu.lang
+%license distro/icons/LICENSE
+%{_datadir}/color-schemes/PlasmaCenter*.colors
+%{_datadir}/icons/PlasmaCenter/
+%{_datadir}/icons/PlasmaCenter-dark/
+%{_datadir}/icons/hicolor/scalable/apps/start-here-plasmacenter.svg
+%{_datadir}/plasma/desktoptheme/plasmacenter/
+%{_datadir}/plasma/layout-templates/org.plasmacenter.taskbar/
+%{_datadir}/plasma/look-and-feel/org.plasmacenter.dark/
+%{_datadir}/plasma/look-and-feel/org.plasmacenter.light/
+%{_datadir}/plasma/plasmoids/org.plasmacenter.startmenu/
+%{_datadir}/wallpapers/PlasmaCenter/
+%{_libdir}/qt6/plugins/org.kde.kdecoration3/org.plasmacenter.decoration.so
+
+%files -n selawik-fonts
+%license %{_datadir}/fonts/selawik/LICENSE.txt
+%dir %{_datadir}/fonts/selawik
+%{_datadir}/fonts/selawik/*.ttf
+
+%files defaults
+%config(noreplace) %{_sysconfdir}/dconf/db/distro.d/30-text-rendering
+%config(noreplace) %{_sysconfdir}/fonts/conf.d/54-windows-like-fonts.conf
+%config(noreplace) %{_sysconfdir}/xdg/kdeglobals
+%config(noreplace) %{_sysconfdir}/xdg/kicker-extra-favoritesrc
+%config(noreplace) %{_sysconfdir}/xdg/kscreenlockerrc
+%config(noreplace) %{_sysconfdir}/xdg/kwinrc
+%config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/text-rendering.sh
+%{_prefix}/lib/plasmalogin/plasmalogin.conf.d/50-plasmacenter.conf
+
+%post defaults
+dconf update || :
+
+%postun defaults
+dconf update || :
+
+%changelog
+* Wed Dec 23 2026 PlasmaCenter - 0.1.0-1
+- First package

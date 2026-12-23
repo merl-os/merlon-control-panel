@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="icon" type="String">
+            <default>start-here-plasmacenter</default>
+        </entry>
+        <!-- Pinned the first time; from then on they are in the favorites of the account. -->
+        <entry name="pinned" type="StringList">
+            <default>preferred://browser,org.kde.dolphin.desktop,plasmacenter.desktop,org.kde.discover.desktop,org.kde.konsole.desktop,org.kde.kate.desktop,org.kde.kwrite.desktop,org.kde.gwenview.desktop,org.kde.okular.desktop,org.kde.kcalc.desktop,org.kde.spectacle.desktop,org.kde.elisa.desktop,org.kde.haruna.desktop,org.kde.dragonplayer.desktop,org.kde.plasma-systemmonitor.desktop,org.libreoffice.LibreOffice.writer.desktop,org.kde.kolourpaint.desktop,org.kde.khelpcenter.desktop</default>
+        </entry>
+        <entry name="pinnedReady" type="Bool">
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

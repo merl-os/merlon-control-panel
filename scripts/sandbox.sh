@@ -7,8 +7,9 @@
 #
 # SANDBOX_COLORS=BreezeLight cambia el esquema de colores del usuario por otro instalado.
 # SANDBOX_SCALE=1.7 cambia la escala de la pantalla.
-# SANDBOX_DISTRO=1 pone los valores de serie de la distribución (distro/rootfs) sobre los del
-# sistema, sin nada de la configuración del usuario.
+# SANDBOX_DISTRO=1 pone la distribución (lo que deja scripts/dev.sh distro) sobre el sistema,
+# sin nada de la configuración del usuario. SANDBOX_THEME=dark, con su tema oscuro.
+# SANDBOX_ROOT=<carpeta>, con otra copia de la distribución, como la que hace rpmtest.sh.
 # Dentro, el repositorio está en /tmp/app (solo lectura) y la carpeta de salida en /tmp/out.
 set -euo pipefail
 
@@ -26,8 +27,10 @@ if [[ "${1:-}" != "--inside" ]]; then
   distro=()
   if [[ -n "${SANDBOX_DISTRO:-}" ]]; then
     theme=()
-    distro=(--overlay-src /etc --overlay-src "${ROOT}/distro/rootfs/etc" --ro-overlay /etc
-      --overlay-src /usr/share/fonts --overlay-src "${ROOT}/distro/rootfs/usr/share/fonts"
+    SANDBOX_ROOT="${SANDBOX_ROOT:-${ROOT}/build/distro-root}"
+    distro=(--overlay-src /etc --overlay-src "${SANDBOX_ROOT}/etc" --ro-overlay /etc
+      --overlay-src /usr --overlay-src "${SANDBOX_ROOT}/usr" --ro-overlay /usr
+      --overlay-src /usr/share/fonts --overlay-src "${SANDBOX_ROOT}/usr/share/fonts"
       --overlay-src "${ROOT}/build/tools/fonts" --ro-overlay /usr/share/fonts)
   fi
   # KWin no arranca sin GPU; las de NVIDIA usan además sus propios nodos.
@@ -43,6 +46,7 @@ if [[ "${1:-}" != "--inside" ]]; then
     --clearenv --setenv PATH /usr/bin --setenv LANG "${LANG:-C.UTF-8}" \
     --setenv SANDBOX_COLORS "${SANDBOX_COLORS:-}" --setenv JOBS "${JOBS:-}" \
     --setenv SANDBOX_DISTRO "${SANDBOX_DISTRO:-}" --setenv XDG_CONFIG_DIRS "/etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg" \
+    --setenv SANDBOX_WIDTH "${SANDBOX_WIDTH:-1400}" --setenv SANDBOX_THEME "${SANDBOX_THEME:-light}" \
     --setenv SANDBOX_SCALE "${SANDBOX_SCALE:-1}" \
     --setenv HOME /var/home/sandbox --setenv XDG_RUNTIME_DIR "/run/user/${UID}" \
     --chdir /tmp/out /tmp/app/scripts/sandbox.sh --inside "$@"
@@ -63,11 +67,6 @@ if [[ -n "${SANDBOX_COLORS}" ]]; then
   { cat "/usr/share/color-schemes/${SANDBOX_COLORS}.colors" && printf '\n[Icons]\nTheme=%s\n' "${icons}"; } >"${HOME}/.config/kdeglobals"
 fi
 
-if [[ -n "${SANDBOX_DISTRO}" ]]; then
-  # En una sesión de verdad lo hace startplasma.
-  . /etc/xdg/plasma-workspace/env/text-rendering.sh
-fi
-
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
 export PLASMACENTER_SANDBOX=1 # las pruebas con módulos reales solo se atreven aquí
 # OpenGL por programa y no QT_QUICK_BACKEND=software: ese no tiñe los iconos de Kirigami ni
@@ -77,8 +76,19 @@ export WAYLAND_DISPLAY=wayland-sandbox QT_QPA_PLATFORM=wayland
 DBUS_SESSION_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address --address="unix:path=${XDG_RUNTIME_DIR}/bus")"
 export DBUS_SESSION_BUS_ADDRESS
 
+if [[ -n "${SANDBOX_DISTRO}" ]]; then
+  # El propio startplasma deja las variables de entorno y los valores del tema global, como en
+  # un inicio de sesión de verdad; en lugar de KWin encuentra algo que solo apunta el entorno.
+  mkdir -p /tmp/fake-bin
+  printf '#!/bin/sh\nenv | grep -E "^(XDG_CONFIG_DIRS|QSG_)" >/tmp/session-env\nexit 1\n' >/tmp/fake-bin/kwin_wayland_wrapper
+  chmod +x /tmp/fake-bin/kwin_wayland_wrapper
+  [[ "${SANDBOX_THEME}" == light ]] || kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage "org.plasmacenter.${SANDBOX_THEME}"
+  env -u WAYLAND_DISPLAY -u QT_QPA_PLATFORM -u KDE_FULL_SESSION PATH="/tmp/fake-bin:${PATH}" timeout 5 startplasma-wayland >/tmp/startplasma.log 2>&1 || true
+  while IFS= read -r line; do export "${line?}"; done < <(cat /tmp/session-env || cat /tmp/startplasma.log >&2)
+fi
+
 env -u WAYLAND_DISPLAY -u QT_QPA_PLATFORM -u LIBGL_ALWAYS_SOFTWARE \
-  kwin_wayland --virtual --width "${SANDBOX_WIDTH:-1400}" --height 900 --no-lockscreen --socket "${WAYLAND_DISPLAY}" >/tmp/kwin.log 2>&1 &
+  kwin_wayland --virtual --width "${SANDBOX_WIDTH}" --height 900 --no-lockscreen --socket "${WAYLAND_DISPLAY}" >/tmp/kwin.log 2>&1 &
 for _ in {1..100}; do
   [[ -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]] && break
   sleep 0.1

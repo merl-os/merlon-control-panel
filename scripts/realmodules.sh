@@ -20,6 +20,11 @@ if [[ "${1:-}" != "--inside" ]]; then
 fi
 
 export TEST=/tmp/app/build/bin/realmodulestest
+# El servicio de actividades escribe su configuración la primera vez que arranca. Que lo haga
+# ya, y no mientras se mira qué escribe cada módulo; los casos copian el resultado.
+/usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
+for _ in {1..60}; do [[ -s "${HOME}/.config/kactivitymanagerdrc" ]] && break; sleep 0.25; done
+[[ -s "${HOME}/.config/kactivitymanagerdrc" ]] || echo "El servicio de actividades no arrancó" >>failed.txt
 run_case() {
   local name="${1//[^[:alnum:]_-]/_}"
   export HOME="${HOME}/${name}"

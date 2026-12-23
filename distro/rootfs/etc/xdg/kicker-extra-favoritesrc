@@ -1,0 +1,3 @@
+[General]
+Prepend=preferred://browser;org.kde.dolphin.desktop;plasmacenter.desktop;org.kde.discover.desktop;org.kde.konsole.desktop;org.kde.kwrite.desktop;org.kde.gwenview.desktop;org.kde.okular.desktop;org.kde.kcalc.desktop;org.kde.spectacle.desktop;org.kde.plasma-systemmonitor.desktop;org.libreoffice.LibreOffice.writer.desktop;org.kde.elisa.desktop;org.kde.haruna.desktop;org.kde.dragonplayer.desktop;org.kde.kolourpaint.desktop;org.kde.khelpcenter.desktop
+IgnoreDefaults=true

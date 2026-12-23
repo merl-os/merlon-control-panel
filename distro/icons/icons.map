@@ -1,0 +1,290 @@
+# <icono de Fluent> <nombres de KDE y freedesktop que lo usan…>
+# Lo que no está aquí lo pone Brisa. Cada nombre vale también con «-symbolic», salvo que ese
+# esté escrito con otro icono: en KDE «go-next-symbolic» es la punta de flecha de las listas.
+
+[actions]
+add                 list-add add value-increase entry-new
+subtract            list-remove value-decrease window-minimize
+dismiss             window-close dialog-close dialog-cancel tab-close edit-delete-remove document-close remove
+checkmark           dialog-ok dialog-ok-apply checkmark dialog-apply answer-correct task-complete
+arrow_left          go-previous go-previous-view draw-arrow-back go-previous-view-page
+arrow_right         go-next go-next-view draw-arrow-forward go-next-view-page
+arrow_up            go-up draw-arrow-up
+arrow_down          go-down draw-arrow-down
+arrow_upload        go-top document-export upload-media
+arrow_download      go-bottom document-import download install
+arrow_previous      go-first go-first-view-page
+arrow_next          go-last go-last-view-page
+arrow_circle_right  go-jump go-jump-locationbar
+arrow_enter_left    newline keyboard-enter
+home                go-home
+cut                 edit-cut
+copy                edit-copy edit-duplicate edit-copy-path window-duplicate tab-duplicate
+clipboard_paste     edit-paste
+clipboard           klipper
+arrow_undo          edit-undo
+arrow_redo          edit-redo
+delete              edit-delete delete entry-delete trash-empty edit-delete-shred
+delete_arrow_back   restoration
+rename              edit-rename
+edit                document-edit edit-entry entry-edit editor edit open-for-editing document-open-for-editing
+search              edit-find system-search search plasma-search tools-search edit-find-project
+arrow_swap          edit-find-replace swap-panels exchange-positions
+select_all_on       edit-select-all
+select_all_off      edit-select-none
+select_object       edit-select edit-select-invert
+backspace           edit-clear edit-clear-locationbar-rtl edit-clear-locationbar-ltr edit-clear-all
+history             view-history edit-clear-history document-open-recent edit-reset start-over
+history_dismiss     history-clear
+arrow_reset         document-revert
+document_add        document-new
+folder_open         document-open document-open-folder quickopen
+save                document-save
+save_edit           document-save-as
+save_multiple       document-save-all
+print               document-print
+document_search     document-preview document-print-preview view-preview
+document_settings   document-page-setup
+info                documentinfo document-properties showinfo help-about info
+share               document-share share
+send                document-send mail-send mail-sent
+scan                document-scan
+document_lock       document-encrypt
+folder_add          folder-new
+settings            configure settings-configure configure-toolbars application-menu-settings preferences-other
+keyboard_shift      configure-shortcuts
+navigation          application-menu show-menu open-menu
+more_horizontal     overflow-menu view-more-horizontal view-more
+arrow_clockwise     view-refresh
+arrow_sync          view-refresh-all synchronize update-none
+eye                 view-visible visibility password-show-on
+eye_off             view-hidden hint password-show-off
+filter              view-filter
+arrow_sort          view-sort sort-name view-sort-ascending
+arrow_sort_down     view-sort-descending
+grid                view-list-icons view-grid
+apps_list           view-list-details
+text_bullet_list_square view-list-text
+text_bullet_list_tree view-list-tree view-sidetree
+column_triple       view-file-columns
+split_vertical      view-split-left-right view-split-auto split
+split_horizontal    view-split-top-bottom
+panel_left          view-left-new sidebar-expand-left sidebar-collapse-left view-left-close sidebar-show
+panel_right         view-right-new sidebar-expand-right sidebar-collapse-right view-right-close
+full_screen_maximize view-fullscreen
+full_screen_minimize view-restore
+slide_text          view-presentation
+calendar_ltr        view-calendar view-calendar-month view-pim-calendar
+calendar_day        view-calendar-day
+calendar_week_start view-calendar-week view-calendar-upcoming-days
+calendar_today      go-jump-today
+clipboard_task_list_ltr view-calendar-tasks view-task
+book_open           view-pim-journal documentation
+news                view-pim-news news-subscribe
+person              view-pim-contacts user user-properties identity im-user
+people              system-users view-group system-user-list
+person_add          list-add-user contact-new
+person_delete       list-remove-user
+zoom_in             zoom-in zoom-in-map
+zoom_out            zoom-out zoom-out-map
+page_fit            zoom-fit-best zoom-fit-page zoom-original zoom-fit-width zoom-fit-height
+bookmark            bookmarks bookmark
+bookmark_add        bookmark-new
+bookmark_off        bookmark-remove
+star                favorite non-starred favorites bookmark-favorite
+star_filled_        starred
+heart               help-donate love donate
+question_circle     help-contents help-contextual help-hint question help-whatsthis data-question
+bug                 tools-report-bug
+person_feedback     help-feedback
+play                media-playback-start media-playback-playing system-run run-build chronometer-start debug-run
+pause               media-playback-pause media-playback-paused chronometer-pause
+stop                media-playback-stop media-playback-stopped process-stop
+next                media-skip-forward
+previous            media-skip-backward
+fast_forward        media-seek-forward
+rewind              media-seek-backward
+record              media-record
+arrow_shuffle       media-playlist-shuffle shuffle randomize
+arrow_repeat_all    media-playlist-repeat repeat
+arrow_repeat_1      media-playlist-repeat-song
+arrow_eject         media-eject
+plug_connected      media-mount network-connect
+plug_disconnected   network-disconnect
+music_note_2        media-album-cover view-media-track
+options             view-media-equalizer
+pin                 window-pin pin
+pin_off             window-unpin
+window_new          window-new
+tab_add             tab-new
+tab_desktop         tab-detach preferences-tabs
+
+maximize            window-maximize
+square_multiple     window-restore virtual-desktops window
+arrow_up_exclamation window-keep-above
+layer_diagonal      activities
+sign_out            system-log-out application-exit
+power               system-shutdown
+arrow_counterclockwise system-reboot
+sleep               system-suspend system-hibernate
+weather_moon        system-suspend-hibernate
+lock_closed         system-lock-screen object-locked document-encrypted lock changes-prevent
+lock_open           object-unlocked document-decrypt unlock changes-allow
+person_swap         system-switch-user
+open                open-link document-open-remote link-external window-open
+link                insert-link edit-link link
+image               insert-image viewimage view-preview-image edit-image photo
+text_t              insert-text draw-text edit-select-text
+crop                transform-crop
+arrow_rotate_clockwise object-rotate-right transform-rotate
+arrow_rotate_counterclockwise object-rotate-left
+eyedropper          color-picker
+color               color-management color-profile
+paint_bucket        fill-color color-fill
+wand                tools-wizard quickwizard
+wrench              tools
+text_grammar_checkmark tools-check-spelling
+code                code-context dialog-scripts
+window_console      dialog-xml-editor akonadiconsole
+table               table
+chat                dialog-messages edit-comment view-conversation-balloon
+mail                mail-message mail-unread mail-mark-unread view-pim-mail
+mail_add            mail-message-new
+arrow_reply         mail-reply-sender
+arrow_reply_all     mail-reply-all
+arrow_forward       mail-forward mail-forwarded
+attach              mail-attachment
+flag                flag
+tag                 tag
+qr_code             view-barcode-qr
+timer               chronometer player-time
+clock_alarm new-command-alarm
+globe               globe internet-services view-web-browser-dom-tree country
+text_font           font
+translate           languages language-chooser
+emoji               face-smile smiley
+gauge               speedometer
+data_histogram      view-process-all view-process-system
+re_order_dots_vertical handle-sort
+eye_tracking        followmouse
+cube                package
+timeline            view-time-schedule
+
+chevron_up          arrow-up go-up-symbolic
+chevron_down        arrow-down go-down-symbolic
+chevron_left        arrow-left
+chevron_right       arrow-right go-next-symbolic
+
+[status]
+speaker_mute        audio-volume-muted player-volume-muted
+speaker_0           audio-volume-low
+speaker_1           audio-volume-medium
+speaker_2           audio-volume-high audio-volume-high-warning audio-volume-high-danger audio-on player-volume speaker audio-ready
+mic                 microphone-sensitivity-high microphone-sensitivity-medium microphone-sensitivity-low mic-on mic-ready
+mic_off             microphone-sensitivity-muted mic-off
+wifi_1              network-wireless-connected-100 network-wireless-signal-excellent network-wireless-100 network-wireless-connected-80 network-wireless-80 network-wireless-connected-75 network-wireless-signal-good network-wireless network-wireless-on network-wireless-100-locked network-wireless-80-locked network-wireless-available
+wifi_2              network-wireless-connected-60 network-wireless-60 network-wireless-connected-50 network-wireless-signal-ok network-wireless-60-locked
+wifi_3              network-wireless-connected-40 network-wireless-40 network-wireless-connected-25 network-wireless-signal-weak network-wireless-40-locked
+wifi_4              network-wireless-connected-20 network-wireless-20 network-wireless-connected-00 network-wireless-0 network-wireless-signal-none network-wireless-20-locked network-wireless-0-locked network-wireless-acquiring
+wifi_warning        network-wireless-100-limited network-wireless-80-limited network-wireless-60-limited network-wireless-40-limited network-wireless-20-limited network-wireless-0-limited
+wifi_off            network-wireless-off network-wireless-disconnected
+desktop             network-wired-activated network-wired network-wired-available network-wired-activated-locked
+desktop_off         network-wired-disconnected network-wired-unavailable
+globe_prohibited    network-offline network-unavailable offline
+globe_warning       network-limited network-wired-activated-limited
+airplane            network-flightmode-on flightmode-on
+airplane_take_off   network-flightmode-off flightmode-off
+globe_shield        network-vpn
+phone_link_setup    network-wireless-hotspot
+bluetooth           network-bluetooth bluetooth-active
+bluetooth_connected network-bluetooth-activated preferences-system-bluetooth-activated
+bluetooth_disabled  network-bluetooth-inactive preferences-system-bluetooth-inactive bluetooth-disabled network-bluetooth-disabled
+battery_0           battery-000 battery-empty
+battery_1           battery-010 battery-caution
+battery_2           battery-020 battery-low
+battery_3           battery-030
+battery_4           battery-040
+battery_5           battery-050
+battery_6           battery-060 battery-good
+battery_7           battery-070
+battery_8           battery-080
+battery_9           battery-090
+battery_10          battery-100 battery-full
+battery_charge_0    battery-000-charging battery-empty-charging
+battery_charge_1    battery-010-charging battery-caution-charging
+battery_charge_2    battery-020-charging battery-low-charging
+battery_charge_3    battery-030-charging
+battery_charge_4    battery-040-charging
+battery_charge_5    battery-050-charging
+battery_charge_6    battery-060-charging battery-good-charging
+battery_charge_7    battery-070-charging
+battery_charge_8    battery-080-charging
+battery_charge_9    battery-090-charging
+battery_charge_10   battery-100-charging battery-full-charging
+battery_warning     battery-missing
+plug_connected      battery-missing-plugged ac-adapter
+leaf_one            battery-profile-powersave
+scales              battery-profile-balanced
+rocket              battery-profile-performance
+alert               notifications notification-inactive notification-progress-inactive preferences-desktop-notification-bell notification-progress-active
+alert_badge         notification-active
+alert_off           notifications-disabled notification-disabled
+brightness_high     video-display-brightness brightness-high input-keyboard-brightness high-brightness
+brightness_low      brightness-low low-brightness
+weather_moon        redshift-status-on
+weather_sunny       redshift-status-off redshift-status-day
+camera              camera-on camera-ready
+camera_off          camera-off
+usb_stick           device-notifier
+keyboard            input-keyboard-virtual-on keyboard-layout input-keyboard-virtual-show input-keyboard-virtual input-keyboard-virtual-off input-keyboard-virtual-hide
+phone_desktop       kdeconnect-tray
+cloud               cloudstatus online
+shield              security-high security-medium firewall-applet
+shield_error        security-low
+arrow_download      update-low update-high update-medium
+key                 dialog-password
+calendar_clock      appointment-recurring appointment-soon
+clock               clock appointment-reminder appointment-new
+
+[status-color]
+question_circle     dialog-question
+warning             dialog-warning data-warning emblem-warning messagebox_warning
+error_circle        dialog-error data-error emblem-error messagebox_critical
+checkmark_circle    dialog-positive data-success emblem-success
+
+[devices]
+desktop             computer monitor video-display
+laptop              computer-laptop laptop
+hard_drive          drive-harddisk drive-harddisk-root drive drive-partition drive-multipartition drive-multidisk drive-harddisk-encrypted drive-harddisk-ieee1394
+usb_stick           drive-removable-media drive-removable-media-usb drive-removable-media-usb-pendrive media-flash-memory-stick media-removable
+storage             network-server drive-harddisk-solidstate server-database
+print               printer cups cupsprinter
+keyboard            input-keyboard
+tablet              input-tablet tablet
+games               input-gamepad
+phone               phone smartphone
+headphones          audio-headphones headphones
+headset             audio-headset
+speaker_2           audio-speakers audio-card
+mic                 audio-input-microphone
+camera              camera-photo
+video               camera-video
+desktop_mac         video-television
+router              network-modem
+sim                 media-flash media-flash-sd-mmc
+
+[apps-color]
+settings            preferences-system systemsettings org.kde.systemsettings plasmacenter
+globe               internet-web-browser web-browser browser
+mail                internet-mail kmail mail-client
+calendar            office-calendar korganizer org.kde.merkuro.calendar
+camera              spectacle org.kde.spectacle camera accessories-camera
+question_circle     help-browser khelpcenter system-help
+people              internet-contacts x-office-address-book kaddressbook
+notebook            accessories-text-editor kwrite org.kde.kwrite
+image               gwenview org.kde.gwenview image-viewer
+data_trending       utilities-system-monitor org.kde.plasma-systemmonitor
+contact_card        user-info
+arrow_sync          system-software-update
+paint_brush         kolourpaint org.kde.kolourpaint
+building_store      plasmadiscover org.kde.discover system-software-install muondiscover

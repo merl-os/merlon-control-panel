@@ -1,21 +1,73 @@
-# Valores de serie de la distribución
+# Distribución
 
-`rootfs/` contiene los ficheros que la distribución pone sobre una Fedora con Plasma. No los usa
-la aplicación ni los instala `scripts/dev.sh install`. En el `Containerfile` de la imagen:
+Todo lo que la distribución añade a una Fedora con Plasma para parecerse a Windows 11. Se instala
+con paquetes RPM, que sirven igual para Fedora, para Kinoite y para una imagen propia.
 
-```dockerfile
-RUN dnf install -y cascadia-mono-fonts google-noto-sans-vf-fonts google-noto-sans-mono-vf-fonts google-noto-color-emoji-fonts
-COPY distro/rootfs/ /
-RUN dconf update
+## Paquetes
+
+```sh
+scripts/dev.sh rpm                       # los crea en build/rpm/RPMS y pasa las pruebas
+scripts/rpmtest.sh <carpeta> --desktop   # los comprueba sin instalar nada en este equipo
 ```
 
-`scripts/distro.sh <carpeta>` los prueba en una sesión desechable, sin tocar el sistema.
+| Paquete | Contenido |
+| --- | --- |
+| `plasmacenter` | La aplicación de ajustes |
+| `plasmacenter-desktop` | Temas globales claro y oscuro: colores, iconos, estilo de Plasma, decoración de ventanas, barra de tareas, menú Inicio, fondos y pantalla de bienvenida |
+| `selawik-fonts` | La fuente de la interfaz, con su licencia |
+| `plasmacenter-defaults` | Convierte lo anterior en lo que ve cualquier cuenta nueva. Trae los demás y las fuentes de Fedora |
+
+Con solo los tres primeros no cambia nada hasta elegir el tema en Personalización → Temas.
+Con `plasmacenter-defaults` cambia de serie, también el fondo de las pantallas de bloqueo y de
+inicio de sesión; lo que cada usuario haya elegido tiene prioridad.
+
+En el `Containerfile` de la imagen:
+
+```dockerfile
+COPY build/rpm/RPMS/ /tmp/rpms/
+RUN dnf install -y $(find /tmp/rpms -name '*.rpm' ! -name '*-debug*') && rm -rf /tmp/rpms
+```
+
+En una Kinoite ya instalada, `rpm-ostree install` con los mismos ficheros. Los paquetes no van
+firmados y se compilan para la Fedora del devcontainer (45): la decoración usa una interfaz de
+KDE que puede cambiar entre versiones de Plasma, y hay que recompilar con cada una.
+
+## De dónde sale cada cosa
+
+| Carpeta | Qué es |
+| --- | --- |
+| `rootfs/` | Ficheros que se copian tal cual a `/usr` y `/etc` |
+| `decoration/` | Decoración de ventanas (C++, KDecoration3) |
+| `icons/` | `icons.map` dice qué dibujo lleva cada nombre de KDE; `make.py` genera los dos temas al compilar |
+| `tools/theme.py` | Genera los esquemas de color y el estilo de Plasma de `rootfs`. **No se editan a mano** |
+| `tools/wallpaper.sh` | Genera los fondos (`scripts/dev.sh exec distro/tools/wallpaper.sh`) |
+| `tools/previews.sh` | Rehace las vistas previas de los temas con las capturas de `desktop.sh` |
+| `plasmacenter.spec` | Los paquetes |
+
+Para añadir un icono: su línea en `icons/icons.map` y `icons/make.py --import <carpeta icons del
+paquete @fluentui/svg-icons>`, que copia los dibujos que falten a `icons/fluent`. Los que Fluent no
+tiene están en `icons/own`, y para el resto de nombres se usan los de Brisa.
+
+## Comprobaciones
+
+`scripts/dev.sh distro` deja en `build/distro-root` lo mismo que instalan los paquetes. Con eso,
+en una sesión desechable y sin tocar el sistema:
+
+- `scripts/distro.sh <carpeta>`: fuentes, suavizado, licencias y piezas de los temas.
+- `scripts/desktop.sh <carpeta>`: captura el escritorio, el menú y las ventanas en claro y oscuro.
+
+## Marcas y licencias
+
+- Los iconos son de Fluent System Icons, de Microsoft, con licencia MIT; su aviso va en cada copia
+  (`icons/LICENSE`).
+- El logotipo del botón Inicio, las carpetas y los fondos son dibujos propios. No se incluye nada
+  de Windows que no sea libre (logotipo, fondos, sonidos, punteros) ni se usa su nombre.
 
 ## Fuentes
 
 | Uso | Windows 11 | Aquí | Llega con | Licencia |
 | --- | --- | --- | --- | --- |
-| Interfaz | Segoe UI Variable, 14 px | Selawik, 10,5 pt (14 px) | `rootfs/usr/share/fonts/selawik` | OFL 1.1 |
+| Interfaz | Segoe UI Variable, 14 px | Selawik, 10,5 pt (14 px) | paquete `selawik-fonts` | OFL 1.1 |
 | Texto pequeño y título de ventana | 12 px | Selawik, 9 pt (12 px) | igual | OFL 1.1 |
 | Ancho fijo | Cascadia Mono | Cascadia Mono | paquete de Fedora | OFL 1.1 |
 | Lo que Selawik no tiene (griego, cirílico, ª, º, flechas…) | — | Noto Sans | paquete de Fedora | OFL 1.1 |

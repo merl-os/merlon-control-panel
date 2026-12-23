@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/LayoutTemplate",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "PlasmaCenter"
+            }
+        ],
+        "Description": "Bottom bar with the Start menu and the applications in the middle",
+        "Description[es]": "Barra inferior con el menú Inicio y las aplicaciones en el centro",
+        "Id": "org.plasmacenter.taskbar",
+        "Name": "Taskbar",
+        "Name[es]": "Barra de tareas",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-ContainmentCategories": [
+        "panel"
+    ],
+    "X-Plasma-Shell": "plasmashell"
+}

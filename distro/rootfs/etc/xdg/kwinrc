@@ -1,0 +1,9 @@
+[org.kde.kdecoration2]
+# Icono de la ventana a la izquierda; minimizar, maximizar y cerrar a la derecha.
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
+BorderSizeAuto=false
+BorderSize=None
+
+[Windows]
+Placement=Centered

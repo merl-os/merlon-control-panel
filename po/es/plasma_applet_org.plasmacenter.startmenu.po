@@ -1,0 +1,84 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@info:placeholder"
+msgid "Search for apps, settings, and documents"
+msgstr "Buscar aplicaciones, configuración y documentos"
+
+msgctxt "@title:group applications pinned to the menu"
+msgid "Pinned"
+msgstr "Ancladas"
+
+msgctxt "@action:button all applications"
+msgid "All apps"
+msgstr "Todas"
+
+msgctxt "@title:group recently used files and applications"
+msgid "Recommended"
+msgstr "Recomendaciones"
+
+msgctxt "@info"
+msgid "The files and apps that you use will appear here."
+msgstr "Aquí aparecerán los archivos y aplicaciones que uses."
+
+msgctxt "@title:group"
+msgid "All apps"
+msgstr "Todas las aplicaciones"
+
+msgctxt "@action:button"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "@info"
+msgid "No results"
+msgstr "Sin resultados"
+
+msgctxt "@action:inmenu"
+msgid "Change account settings"
+msgstr "Cambiar la configuración de la cuenta"
+
+msgctxt "@action:inmenu"
+msgid "Lock"
+msgstr "Bloquear"
+
+msgctxt "@action:inmenu"
+msgid "Switch user"
+msgstr "Cambiar de usuario"
+
+msgctxt "@action:inmenu"
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+msgctxt "@action:button"
+msgid "Power"
+msgstr "Inicio/Apagado"
+
+msgctxt "@action:inmenu"
+msgid "Sleep"
+msgstr "Suspender"
+
+msgctxt "@action:inmenu"
+msgid "Hibernate"
+msgstr "Hibernar"
+
+msgctxt "@action:inmenu"
+msgid "Shut down"
+msgstr "Apagar"
+
+msgctxt "@action:inmenu"
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgctxt "@action:inmenu"
+msgid "Unpin from Start"
+msgstr "Desanclar de Inicio"
+
+msgctxt "@action:inmenu"
+msgid "Pin to Start"
+msgstr "Anclar a Inicio"

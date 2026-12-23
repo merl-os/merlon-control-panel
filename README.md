@@ -19,8 +19,9 @@ scripts/dev.sh test                # compila y pasa las pruebas
 Plasma desechable, sin tocar tu configuración. `scripts/dev.sh` sin argumentos muestra el resto
 de órdenes. La carpeta también se puede abrir como devcontainer en el editor.
 
-[`distro/`](distro/README.md) guarda los valores de serie de la futura distribución de Linux:
-fuentes parecidas a las de Windows, con sus licencias, y suavizado como ClearType.
+[`distro/`](distro/README.md) guarda lo que hará que la futura distribución de Linux se parezca a
+Windows 11: tema claro y oscuro, iconos, menú Inicio, barra de tareas, ventanas, fondos y fuentes.
+`scripts/dev.sh rpm` lo empaqueta todo, con la aplicación, en RPM.
 
 ## Instalación
 
@@ -28,6 +29,8 @@ fuentes parecidas a las de Windows, con sus licencias, y suavizado como ClearTyp
 scripts/dev.sh install             # solo para tu usuario, en ~/.local
 scripts/dev.sh uninstall
 ```
+
+Para todo el sistema, y con el tema de escritorio, están los [paquetes RPM](distro/README.md#paquetes).
 
 ## Qué incluye
 
@@ -46,5 +49,5 @@ scripts/dev.sh uninstall
 
 ## Pendiente
 
-- Elegir licencia. Parte de `src/skin` ocupa el lugar de componentes de KDE bajo LGPL.
+- Elegir licencia (también en `distro/plasmacenter.spec`). Parte de `src/skin` ocupa el lugar de componentes de KDE bajo LGPL.
 - La cuadrícula de fondos de pantalla conserva el fondo oscuro de Plasma.

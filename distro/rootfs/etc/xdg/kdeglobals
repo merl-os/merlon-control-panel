@@ -10,3 +10,8 @@ toolBarFont=Selawik,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [WM]
 activeFont=Selawik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[KDE]
+LookAndFeelPackage=org.plasmacenter.light
+DefaultLightLookAndFeel=org.plasmacenter.light
+DefaultDarkLookAndFeel=org.plasmacenter.dark

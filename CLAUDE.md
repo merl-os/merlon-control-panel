@@ -26,7 +26,10 @@ scripts/dev.sh image                         # rehace la imagen tras tocar el Co
 scripts/gallery.sh <carpeta> [kcm_id|sección…]   # abre y captura páginas (sin argumentos, todas)
 SANDBOX_COLORS=BreezeLight scripts/gallery.sh <carpeta>   # lo mismo con tema claro
 scripts/realmodules.sh <carpeta>             # prueba los módulos instalados de verdad
-scripts/distro.sh <carpeta>                  # prueba los valores de serie de distro/rootfs
+scripts/dev.sh distro                        # deja en build/distro-root la aplicación y el tema
+scripts/distro.sh <carpeta>                  # prueba fuentes y temas de build/distro-root
+scripts/desktop.sh <carpeta>                 # captura el escritorio de la distribución
+scripts/dev.sh rpm && scripts/rpmtest.sh <carpeta> --desktop   # paquetes y su comprobación
 ```
 
 Tras un cambio en la piel o en `ModulePage`, pasar `test`, `gallery.sh` completo (deja hojas
@@ -39,6 +42,8 @@ no dependen entre sí.
   virtual, D-Bus propio, `$HOME` en memoria, sin red ni bus del sistema). **Todo lo que cambie
   ajustes se prueba ahí**, nunca en la sesión del usuario. Los módulos que dependen del bus del
   sistema (red, usuarios, sonido…) salen vacíos dentro; para verlos con datos está `shot`.
+  Con `SANDBOX_DISTRO=1` lleva encima `build/distro-root` (hay que rehacerlo con `dev.sh distro`
+  tras cada cambio) y `SANDBOX_THEME=dark` elige su tema oscuro.
 - `realmodulestest` se salta solo fuera de `sandbox.sh`, también en `dev.sh test`.
 - `shot` filtra los módulos solo para Wayland, porque usa la plataforma `offscreen`, y
   `kcm_kscreen` no ve ninguna pantalla.
@@ -114,8 +119,20 @@ con módulos falsos (`autotests/fakekcm`):
 
 ## Distribución
 
-`distro/rootfs` son los valores de serie (fuentes y suavizado) de la distribución de Linux que
-llevará esta aplicación; la aplicación no los usa. Detalles en `distro/README.md`.
+`distro/` es el escritorio de la distribución de Linux que llevará esta aplicación; la aplicación
+no lo usa ni lo instala `dev.sh install`. Todo tiene que poder instalarse con los RPM de
+`distro/plasmacenter.spec`: un fichero nuevo en `rootfs` se añade allí a la lista de su paquete, o
+`rpmtest.sh` falla. Carpetas y generadores, en `distro/README.md`. A tener en cuenta:
+
+- Los esquemas de color y el estilo de Plasma los escribe `tools/theme.py`, y los temas de iconos,
+  `icons/make.py`: no se editan a mano.
+- KPackage no sigue enlaces que salgan del paquete: lo común a los dos temas globales va en una
+  plantilla de panel (`layout-templates/org.plasmacenter.taskbar`).
+- El menú Inicio es un plasmoide con sus propios textos, traducidos en
+  `po/es/plasma_applet_org.plasmacenter.startmenu.po`.
+- La decoración es de KDecoration3, pero su grupo en `kwinrc` se sigue llamando
+  `org.kde.kdecoration2`.
+- Nada de marcas ni dibujos de Microsoft que no sean libres.
 
 **No se incumple la licencia de ninguna fuente**: solo entran las que se pueden redistribuir, sin
 modificar, con su `LICENSE.txt` y sus sumas en `distro/<fuente>.sha256`. Segoe UI no se puede

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Comprueba los valores de serie de la distribución (distro/rootfs) en la sesión desechable de
-# sandbox.sh: licencias de las fuentes, qué fuente sale para cada nombre y si el texto se
-# suaviza por subpíxeles, con la escala normal y con una fraccionaria. Deja las capturas en la
-# carpeta indicada.
+# Comprueba los valores de serie de la distribución (lo que deja scripts/dev.sh distro) en la
+# sesión desechable de sandbox.sh: piezas del tema, licencias de fuentes e iconos, qué fuente
+# sale para cada nombre y si el texto se suaviza por subpíxeles, con la escala normal y con una
+# fraccionaria. Deja las capturas en la carpeta indicada.
 #
 #   scripts/distro.sh <carpeta>
 set -euo pipefail
@@ -24,6 +24,21 @@ if [[ "${1:-}" != "--inside" ]]; then
     check "${name} sin modificar" "" "$(cd "${folder}" && sha256sum --quiet -c "${ROOT}/distro/${name}.sha256" 2>&1)"
     check "${name}, ficheros de más o de menos" "" "$(diff <(awk '{print $2}' "${ROOT}/distro/${name}.sha256" | sort) <(cd "${folder}" && printf '%s\n' * | sort))"
   done
+
+  # Los temas globales solo pueden nombrar cosas que existan.
+  share="${ROOT}/build/distro-root/usr/share"
+  for theme in light dark; do
+    defaults="${share}/plasma/look-and-feel/org.plasmacenter.${theme}/contents/defaults"
+    value() { sed -n "s/^$1=//p" "${defaults}" | tail -n "${2:-1}" | head -1; }
+    exists() { [[ -e "${share}/$1" || -e "/usr/share/$1" ]] && echo sí || echo "no: $1"; }
+    check "tema ${theme}: colores" sí "$(exists "color-schemes/$(value ColorScheme).colors")"
+    check "tema ${theme}: iconos" sí "$(exists "icons/$(sed -n '/Icons/,/^$/s/^Theme=//p' "${defaults}")/index.theme")"
+    check "tema ${theme}: puntero" sí "$(exists "icons/$(value cursorTheme)/cursors")"
+    check "tema ${theme}: fondo" sí "$(exists "wallpapers/$(value Image)/contents/images")"
+    check "tema ${theme}: estilo de Plasma" sí "$(exists "plasma/desktoptheme/$(value name)/metadata.json")"
+  done
+  check "iconos sin enlaces rotos" "" "$(find "${share}/icons" -xtype l | head -3)"
+  check "licencia de los iconos" 3 "$(cat "${share}"/icons/PlasmaCenter*/LICENSE "${ROOT}/src/app/icons/LICENSE" | grep -c 'Permission is hereby granted, free of charge')"
 
   for scale in 1 1.7; do
     SANDBOX_DISTRO=1 SANDBOX_SCALE="${scale}" SANDBOX_WIDTH=2400 \
@@ -64,6 +79,11 @@ if [[ "${scale}" == 1 ]]; then
   check "negrita" Bold "$(fc-match -f '%{style[0]}' 'Selawik:bold')"
   check "suavizado" "rgba=1 hintstyle=1 lcdfilter=1" "$(fc-match -f 'rgba=%{rgba[0]} hintstyle=%{hintstyle[0]} lcdfilter=%{lcdfilter[0]}' sans-serif)"
   check "fuente de Plasma" "Selawik,10.5" "$(kreadconfig6 --file kdeglobals --group General --key font | cut -d, -f1,2)"
+
+  gdbus wait --session --timeout 30 org.kde.KWin
+  check "KWin usa nuestra decoración" org.plasmacenter.decoration \
+    "$(gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.supportInformation | grep -oE 'Plugin: org\.[a-z.]+' | head -1 | cut -d' ' -f2)"
+  check "colores del tema aplicados" "243,243,243" "$(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal)"
 
   # Lo que elija el usuario en «Fuentes» manda sobre todo lo anterior.
   mkdir -p "${HOME}/.config/fontconfig"

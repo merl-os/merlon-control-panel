@@ -1,4 +1,4 @@
-#!/bin/sh
+# shellcheck shell=sh
 
 # With a fractional scale, KDE draws QML text from distance fields, and Qt does that in
 # greyscale when the screen does not say how its subpixels are laid out, as most do not.

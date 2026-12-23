@@ -15,7 +15,7 @@ in_container() {
     --network=none --userns=keep-id --cap-drop=ALL \
     --security-opt=no-new-privileges:true \
     --tmpfs /tmp:rw,nosuid,nodev,size=1g -e HOME=/tmp/dev-home \
-    -v "${ROOT}:/workspace:Z" -w /workspace \
+    -v "${ROOT}:/workspace:z" -w /workspace \
     "${IMAGE}" bash -c 'mkdir -p "$HOME" && exec "$@"' -- "$@"
 }
 
@@ -59,6 +59,21 @@ case "${cmd}" in
       echo "${prefix}/${file}"
     done
     ;;
+  distro)
+    # Aplicación y añadidos de la distribución tal como quedan en el sistema: sandbox.sh y el RPM.
+    build
+    in_container bash -c 'rm -rf build/distro-root && export DESTDIR=/workspace/build/distro-root &&
+      cmake --install build --prefix /usr >/dev/null && cmake --install build --prefix /usr --component distro >/dev/null' ;;
+  rpm)
+    # Compila aparte, desde una copia de los ficheros del repositorio (también los que aún no
+    # están en un commit), y pasa las pruebas. Los paquetes quedan en build/rpm/RPMS.
+    version="$(sed -n 's/^project(plasmacenter VERSION \([0-9.]*\).*/\1/p' "${ROOT}/CMakeLists.txt")"
+    top="${ROOT}/build/rpm"
+    rm -rf "${top}" && mkdir -p "${top}/SOURCES"
+    (cd "${ROOT}" && git ls-files -z -co --exclude-standard | tar --null -T - --owner=0 --group=0 \
+      --transform "s,^,plasmacenter-${version}/,S" -czf "${top}/SOURCES/plasmacenter-${version}.tar.gz")
+    in_container rpmbuild -ba --define '_topdir /workspace/build/rpm' distro/plasmacenter.spec
+    find "${top}/RPMS" "${top}/SRPMS" -name '*.rpm' ;;
   shell) in_container /bin/bash ;;
   exec)  in_container "$@" ;;
   *)
@@ -72,6 +87,8 @@ Uso: scripts/dev.sh <orden>
   shot <png> [página]     Captura la ventana sin mostrarla
   install [prefijo]       Instala la aplicación solo para este usuario (~/.local)
   uninstall [prefijo]     Quita lo que puso install
+  distro                  Deja en build/distro-root lo que lleva la distribución
+  rpm                     Crea los paquetes de la distribución en build/rpm
   shell | exec <cmd...>   Terminal u orden dentro del contenedor
 EOF
     ;;
