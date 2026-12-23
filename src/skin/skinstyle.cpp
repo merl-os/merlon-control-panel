@@ -13,7 +13,7 @@
 namespace
 {
 constexpr qreal s_controlRadius = 4;
-constexpr qreal s_cardRadius = 6;
+constexpr qreal s_cardRadius = 4;
 constexpr int s_switchWidth = 40;
 constexpr int s_switchHeight = 20;
 constexpr int s_switchSpacing = 10;
@@ -83,9 +83,27 @@ void drawFrame(QPainter *painter, const QRectF &rect, qreal radius, const QColor
     painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
 }
 
+/** The button that does what the page is for, such as "Apply". */
+bool isPrimary(const QStyleOption *option)
+{
+    const auto button = qstyleoption_cast<const QStyleOptionButton *>(option);
+    return button && (button->features & QStyleOptionButton::DefaultButton) && !(button->features & QStyleOptionButton::Flat)
+        && (option->state & QStyle::State_Enabled);
+}
+
 /** Background of buttons and combo boxes. */
 void drawButton(const QStyleOption *option, QPainter *painter)
 {
+    if (isPrimary(option)) {
+        const PainterScope scope(painter);
+        const qreal strength = option->state & QStyle::State_Sunken ? 0.8 : option->state & QStyle::State_MouseOver ? 0.9 : 1;
+        drawFrame(painter,
+                  QRectF(option->rect).adjusted(1, 1, -1, -1),
+                  s_controlRadius,
+                  withAlpha(accent(option), strength),
+                  withAlpha(ink(option->palette), 0.09));
+        return;
+    }
     const PainterScope scope(painter);
     const QRectF rect = QRectF(option->rect).adjusted(1, 1, -1, -1);
     const bool focused = (option->state & QStyle::State_HasFocus) && (option->state & QStyle::State_KeyboardFocusChange);
@@ -321,6 +339,16 @@ void SkinStyle::drawControl(ControlElement element, const QStyleOption *option, 
                 const PainterScope scope(painter);
                 drawFrame(painter, QRectF(option->rect).adjusted(1, 1, -1, -1), s_controlRadius, withAlpha(accent(option), 0.25), accent(option));
             }
+            return;
+        }
+        break;
+    case CE_PushButtonLabel:
+        if (isPrimary(option)) {
+            QStyleOptionButton label(*qstyleoption_cast<const QStyleOptionButton *>(option));
+            // Breeze would choose the colour of the text by the state, for its own background.
+            label.state &= ~(State_HasFocus | State_Sunken | State_MouseOver);
+            label.palette.setColor(QPalette::ButtonText, option->palette.color(QPalette::Active, QPalette::HighlightedText));
+            QProxyStyle::drawControl(element, &label, painter, widget);
             return;
         }
         break;

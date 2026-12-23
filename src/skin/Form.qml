@@ -10,7 +10,7 @@ Item {
     default property alias entries: layout.data
     property bool __collapsed: width < Kirigami.Units.gridUnit * 20
     readonly property bool wideMode: !__collapsed
-    readonly property real sideMargin: width > 560 ? 18 : 0
+    readonly property real sideMargin: width > 560 ? 24 : 0
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight

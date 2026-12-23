@@ -41,6 +41,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: 20
+        anchors.leftMargin: 24
+        anchors.rightMargin: 24
     }
 
     QQC2.ScrollView {
@@ -63,6 +65,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 16
                 visible: root.home || root.about || (!root.searching && Navigator.section === "system")
+                shortcuts: !root.about
             }
             Loader {
                 Layout.fillWidth: true
@@ -74,13 +77,13 @@ Rectangle {
                     SpecsCard {
                         Layout.fillWidth: true
                         title: i18nc("@title:group", "Device specifications")
-                        iconName: "computer"
+                        glyph: "laptop"
                         specs: SystemInfo.deviceSpecs
                     }
                     SpecsCard {
                         Layout.fillWidth: true
                         title: i18nc("@title:group", "Software specifications")
-                        iconName: SystemInfo.osLogo
+                        glyph: "window"
                         specs: SystemInfo.softwareSpecs
                     }
                 }
@@ -91,7 +94,7 @@ Rectangle {
                 visible: root.home || root.about
                 text: root.about ? i18nc("@title:group", "Detailed information") : i18nc("@title:group", "Recommended settings")
                 font.family: Kirigami.Theme.defaultFont.family
-                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 font.weight: Font.DemiBold
                 color: Kirigami.Theme.textColor
             }
@@ -105,7 +108,8 @@ Rectangle {
                     text: modelData.name
                     // In search results, where it is says more than what it does.
                     description: root.searching ? Catalog.path(modelData.section).map(step => step.name).join(" › ") : modelData.description
-                    icon.name: modelData.icon
+                    glyph: modelData.glyph
+                    icon.name: modelData.icon ?? ""
                     onClicked: modelData.isSection ? Navigator.openSection(modelData.id) : Navigator.openModule(modelData.id)
                 }
             }

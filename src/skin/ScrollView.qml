@@ -7,7 +7,7 @@ Original.ScrollView {
     // Not "root": KCMUtils' own code uses that name for the page this is in.
     id: skinnedScroll
 
-    readonly property real __sideMargin: !framedView && width > 560 ? 18 : 0
+    readonly property real __sideMargin: !framedView && width > 560 ? 24 : 0
 
     // Room for the scroll bar, which goes over the margin.
     rightPadding: __sideMargin > 0 ? __sideMargin : (background?.visible ? (background.rightPadding ?? 0) : 0) + (QQC2.ScrollBar.vertical.visible ? QQC2.ScrollBar.vertical.width : 0)

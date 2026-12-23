@@ -14,8 +14,11 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         appstream desktop-file-utils \
     && dnf clean all
 
-# Fuente de la distribución que Fedora ya empaqueta: scripts/distro.sh la prueba.
-RUN dnf install -y --setopt=install_weak_deps=False cascadia-mono-fonts && dnf clean all
+# Para la distribución: la decoración de ventanas, los RPM y una fuente que Fedora ya empaqueta
+# y que scripts/distro.sh prueba.
+RUN dnf install -y --setopt=install_weak_deps=False \
+        cascadia-mono-fonts kdecoration-devel rpm-build rpmlint fontpackages-filesystem \
+    && dnf clean all
 
 WORKDIR /workspace
 CMD ["/bin/bash"]

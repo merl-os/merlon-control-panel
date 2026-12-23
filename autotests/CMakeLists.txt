@@ -4,6 +4,8 @@ ecm_add_tests(
     LINK_LIBRARIES plasmacenter_core Qt6::Test
 )
 
+target_compile_definitions(catalogtest PRIVATE ICONS_DIR="${CMAKE_SOURCE_DIR}/src/app/icons")
+
 # A settings module that does what the test tells it to, to exercise ModulePage.
 add_subdirectory(fakekcm EXCLUDE_FROM_ALL) # never installed
 

@@ -14,11 +14,19 @@ class SystemInfo : public QObject
     Q_PROPERTY(QString model READ model CONSTANT)
     Q_PROPERTY(QString osName READ osName CONSTANT)
     Q_PROPERTY(QString osLogo READ osLogo CONSTANT)
+    Q_PROPERTY(Network network READ network NOTIFY networkChanged)
     // Lists of maps with: label, value.
     Q_PROPERTY(QVariantList deviceSpecs READ deviceSpecs CONSTANT)
     Q_PROPERTY(QVariantList softwareSpecs READ softwareSpecs CONSTANT)
 public:
-    using QObject::QObject;
+    enum Network {
+        UnknownNetwork, ///< nothing on this system can tell
+        Offline,
+        Online,
+    };
+    Q_ENUM(Network)
+
+    explicit SystemInfo(QObject *parent = nullptr);
 
     QString userName() const;
     QUrl avatar() const;
@@ -27,10 +35,14 @@ public:
     QString model() const;
     QString osName() const;
     QString osLogo() const;
+    Network network() const;
     QVariantList deviceSpecs() const;
     QVariantList softwareSpecs() const;
 
     /** Picture of the desktop's wallpaper; empty if it is not a picture. */
     Q_INVOKABLE QUrl wallpaper(bool dark) const;
     Q_INVOKABLE void copy(const QString &text) const;
+
+Q_SIGNALS:
+    void networkChanged();
 };

@@ -5,12 +5,14 @@ qt_add_library(plasmacenter_ui STATIC
     modulepage.cpp
     systeminfo.cpp
 )
+file(GLOB icons RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS icons/*.svg icons/color/*.svg)
 qt_add_qml_module(plasmacenter_ui
     URI org.plasmacenter.ui
     VERSION 1.0
     NO_PLUGIN
     QML_FILES
         qml/DeviceCard.qml
+        qml/Glyph.qml
         qml/ModuleHeader.qml
         qml/ModuleNavigation.qml
         qml/PageTitle.qml
@@ -19,14 +21,19 @@ qt_add_qml_module(plasmacenter_ui
         qml/Sidebar.qml
         qml/SidebarItem.qml
         qml/SpecsCard.qml
+        qml/StatusTile.qml
+    RESOURCES
+        ${icons}
 )
 target_include_directories(plasmacenter_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(plasmacenter_ui PUBLIC
     plasmacenter_core plasmacenter_skin
-    Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickWidgets
+    Qt6::Network Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickWidgets
     KF6::I18n KF6::I18nQml KF6::KCMUtils KF6::KCMUtilsCore KF6::KCMUtilsQuick
 )
 
 add_executable(plasmacenter main.cpp)
 target_link_libraries(plasmacenter PRIVATE plasmacenter_ui KF6::Crash KF6::DBusAddons KF6::IconThemes)
 install(TARGETS plasmacenter ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+# The licence of the icons asks for it to go with every copy.
+install(FILES icons/LICENSE DESTINATION ${KDE_INSTALL_DATADIR}/licenses/plasmacenter RENAME fluentui-system-icons.txt)

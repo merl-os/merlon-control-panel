@@ -44,6 +44,7 @@ QVariantMap toMap(const Module &module)
         {u"id"_s, module.id},
         {u"name"_s, module.name},
         {u"icon"_s, module.icon},
+        {u"glyph"_s, module.glyph},
         {u"description"_s, module.description},
         {u"section"_s, module.section},
         {u"isSection"_s, false},
@@ -55,7 +56,7 @@ QVariantMap toMap(const Section &section)
     return {
         {u"id"_s, QString::fromLatin1(section.id)},
         {u"name"_s, section.name.toString()},
-        {u"icon"_s, QString::fromLatin1(section.icon)},
+        {u"glyph"_s, QString::fromLatin1(section.glyph)},
         {u"description"_s, section.description.isEmpty() ? QString() : section.description.toString()},
         {u"section"_s, QString::fromLatin1(section.parent)},
         {u"isSection"_s, true},
@@ -82,12 +83,20 @@ std::optional<Module> Module::fromMetaData(const KPluginMetaData &metaData, cons
     const QString category = informative ? u"kinfocenter"_s : metaData.value(u"X-KDE-System-Settings-Parent-Category", QString());
     const auto placement = Sections::place(metaData.pluginId(), category, metaData.value(u"X-KDE-Weight", 100));
 
+    // Whoever comes from Plasma can still search for the names it uses.
+    const Sections::Naming *naming = Sections::naming(metaData.pluginId());
+    QString keywords = KJsonUtils::readTranslatedString(metaData.rawData(), u"X-KDE-Keywords"_s);
+    if (naming) {
+        keywords += u'\n' + metaData.name() + u'\n' + metaData.description();
+    }
+
     return Module{
         .id = metaData.pluginId(),
-        .name = metaData.name(),
-        .description = metaData.description(),
+        .name = naming ? naming->name.toString() : metaData.name(),
+        .description = naming ? naming->description.toString() : metaData.description(),
         .icon = metaData.iconName(),
-        .keywords = KJsonUtils::readTranslatedString(metaData.rawData(), u"X-KDE-Keywords"_s),
+        .glyph = placement.glyph,
+        .keywords = keywords,
         .section = placement.section,
         .order = placement.order,
         .known = placement.known,

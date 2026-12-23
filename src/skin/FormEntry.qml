@@ -69,7 +69,7 @@ FT.FormEntry {
     }
     Rectangle {
         anchors.fill: parent
-        radius: 6
+        radius: 4
         color: Qt.alpha(Kirigami.Theme.textColor, 0.035)
         visible: hover.hovered
     }

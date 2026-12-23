@@ -13,7 +13,8 @@ struct Module {
     QString id;
     QString name;
     QString description;
-    QString icon;
+    QString icon; ///< from the icon theme, for the modules without a glyph
+    QString glyph; ///< name of our own icon
     QString keywords;
     QString section;
     int order = 0;
@@ -44,8 +45,8 @@ public:
     void setRelevant(const QString &moduleId, bool relevant);
     int revision() const;
 
-    // For QML. Modules and sections are maps with: id, name, icon, description, section (the
-    // one they are in, if any) and isSection.
+    // For QML. Modules and sections are maps with: id, name, icon, glyph, description, section
+    // (the one they are in, if any) and isSection.
     /** Entries of the sidebar. */
     Q_INVOKABLE QVariantList sections() const;
     Q_INVOKABLE QVariantMap section(const QString &sectionId) const;

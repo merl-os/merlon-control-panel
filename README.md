@@ -37,6 +37,8 @@ scripts/dev.sh uninstall
 - Los ajustes de complementos de KRunner, efectos y decoraciones se abren desde la lista de su
   módulo, como en Plasma. Solo quedan fuera los módulos para móviles, los exclusivos de X11
   (en Wayland) y la portada de Preferencias del sistema.
+- Nombres, descripciones e iconos (Fluent, licencia MIT) como los de Windows 11 en las páginas que
+  también existen allí; la búsqueda sigue encontrando los nombres de Plasma.
 - Tarjetas, interruptores y controles de Windows 11 también dentro de los módulos, con tema
   claro y oscuro.
 - Los cambios se guardan al instante en los módulos que lo admiten; en el resto aparece

@@ -1,10 +1,9 @@
 import QtQuick
-import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.plasmacenter.core
 
-/** Back button and "Section › Module › Page" breadcrumbs, as in Windows 11. */
+/** "Section › Module › Page" breadcrumbs, as in Windows 11. */
 RowLayout {
     id: root
 
@@ -23,21 +22,9 @@ RowLayout {
         const isWholeSection = inModule && Catalog.onlyModuleIn(Navigator.section) === Navigator.module;
         return (inModule && !isWholeSection ? sections : sections.slice(0, -1)).concat(pages);
     }
-    readonly property real titleSize: Kirigami.Theme.defaultFont.pointSize * 1.9
+    readonly property real titleSize: Kirigami.Theme.defaultFont.pointSize * 2
 
     spacing: 10
-
-    QQC2.ToolButton {
-        icon.name: "go-previous-symbolic"
-        display: QQC2.AbstractButton.IconOnly
-        text: i18nc("@action:button", "Back")
-        enabled: Navigator.canGoBack || root.searching
-        onClicked: Navigator.back()
-
-        QQC2.ToolTip.text: text
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
 
     Repeater {
         model: root.steps
@@ -70,11 +57,10 @@ RowLayout {
                     onTapped: step.modelData.open()
                 }
             }
-            Kirigami.Icon {
-                implicitWidth: 16
-                implicitHeight: 16
+            Glyph {
+                Layout.topMargin: 4
                 opacity: 0.65
-                source: "go-next-symbolic"
+                name: "chevron_right"
             }
         }
     }

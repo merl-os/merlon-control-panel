@@ -9,6 +9,8 @@ T.AbstractButton {
     id: root
 
     property string description
+    /** Name of our own icon; without one, icon.name is used. */
+    property string glyph
 
     implicitHeight: Math.max(68, row.implicitHeight + 24)
     hoverEnabled: true
@@ -27,11 +29,10 @@ T.AbstractButton {
         id: row
         spacing: 18
 
-        Kirigami.Icon {
+        Glyph {
             Layout.leftMargin: 18
-            implicitWidth: 24
-            implicitHeight: 24
-            source: root.icon.name
+            name: root.glyph
+            fallbackIcon: root.icon.name
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -54,12 +55,12 @@ T.AbstractButton {
                 elide: Text.ElideRight
             }
         }
-        Kirigami.Icon {
-            Layout.rightMargin: 18
+        Glyph {
+            Layout.rightMargin: 16
             implicitWidth: 16
             implicitHeight: 16
-            opacity: 0.7
-            source: "go-next-symbolic"
+            opacity: 0.8
+            name: "chevron_right"
         }
     }
 }

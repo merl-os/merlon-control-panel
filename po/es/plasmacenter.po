@@ -192,3 +192,211 @@ msgstr "Especificaciones del software"
 msgctxt "@title:group"
 msgid "Detailed information"
 msgstr "Información detallada"
+
+msgctxt "@title settings page"
+msgid "Display"
+msgstr "Pantalla"
+
+msgctxt "@info"
+msgid "Monitors, resolution, scale, refresh rate"
+msgstr "Monitores, resolución, escala, frecuencia de actualización"
+
+msgctxt "@title settings page"
+msgid "Sound"
+msgstr "Sonido"
+
+msgctxt "@info"
+msgid "Volume levels, output, input, sound devices"
+msgstr "Niveles de volumen, salida, entrada, dispositivos de sonido"
+
+msgctxt "@title settings page"
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgctxt "@info"
+msgid "Alerts from apps and system, do not disturb"
+msgstr "Alertas de aplicaciones y del sistema, no molestar"
+
+msgctxt "@title settings page"
+msgid "Power"
+msgstr "Energía"
+
+msgctxt "@info"
+msgid "Sleep, screen off, power mode"
+msgstr "Suspensión, apagado de la pantalla, modo de energía"
+
+msgctxt "@title settings page"
+msgid "Night light"
+msgstr "Luz nocturna"
+
+msgctxt "@info"
+msgid "Warmer colors at night to help you sleep"
+msgstr "Colores más cálidos por la noche para descansar mejor"
+
+msgctxt "@title settings page"
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgctxt "@info"
+msgid "Pair and manage devices"
+msgstr "Emparejar y administrar dispositivos"
+
+msgctxt "@title settings page"
+msgid "Mouse"
+msgstr "Ratón"
+
+msgctxt "@info"
+msgid "Buttons, pointer speed, scrolling"
+msgstr "Botones, velocidad del puntero, desplazamiento"
+
+msgctxt "@title settings page"
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgctxt "@info"
+msgid "Layouts, key repeat, advanced options"
+msgstr "Distribuciones, repetición de teclas, opciones avanzadas"
+
+msgctxt "@title settings page"
+msgid "Wi-Fi & networks"
+msgstr "Wifi y redes"
+
+msgctxt "@info"
+msgid "Known networks, Ethernet, VPN"
+msgstr "Redes conocidas, Ethernet, VPN"
+
+msgctxt "@title settings page"
+msgid "Proxy"
+msgstr "Proxy"
+
+msgctxt "@info"
+msgid "Proxy server for Wi-Fi and Ethernet connections"
+msgstr "Servidor proxy para conexiones wifi y Ethernet"
+
+msgctxt "@title settings page"
+msgid "Background"
+msgstr "Fondo"
+
+msgctxt "@info"
+msgid "Background image, color, slideshow"
+msgstr "Imagen de fondo, color, presentación"
+
+msgctxt "@title settings page"
+msgid "Colors"
+msgstr "Colores"
+
+msgctxt "@info"
+msgid "Accent color, color scheme"
+msgstr "Color de énfasis, esquema de colores"
+
+msgctxt "@title settings page"
+msgid "Themes"
+msgstr "Temas"
+
+msgctxt "@info"
+msgid "Light and dark appearance, install, manage"
+msgstr "Aspecto claro y oscuro, instalar, administrar"
+
+msgctxt "@title settings page"
+msgid "Lock screen"
+msgstr "Pantalla de bloqueo"
+
+msgctxt "@info"
+msgid "Lock screen images, when to lock"
+msgstr "Imágenes de la pantalla de bloqueo, cuándo bloquear"
+
+msgctxt "@title settings page"
+msgid "Fonts"
+msgstr "Fuentes"
+
+msgctxt "@info"
+msgid "Fonts of the interface, text smoothing"
+msgstr "Fuentes de la interfaz, suavizado del texto"
+
+msgctxt "@title settings page"
+msgid "Installed fonts"
+msgstr "Fuentes instaladas"
+
+msgctxt "@info"
+msgid "Install, preview, remove"
+msgstr "Instalar, ver, quitar"
+
+msgctxt "@title settings page"
+msgid "Mouse pointer"
+msgstr "Puntero del ratón"
+
+msgctxt "@info"
+msgid "Pointer style and size"
+msgstr "Estilo y tamaño del puntero"
+
+msgctxt "@title settings page"
+msgid "Default apps"
+msgstr "Aplicaciones predeterminadas"
+
+msgctxt "@info"
+msgid "Defaults for web, mail, music, video and other files"
+msgstr "Valores predeterminados para web, correo, música, vídeo y otros archivos"
+
+msgctxt "@title settings page"
+msgid "Startup apps"
+msgstr "Aplicaciones de inicio"
+
+msgctxt "@info"
+msgid "Apps that start automatically when you sign in"
+msgstr "Aplicaciones que se abren solas al iniciar sesión"
+
+msgctxt "@title settings page"
+msgid "Users"
+msgstr "Usuarios"
+
+msgctxt "@info"
+msgid "Your info, password, other people on this device"
+msgstr "Tu información, contraseña, otras personas de este equipo"
+
+msgctxt "@title settings page"
+msgid "Sign-in screen"
+msgstr "Pantalla de inicio de sesión"
+
+msgctxt "@info"
+msgid "Appearance, automatic sign-in"
+msgstr "Aspecto, inicio de sesión automático"
+
+msgctxt "@title settings page"
+msgid "Date & time"
+msgstr "Fecha y hora"
+
+msgctxt "@info"
+msgid "Time zones, automatic clock settings"
+msgstr "Zonas horarias, ajuste automático del reloj"
+
+msgctxt "@title settings page"
+msgid "Language & region"
+msgstr "Idioma y región"
+
+msgctxt "@info"
+msgid "Display language, regional formats"
+msgstr "Idioma de la interfaz, formatos regionales"
+
+msgctxt "@title settings page"
+msgid "Software update"
+msgstr "Actualización de software"
+
+msgctxt "@info"
+msgid "When to look for updates and install them"
+msgstr "Cuándo buscar actualizaciones e instalarlas"
+
+msgctxt "@action:button"
+msgid "Clear search"
+msgstr "Borrar búsqueda"
+
+msgctxt "@info:status network"
+msgid "Connected"
+msgstr "Conectado"
+
+msgctxt "@info:status network"
+msgid "Not connected"
+msgstr "Sin conexión"
+
+msgctxt "@info"
+msgid "Updates and frequency"
+msgstr "Actualizaciones y frecuencia"

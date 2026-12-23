@@ -7,6 +7,9 @@ import org.plasmacenter.core
 RowLayout {
     id: root
 
+    /** Also show how the network is and a way to the updates. */
+    property bool shortcuts: false
+
     spacing: 20
 
     Rectangle {
@@ -64,5 +67,19 @@ RowLayout {
                 elide: Text.ElideRight
             }
         }
+    }
+    StatusTile {
+        visible: root.shortcuts && root.width > 640 && SystemInfo.network !== SystemInfo.UnknownNetwork
+        glyph: SystemInfo.network === SystemInfo.Online ? "color/wifi" : "wifi_off"
+        text: Catalog.section("network").name
+        status: SystemInfo.network === SystemInfo.Online ? i18nc("@info:status network", "Connected") : i18nc("@info:status network", "Not connected")
+        onClicked: Navigator.openSection("network")
+    }
+    StatusTile {
+        visible: root.shortcuts && root.width > 640 && Catalog.module("kcm_updates").id !== undefined
+        glyph: "color/arrow_sync"
+        text: Catalog.section("update").name
+        status: i18nc("@info", "Updates and frequency")
+        onClicked: Navigator.openSection("update")
     }
 }

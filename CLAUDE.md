@@ -51,7 +51,8 @@ no dependen entre sí.
   - `sections.cpp`: las secciones de la barra lateral y la tabla módulo → sección. **Aquí se
     recoloca un módulo**; el orden de la tabla es el de la pantalla. Los módulos que no
     están en ella caen en una sección según su categoría de Plasma, y `--list-modules` los
-    marca como `[unclassified]`.
+    marca como `[unclassified]`. Esa tabla lleva también el icono de cada módulo (un fichero de
+    `src/app/icons`), y `s_names`, los que se llaman como en Windows y no como en Plasma.
     Una sección con `parent` no sale en la barra: es una tarjeta al final de su sección madre
     (`about` en Sistema, `files` en Aplicaciones).
   - `ModuleCatalog`: descubre los KCM en varias carpetas de plugins (Preferencias del sistema,

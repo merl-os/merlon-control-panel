@@ -1,6 +1,7 @@
 #include "sections.h"
 #include "testmodules.h"
 
+#include <QDir>
 #include <QJsonArray>
 #include <QTest>
 
@@ -44,6 +45,26 @@ private Q_SLOTS:
         const Module module = fakeModule(u"kcm_thirdparty"_s, u"X"_s, {{u"X-KDE-System-Settings-Parent-Category"_s, category}});
         QCOMPARE(module.section, section);
         QVERIFY(!module.known);
+    }
+
+    void windowsNamesKeepTheOnesOfPlasmaForSearching()
+    {
+        const ModuleCatalog catalog({fakeModule(u"kcm_kscreen"_s, u"Display Configuration"_s), fakeModule(u"kcm_thirdparty"_s, u"Something else"_s)});
+        QCOMPARE(catalog.find(u"kcm_kscreen"_s)->name, u"Display"_s);
+        QCOMPARE(ids(catalog.search(u"configuration"_s)), QStringList{u"kcm_kscreen"_s});
+        QCOMPARE(catalog.find(u"kcm_thirdparty"_s)->name, u"Something else"_s);
+    }
+
+    void everyPlacementHasItsIcon()
+    {
+        const QDir icons(QStringLiteral(ICONS_DIR));
+        for (const Section &section : Sections::all()) {
+            const QString folder = section.parent ? QString() : u"color/"_s;
+            QVERIFY2(icons.exists(folder + QLatin1StringView(section.glyph) + ".svg"_L1), section.id);
+        }
+        for (const QString &id : Sections::knownModules()) {
+            QVERIFY2(icons.exists(Sections::place(id, {}, 0).glyph + ".svg"_L1), qPrintable(id));
+        }
     }
 
     void everyPlacementIsARealSection()
@@ -143,15 +164,15 @@ private Q_SLOTS:
     void search()
     {
         const ModuleCatalog catalog({
-            fakeModule(u"kcm_nightlight"_s, u"Luz nocturna"_s, {{u"X-KDE-Keywords"_s, u"energía,pantalla"_s}}),
-            fakeModule(u"kcm_kscreen"_s, u"Configuración de la pantalla"_s),
-            fakeModule(u"kcm_powerdevilprofilesconfig"_s, u"Gestión de energía"_s),
-            fakeModule(u"kcm_screenlocker"_s, u"Pantalla de bloqueo"_s),
+            fakeModule(u"kcm_light"_s, u"Luz nocturna"_s, {{u"X-KDE-Keywords"_s, u"energía,pantalla"_s}}),
+            fakeModule(u"kcm_screen"_s, u"Configuración de la pantalla"_s),
+            fakeModule(u"kcm_energy"_s, u"Gestión de energía"_s),
+            fakeModule(u"kcm_locker"_s, u"Pantalla de bloqueo"_s),
         });
         // Prefix of the name, then name, then keywords.
-        QCOMPARE(ids(catalog.search(u"pantalla"_s)), QStringList({u"kcm_screenlocker"_s, u"kcm_kscreen"_s, u"kcm_nightlight"_s}));
+        QCOMPARE(ids(catalog.search(u"pantalla"_s)), QStringList({u"kcm_locker"_s, u"kcm_screen"_s, u"kcm_light"_s}));
         // Accents and case do not matter, and every word has to match.
-        QCOMPARE(ids(catalog.search(u"ENERGIA gestion"_s)), QStringList({u"kcm_powerdevilprofilesconfig"_s}));
+        QCOMPARE(ids(catalog.search(u"ENERGIA gestion"_s)), QStringList({u"kcm_energy"_s}));
         QVERIFY(catalog.search(u"zzz"_s).isEmpty());
         QVERIFY(catalog.search(u"  "_s).isEmpty());
     }

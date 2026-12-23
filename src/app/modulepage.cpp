@@ -54,7 +54,8 @@ ModulePage::ModulePage(QQmlEngine *uiEngine, QWidget *parent)
     layout->addWidget(header);
     layout->addLayout(m_moduleLayout, 1);
     layout->addWidget(m_buttons);
-    m_buttons->setContentsMargins(16, 8, 16, 8);
+    m_buttons->setContentsMargins(24, 8, 24, 16);
+    m_buttons->button(QDialogButtonBox::Apply)->setDefault(true);
 
     connect(m_buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked, this, &ModulePage::save);
     connect(m_buttons->button(QDialogButtonBox::Reset), &QPushButton::clicked, this, [this] {

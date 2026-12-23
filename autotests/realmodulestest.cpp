@@ -327,9 +327,12 @@ private Q_SLOTS:
         QEXPECT_FAIL("from the tool bar, with buttons there", "Backdrop of Plasma's wallpaper plugin", Continue);
         QCOMPARE(picture.pixelColor(margin, picture.height() * 2 / 3), picture.pixelColor(margin, picture.height() - 4));
 
-        const QQuickItem *back = findBackButton(header);
+        QQuickWidget *sidebar = window.findChild<QQuickWidget *>(Qt::FindDirectChildrenOnly);
+        const QQuickItem *back = findItem(sidebar->rootObject(), [](const QQuickItem *item) {
+            return item->objectName() == "back"_L1;
+        });
         QVERIFY(back);
-        click(header, back);
+        click(sidebar, back);
         QTRY_VERIFY(navigator.subpages().isEmpty());
         QCOMPARE(navigator.module(), id);
         QCOMPARE(stack->property("currentIndex").toInt(), 0);

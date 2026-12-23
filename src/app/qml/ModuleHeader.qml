@@ -13,8 +13,8 @@ Rectangle {
         id: title
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: 20
-        anchors.rightMargin: 20
+        anchors.leftMargin: 24
+        anchors.rightMargin: 24
         anchors.verticalCenter: parent.verticalCenter
     }
 }

@@ -10,7 +10,7 @@ Card {
     id: root
 
     property string title
-    property string iconName
+    property string glyph
     property var specs: []
 
     implicitHeight: column.implicitHeight + 32
@@ -28,10 +28,8 @@ Card {
             Layout.fillWidth: true
             spacing: 18
 
-            Kirigami.Icon {
-                implicitWidth: 24
-                implicitHeight: 24
-                source: root.iconName
+            Glyph {
+                name: root.glyph
             }
             Text {
                 Layout.fillWidth: true
@@ -51,7 +49,7 @@ Card {
         }
         GridLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 42
+            Layout.leftMargin: 38
             columns: 2
             columnSpacing: 28
             rowSpacing: 8

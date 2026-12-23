@@ -12,6 +12,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QNetworkInformation>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
@@ -91,6 +92,23 @@ void add(QVariantList &specs, const QString &label, const QString &value)
         specs.append(QVariantMap{{u"label"_s, label}, {u"value"_s, value}});
     }
 }
+}
+
+SystemInfo::SystemInfo(QObject *parent)
+    : QObject(parent)
+{
+    if (QNetworkInformation::loadBackendByFeatures(QNetworkInformation::Feature::Reachability)) {
+        connect(QNetworkInformation::instance(), &QNetworkInformation::reachabilityChanged, this, &SystemInfo::networkChanged);
+    }
+}
+
+SystemInfo::Network SystemInfo::network() const
+{
+    const QNetworkInformation *information = QNetworkInformation::instance();
+    if (!information || information->reachability() == QNetworkInformation::Reachability::Unknown) {
+        return UnknownNetwork;
+    }
+    return information->reachability() == QNetworkInformation::Reachability::Disconnected ? Offline : Online;
 }
 
 QString SystemInfo::userName() const

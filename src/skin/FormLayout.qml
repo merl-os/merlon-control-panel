@@ -19,7 +19,7 @@ Item {
     /** Kept for compatibility: all our cards line up without it. */
     property list<Item> twinFormLayouts
 
-    readonly property real sideMargin: width > 560 ? 18 : 0
+    readonly property real sideMargin: width > 560 ? 24 : 0
     readonly property real cardWidth: Math.max(0, Math.min(width - 2 * sideMargin, 1000))
     readonly property real hPadding: 18
     readonly property real vPadding: 12
