@@ -1,3 +1,10 @@
+/*
+ * Takes the place of SimpleKCM.qml of KCMUtils, and keeps parts of it (LGPL-2.0-or-later).
+ *
+ * SPDX-FileCopyrightText: 2017 Marco Martin <mart@kde.org>
+ * SPDX-FileCopyrightText: 2026 The PlasmaCenter authors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 import QtQuick
 import org.kde.kirigami as Kirigami
 import "qrc:/qt/qml/org/plasmacenter/skin/original/kcmutils" as Original

@@ -328,6 +328,7 @@ def style() -> None:
         "Description[es]": "Superficies lisas, esquinas redondeadas y barra de tareas con indicadores",
         "EnabledByDefault": true,
         "Id": "plasmacenter",
+        "License": "GPL-3.0-or-later",
         "Name": "PlasmaCenter",
         "Version": "0.1.0"
     },

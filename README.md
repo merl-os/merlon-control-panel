@@ -49,5 +49,15 @@ Para todo el sistema, y con el tema de escritorio, están los [paquetes RPM](dis
 
 ## Pendiente
 
-- Elegir licencia (también en `distro/plasmacenter.spec`). Parte de `src/skin` ocupa el lugar de componentes de KDE bajo LGPL.
 - La cuadrícula de fondos de pantalla conserva el fondo oscuro de Plasma.
+
+## Licencia
+
+[GPL-3.0-or-later](LICENSE), con estas excepciones, que siguen bajo la suya:
+
+- Iconos de Fluent System Icons (`src/app/icons`, `distro/icons/fluent`): MIT, © Microsoft.
+- Fuente Selawik (`distro/rootfs/usr/share/fonts/selawik`): OFL 1.1, © Microsoft.
+- `.clang-format`: MIT, de KDE.
+
+Los ficheros de `src/skin` que ocupan el lugar de componentes de KDE conservan partes de ellos; su
+cabecera nombra a los autores originales.

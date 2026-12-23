@@ -35,5 +35,6 @@ target_link_libraries(plasmacenter_ui PUBLIC
 add_executable(plasmacenter main.cpp)
 target_link_libraries(plasmacenter PRIVATE plasmacenter_ui KF6::Crash KF6::DBusAddons KF6::IconThemes)
 install(TARGETS plasmacenter ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES ${PROJECT_SOURCE_DIR}/LICENSE DESTINATION ${KDE_INSTALL_DATADIR}/licenses/plasmacenter)
 # The licence of the icons asks for it to go with every copy.
 install(FILES icons/LICENSE DESTINATION ${KDE_INSTALL_DATADIR}/licenses/plasmacenter RENAME fluentui-system-icons.txt)

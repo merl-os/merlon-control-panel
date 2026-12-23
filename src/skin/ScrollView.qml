@@ -1,3 +1,11 @@
+/*
+ * Takes the place of ScrollView.qml of KCMUtils, and keeps parts of it (LGPL-2.0-or-later).
+ *
+ * SPDX-FileCopyrightText: 2018 Marco Martin <mart@kde.org>
+ * SPDX-FileCopyrightText: 2023 ivan tkachenko <me@ratijas.tk>
+ * SPDX-FileCopyrightText: 2026 The PlasmaCenter authors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 import QtQuick
 import QtQuick.Controls as QQC2
 import "qrc:/qt/qml/org/plasmacenter/skin/original/kcmutils" as Original

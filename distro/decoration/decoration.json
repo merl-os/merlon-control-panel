@@ -5,6 +5,7 @@
         "Description[es]": "Barra de título baja, con botones anchos y esquinas redondeadas",
         "EnabledByDefault": true,
         "Id": "org.plasmacenter.decoration",
+        "License": "GPL-3.0-or-later",
         "Name": "PlasmaCenter",
         "Version": "0.1.0"
     },

@@ -5,6 +5,7 @@
         "Description": "Desktop with a centered taskbar and plain, rounded surfaces",
         "Description[es]": "Escritorio con la barra de tareas centrada y superficies lisas y redondeadas",
         "Id": "org.plasmacenter.dark",
+        "License": "GPL-3.0-or-later",
         "Name": "PlasmaCenter Dark",
         "Name[es]": "PlasmaCenter oscuro",
         "Version": "0.1.0"

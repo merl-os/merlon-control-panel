@@ -2,6 +2,7 @@
     "KPlugin": {
         "Authors": [{ "Name": "PlasmaCenter" }],
         "Id": "PlasmaCenter",
+        "License": "GPL-3.0-or-later",
         "Name": "Silk",
         "Name[es]": "Seda"
     }

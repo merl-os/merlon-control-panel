@@ -5,8 +5,7 @@
 #   selawik-fonts           fuente de la interfaz, con su propia licencia
 #   plasmacenter-defaults   lo anterior como valores de serie de todas las cuentas
 
-# TODO: el proyecto aún no tiene licencia. Al elegirla, ponerla aquí y añadir su texto.
-%global project_license LicenseRef-Undecided
+%global project_license GPL-3.0-or-later
 # %%{version} cambia al declarar el paquete de la fuente, que lleva la suya.
 %global app_version 0.1.0
 
@@ -102,6 +101,8 @@ backgrounds of the lock and login screens. What each user chooses prevails.
 
 %prep
 %autosetup
+# Dos licencias en un paquete no pueden llamarse igual.
+cp distro/icons/LICENSE fluentui-system-icons.txt
 
 %build
 %cmake -G Ninja
@@ -121,10 +122,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_bindir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %dir %{_datadir}/licenses/%{name}
+%license %{_datadir}/licenses/%{name}/LICENSE
 %license %{_datadir}/licenses/%{name}/fluentui-system-icons.txt
 
 %files desktop -f plasma_applet_org.plasmacenter.startmenu.lang
-%license distro/icons/LICENSE
+%license LICENSE
+%license fluentui-system-icons.txt
 %{_datadir}/color-schemes/PlasmaCenter*.colors
 %{_datadir}/icons/PlasmaCenter/
 %{_datadir}/icons/PlasmaCenter-dark/
@@ -143,6 +146,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/fonts/selawik/*.ttf
 
 %files defaults
+%license LICENSE
 %config(noreplace) %{_sysconfdir}/dconf/db/distro.d/30-text-rendering
 %config(noreplace) %{_sysconfdir}/fonts/conf.d/54-windows-like-fonts.conf
 %config(noreplace) %{_sysconfdir}/xdg/kdeglobals

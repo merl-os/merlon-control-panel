@@ -8,6 +8,7 @@
         "EnabledByDefault": true,
         "Icon": "start-here-plasmacenter",
         "Id": "org.plasmacenter.startmenu",
+        "License": "GPL-3.0-or-later",
         "Name": "Start Menu",
         "Name[es]": "Menú Inicio",
         "Version": "0.1.0"

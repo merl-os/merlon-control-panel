@@ -22,10 +22,14 @@ for rpm in "${rpms[@]}"; do (cd "${payload}" && rpm2cpio "${rpm}" | cpio -idm --
 list() { (cd "$1" && find . ! -type d ! -path './usr/share/licenses/*' ! -path './usr/lib/.build-id/*' | sort); }
 check "llevan todo lo que instala dev.sh distro" "" "$(diff <(list "${ROOT}/build/distro-root") <(list "${payload}"))"
 
-license() { rpm -qpL "${ROOT}"/build/rpm/RPMS/*/"$1"-[0-9]*.rpm 2>/dev/null | wc -l; }
-for package in plasmacenter plasmacenter-desktop selawik-fonts; do
-  check "${package} lleva la licencia de lo que incluye" 1 "$(license "${package}")"
-done
+licenses() { # licenses <paquete> <ficheros esperados>
+  check "$1 lleva la licencia de lo que incluye" "$2" \
+    "$(rpm -qpL "${ROOT}"/build/rpm/RPMS/*/"$1"-[0-9]*.rpm 2>/dev/null | sed 's|.*/||' | LC_ALL=C sort | xargs)"
+}
+licenses plasmacenter "LICENSE fluentui-system-icons.txt"
+licenses plasmacenter-desktop "LICENSE fluentui-system-icons.txt"
+licenses plasmacenter-defaults "LICENSE"
+licenses selawik-fonts "LICENSE.txt"
 check "fuentes idénticas a las publicadas" "" "$(cd "${payload}/usr/share/fonts/selawik" && sha256sum --quiet -c "${ROOT}/distro/selawik.sha256" 2>&1)"
 
 # Sobre una copia de la base de datos de este equipo. Cascadia es de Fedora y puede faltar.

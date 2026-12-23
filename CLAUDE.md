@@ -140,6 +140,8 @@ incluir.
 
 ## Convenciones
 
+- Licencia GPL-3.0-or-later. Un fichero con partes de otro proyecto lleva en la cabecera los avisos
+  del original, como los de `src/skin`.
 - Código, comentarios y textos de origen en inglés; documentación y scripts en español.
 - Todo texto visible pasa por `i18nc()` y se traduce en `po/es/plasmacenter.po`, que se
   mantiene a mano.

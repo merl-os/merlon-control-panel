@@ -54,6 +54,7 @@ int main(int argc, char **argv)
     KAboutData about(u"plasmacenter"_s, i18nc("@title application name", "Settings"), u"0.1.0"_s);
     about.setOrganizationDomain("plasmacenter");
     about.setDesktopFileName(u"plasmacenter"_s);
+    about.setLicense(KAboutLicense::GPL_V3, KAboutLicense::OrLaterVersions);
     KAboutData::setApplicationData(about);
     QApplication::setWindowIcon(QIcon::fromTheme(u"preferences-system"_s));
     KCrash::initialize();

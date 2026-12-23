@@ -1,3 +1,11 @@
+/*
+ * Takes the place of SwitchIndicator.qml of qqc2-desktop-style, and keeps parts of it (LGPL-3.0-only OR GPL-2.0-or-later).
+ *
+ * SPDX-FileCopyrightText: 2022 Tanbir Jishan <tantalising007@gmail.com>
+ * SPDX-FileCopyrightText: 2017 The Qt Company Ltd.
+ * SPDX-FileCopyrightText: 2026 The PlasmaCenter authors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami

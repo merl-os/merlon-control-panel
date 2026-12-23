@@ -1,3 +1,10 @@
+/*
+ * Takes the place of FormEntry.qml of Kirigami, and keeps parts of it (LGPL-2.0-or-later).
+ *
+ * SPDX-FileCopyrightText: 2025-2026 Marco Martin <mart@kde.org>
+ * SPDX-FileCopyrightText: 2026 The PlasmaCenter authors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
