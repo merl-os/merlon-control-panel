@@ -11,6 +11,8 @@
 #include <QLabel>
 #include <QPainter>
 #include <QPushButton>
+#include <QQuickItem>
+#include <QQuickWidget>
 #include <QRadioButton>
 
 namespace
@@ -26,6 +28,30 @@ bool hasTitle(const QLayoutItem *label)
     }
     const auto text = qobject_cast<QLabel *>(label->widget());
     return !text || !text->text().trimmed().isEmpty();
+}
+
+/** A text on its own across the whole form names what comes below. */
+bool isHeading(const QFormLayout *form, int row)
+{
+    const QLayoutItem *item = form->itemAt(row, QFormLayout::SpanningRole);
+    return item && qobject_cast<QLabel *>(item->widget());
+}
+
+/**
+ * Some modules also have views in QML, with an engine of their own that Skin does not reach.
+ * This is what SkinTools.clearBackdrops() does in the others.
+ */
+void clearBackdrops(QQuickItem *parent, const QColor &backdrop, int depth)
+{
+    const auto children = parent ? parent->childItems() : QList<QQuickItem *>();
+    for (QQuickItem *child : children) {
+        if (child->inherits("QQuickRectangle") && child->property("color").value<QColor>() == backdrop) {
+            child->setProperty("color", QColor(Qt::transparent));
+        }
+        if (depth > 1) {
+            clearBackdrops(child, backdrop, depth - 1);
+        }
+    }
 }
 
 bool isVisible(const QLayoutItem *item)
@@ -59,6 +85,10 @@ void FormCards::install(QWidget *module)
 
 void FormCards::apply(QWidget *module)
 {
+    const auto views = module->findChildren<QQuickWidget *>();
+    for (const QQuickWidget *view : views) {
+        clearBackdrops(view->rootObject(), module->palette().color(QPalette::Active, QPalette::Base), 3);
+    }
     const auto forms = module->findChildren<QFormLayout *>();
     for (QFormLayout *form : forms) {
         if (form->parentWidget() && !form->findChild<FormCards *>(Qt::FindDirectChildrenOnly)) {
@@ -90,6 +120,10 @@ void FormCards::arrange()
                                std::max(margins.bottom(), s_padding));
 
     for (int row = 0; row < m_form->rowCount(); ++row) {
+        if (isHeading(m_form, row)) {
+            static_cast<QLabel *>(m_form->itemAt(row, QFormLayout::SpanningRole)->widget())->setAlignment(Qt::AlignLeft | Qt::AlignBottom);
+            continue;
+        }
         const QLayoutItem *label = m_form->itemAt(row, QFormLayout::LabelRole);
         QLayoutItem *field = m_form->itemAt(row, QFormLayout::FieldRole);
         if (hasTitle(label)) {
@@ -152,6 +186,10 @@ void FormCards::paint(QWidget *widget) const
         card = {};
     };
     for (int row = 0; row < m_form->rowCount(); ++row) {
+        if (isHeading(m_form, row)) {
+            drawCard();
+            continue;
+        }
         const QLayoutItem *label = m_form->itemAt(row, QFormLayout::LabelRole);
         QRect content;
         for (const auto role : {QFormLayout::LabelRole, QFormLayout::FieldRole, QFormLayout::SpanningRole}) {

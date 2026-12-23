@@ -31,4 +31,4 @@ qt_add_qml_module(plasmacenter_skin
         original/kirigami/controls/qmldir
 )
 target_include_directories(plasmacenter_skin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(plasmacenter_skin PUBLIC Qt6::Qml Qt6::Quick Qt6::Widgets)
+target_link_libraries(plasmacenter_skin PUBLIC Qt6::Qml Qt6::Quick Qt6::QuickWidgets Qt6::Widgets)

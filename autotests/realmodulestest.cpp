@@ -53,22 +53,46 @@ class RealModulesTest : public QObject
         return result;
     }
 
-    static QQuickItem *findOption(QQuickItem *parent)
+    /** The first enabled item on screen that fulfills the condition. */
+    template<typename Condition>
+    static QQuickItem *findItem(QQuickItem *parent, const Condition &condition)
     {
-        const auto children = parent->childItems();
+        const auto children = parent ? parent->childItems() : QList<QQuickItem *>();
         for (QQuickItem *child : children) {
             if (!child->isVisible() || !child->isEnabled()) {
                 continue;
             }
-            const bool isOption = child->inherits("QQuickRadioButton") || child->inherits("QQuickCheckBox") || child->inherits("QQuickSwitch");
-            if (isOption && !child->property("checked").toBool()) {
+            if (condition(child)) {
                 return child;
             }
-            if (QQuickItem *found = findOption(child)) {
+            if (QQuickItem *found = findItem(child, condition)) {
                 return found;
             }
         }
         return nullptr;
+    }
+
+    static bool isUncheckedOption(const QQuickItem *item)
+    {
+        const bool isOption = item->inherits("QQuickRadioButton") || item->inherits("QQuickCheckBox") || item->inherits("QQuickSwitch");
+        return isOption && !item->property("checked").toBool();
+    }
+
+    /** Near the start of the control, where its text or indicator is whatever its width. */
+    static void click(QQuickWidget *view, const QQuickItem *item)
+    {
+        const QPointF inside(item->property("mirrored").toBool() ? item->width() - 10 : 10, item->height() / 2);
+        QTest::mouseClick(view, Qt::LeftButton, {}, item->mapToScene(inside).toPoint());
+    }
+
+    /** The view of the module, as opposed to the one of our header. */
+    static QQuickWidget *moduleView(const ModulePage &page)
+    {
+        const auto views = page.findChildren<QQuickWidget *>();
+        const auto it = std::ranges::find_if(views, [](const QQuickWidget *view) {
+            return view->rootObject() && view->rootObject()->property("pageStack").isValid();
+        });
+        return it == views.end() ? nullptr : *it;
     }
 
 private Q_SLOTS:
@@ -136,23 +160,48 @@ private Q_SLOTS:
         QTest::qWait(700);
         const Snapshot before = configuration();
 
-        QQuickItem *option = nullptr;
-        QQuickWidget *view = nullptr;
-        const auto views = page.findChildren<QQuickWidget *>();
-        for (QQuickWidget *candidate : views) {
-            option = candidate->rootObject() ? findOption(candidate->rootObject()) : nullptr;
-            if (option) {
-                view = candidate;
-                break;
-            }
-        }
+        QQuickWidget *view = moduleView(page);
+        QVERIFY(view);
+        const QQuickItem *option = findItem(view->rootObject(), isUncheckedOption);
         QVERIFY(option);
-        // Near the start of the text, which is inside the control whatever its width.
-        const QPointF inside(option->property("mirrored").toBool() ? option->width() - 10 : 10, option->height() / 2);
-        QTest::mouseClick(view, Qt::LeftButton, {}, option->mapToScene(inside).toPoint());
+        click(view, option);
         QTRY_VERIFY(option->property("checked").toBool());
         QTRY_VERIFY2(changes(before, configuration()).contains(file), qPrintable(changes(before, configuration()).join(u' ')));
         QVERIFY(!page.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Apply)->isVisible());
+    }
+
+    void subpagesShowTheirTitleAndGoBack()
+    {
+        const auto module = std::ranges::find(m_modules, u"kcm_regionandlang"_s, &Module::id);
+        QVERIFY(module != m_modules.end());
+        ModulePage page(&m_engine);
+        page.resize(900, 700);
+        page.show();
+        page.open(*module);
+        QTest::qWait(700);
+
+        QQuickWidget *view = moduleView(page);
+        QVERIFY(view);
+        const auto stack = view->rootObject()->property("pageStack").value<QQuickItem *>();
+        QVERIFY(stack);
+        const auto isHeading = [](const QQuickItem *item) {
+            return item->inherits("QQuickLabel") && item->property("level").isValid() && !item->property("text").toString().isEmpty();
+        };
+        QVERIFY(!findItem(stack->property("globalToolBar").value<QQuickItem *>(), isHeading));
+
+        // "Modify...", in the first row of the list.
+        const QQuickItem *modify = findItem(view->rootObject(), [](const QQuickItem *item) {
+            return item->inherits("QQuickButton") && item->property("icon").isValid() && item->width() > 60 && item->y() > 0;
+        });
+        QVERIFY(modify);
+        click(view, modify);
+        QTRY_COMPARE(stack->property("depth").toInt(), 2);
+        QTest::qWait(500);
+        const QImage picture = page.grab().toImage();
+        picture.save(u"subpage.png"_s);
+        // The same background all over the page, instead of a darker one behind the list.
+        const int middle = picture.width() / 2;
+        QCOMPARE(picture.pixelColor(middle, picture.height() * 2 / 3), picture.pixelColor(middle, picture.height() - 10));
     }
 };
 

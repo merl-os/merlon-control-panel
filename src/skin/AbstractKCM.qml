@@ -13,6 +13,13 @@ Original.AbstractKCM {
     Component.onCompleted: {
         SkinTools.hideSeparators(header);
         SkinTools.hideSeparators(footer);
-        SkinTools.clearBackdrops(contentItem, 3);
+        // KCMUtils' own backdrop. It cannot be told by its color, which is not set yet.
+        for (const child of contentItem.children) {
+            if (child instanceof Rectangle && child.children.length === 0) {
+                child.opacity = 0;
+                break;
+            }
+        }
+        Qt.callLater(() => SkinTools.clearBackdrops(contentItem, 3));
     }
 }
