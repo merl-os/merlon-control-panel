@@ -268,7 +268,7 @@ QVariantList ModuleCatalog::search(const QString &query) const
     // Those of the sidebar are already in sight.
     for (const Section &section : Sections::all()) {
         if (section.parent && isUsed(section)) {
-            consider(toMap(section), {});
+            consider(toMap(section), section.keywords.isEmpty() ? QString() : section.keywords.toString());
         }
     }
     for (const Module &module : m_modules) {

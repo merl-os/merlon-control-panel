@@ -120,8 +120,12 @@ msgid "About"
 msgstr "Acerca de"
 
 msgctxt "@info settings section"
-msgid "Device specifications, hardware and graphics information"
-msgstr "Especificaciones del dispositivo e información del hardware y los gráficos"
+msgid "Device name and specifications, hardware and graphics information"
+msgstr "Nombre y especificaciones del dispositivo, información del hardware y los gráficos"
+
+msgctxt "@info words to search for the About page"
+msgid "hostname, computer name, rename PC"
+msgstr "hostname, nombre del equipo, cambiar el nombre, renombrar PC"
 
 msgctxt "@info processor name and number of threads"
 msgid "%2 (%1 thread)"
@@ -574,3 +578,43 @@ msgstr "Reinicie el equipo para terminar de actualizar el sistema."
 msgctxt "@info notification"
 msgid "The apps are up to date."
 msgstr "Las aplicaciones están al día."
+
+msgctxt "@action:button changes the name of the computer"
+msgid "Rename"
+msgstr "Cambiar nombre"
+
+msgctxt "@action:button"
+msgid "Rename this computer"
+msgstr "Cambiar el nombre de este equipo"
+
+msgctxt "@title:window"
+msgid "Rename this computer"
+msgstr "Cambiar el nombre de este equipo"
+
+msgctxt "@info"
+msgid "You can use letters without accents, numbers and, except at the ends, hyphens. There has to be at least one letter."
+msgstr "Puede usar letras sin tilde ni eñe, números y, salvo en los extremos, guiones. Tiene que haber al menos una letra."
+
+msgctxt "@info"
+msgid "Current name: %1"
+msgstr "Nombre actual: %1"
+
+msgctxt "@label:textbox"
+msgid "New name"
+msgstr "Nombre nuevo"
+
+msgctxt "@info"
+msgid "Apps that are already open may show the old name until they are restarted."
+msgstr "Las aplicaciones que ya estén abiertas pueden mostrar el nombre anterior hasta que se reinicien."
+
+msgctxt "@info"
+msgid "The name has not changed: an administrator has to authorize it."
+msgstr "El nombre no ha cambiado: tiene que autorizarlo un administrador."
+
+msgctxt "@info %1 is what the system answered"
+msgid "The name could not be changed: %1"
+msgstr "No se ha podido cambiar el nombre: %1"
+
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr "Cancelar"

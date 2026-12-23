@@ -1,4 +1,5 @@
 add_library(plasmacenter_core STATIC
+    hostname.cpp
     modulecatalog.cpp
     navigator.cpp
     sections.cpp

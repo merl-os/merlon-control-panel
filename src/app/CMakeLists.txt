@@ -18,6 +18,7 @@ qt_add_qml_module(plasmacenter_ui
         qml/ModuleNavigation.qml
         qml/PageTitle.qml
         qml/Pages.qml
+        qml/RenameDialog.qml
         qml/SettingsCard.qml
         qml/Sidebar.qml
         qml/SidebarItem.qml

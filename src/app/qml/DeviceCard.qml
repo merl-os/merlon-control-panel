@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.plasmacenter.core
@@ -15,6 +16,10 @@ RowLayout {
         if (shortcuts) {
             Updates.load();
         }
+    }
+
+    RenameDialog {
+        id: renameDialog
     }
 
     Rectangle {
@@ -51,7 +56,7 @@ RowLayout {
 
         Text {
             Layout.fillWidth: true
-            text: SystemInfo.hostName
+            text: HostName.name
             font.family: Kirigami.Theme.defaultFont.family
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.5
             font.weight: Font.DemiBold
@@ -72,6 +77,20 @@ RowLayout {
                 elide: Text.ElideRight
             }
         }
+        Kirigami.LinkButton {
+            objectName: "renameLink"
+            visible: root.shortcuts && HostName.canRename
+            text: i18nc("@action:button changes the name of the computer", "Rename")
+            font.underline: mouseArea.containsMouse || activeFocus
+            Accessible.name: i18nc("@action:button", "Rename this computer")
+            onClicked: renameDialog.open()
+        }
+    }
+    QQC2.Button {
+        objectName: "rename"
+        visible: !root.shortcuts && HostName.canRename
+        text: i18nc("@action:button", "Rename this computer")
+        onClicked: renameDialog.open()
     }
     StatusTile {
         visible: root.shortcuts && root.width > 640 && SystemInfo.network !== SystemInfo.UnknownNetwork

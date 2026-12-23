@@ -71,6 +71,8 @@ no dependen entre sí.
   - `Updates`: la página «Actualización de software». Reúne varios `UpdateSource`, que llaman a los
     programas del sistema (`rpm-ostree`, `flatpak`, `fwupdmgr`) y leen su salida; `updatestest` los
     cambia por programas falsos en `PATH`. **Nunca probar `install()` en el host**: actualiza de verdad.
+  - `HostName`: el nombre del equipo, que cambia `systemd-hostnamed` (polkit pide la contraseña).
+    `hostnametest` usa uno falso en un D-Bus propio. **Nunca probar `rename()` en el host.**
 - `src/skin` (`plasmacenter_skin`): el aspecto de Windows 11 dentro de los módulos.
 - `src/app`: `MainWindow` es QtWidgets y contiene varias `QQuickWidget` (barra lateral y
   páginas) que comparten motor QML. No es QML puro porque parte de los KCM, como el de redes,

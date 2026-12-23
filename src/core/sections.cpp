@@ -33,7 +33,9 @@ const std::array s_sections{
             "info",
             kli18nc("@title settings section", "About"),
             "system",
-            kli18nc("@info settings section", "Device specifications, hardware and graphics information")},
+            kli18nc("@info settings section", "Device name and specifications, hardware and graphics information"),
+            false,
+            kli18nc("@info words to search for the About page", "hostname, computer name, rename PC")},
 };
 
 struct Entry {

@@ -125,11 +125,6 @@ QUrl SystemInfo::avatar() const
     return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
 }
 
-QString SystemInfo::hostName() const
-{
-    return QSysInfo::machineHostName();
-}
-
 QString SystemInfo::model() const
 {
     const QString vendor = readLine(u"/sys/class/dmi/id/sys_vendor"_s);
@@ -159,7 +154,6 @@ QString SystemInfo::osLogo() const
 QVariantList SystemInfo::deviceSpecs() const
 {
     QVariantList specs;
-    add(specs, i18nc("@label", "Device name"), hostName());
     add(specs, i18nc("@label computer", "Model"), model());
     add(specs, i18nc("@label", "Processor"), processor());
     add(specs, i18nc("@label", "Installed RAM"), memory());

@@ -4,13 +4,12 @@
 #include <QUrl>
 #include <QVariantList>
 
-/** Who is logged in and on which computer, for the sidebar, the home page and "About". */
+/** Who is logged in and on which computer (its name is in HostName), for the sidebar, the home page and "About". */
 class SystemInfo : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString userName READ userName CONSTANT)
     Q_PROPERTY(QUrl avatar READ avatar CONSTANT)
-    Q_PROPERTY(QString hostName READ hostName CONSTANT)
     Q_PROPERTY(QString model READ model CONSTANT)
     Q_PROPERTY(QString osName READ osName CONSTANT)
     Q_PROPERTY(QString osLogo READ osLogo CONSTANT)
@@ -30,7 +29,6 @@ public:
 
     QString userName() const;
     QUrl avatar() const;
-    QString hostName() const;
     /** Empty in computers put together from parts whose vendors left it blank. */
     QString model() const;
     QString osName() const;

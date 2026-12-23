@@ -1,5 +1,6 @@
 #pragma once
 
+#include "hostname.h"
 #include "modulecatalog.h"
 #include "navigator.h"
 #include "systeminfo.h"
@@ -16,10 +17,12 @@ struct Singletons {
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Navigator", &navigator);
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "SystemInfo", &systemInfo);
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Updates", &updates);
+        qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "HostName", &hostName);
     }
 
     ModuleCatalog catalog;
     Navigator navigator{&catalog};
     SystemInfo systemInfo;
     Updates updates;
+    HostName hostName;
 };

@@ -16,6 +16,7 @@ struct Section {
     const char *parent = nullptr;
     KLazyLocalizedString description = {};
     bool ownContent = false; ///< its page shows more than its modules, so it is never skipped
+    KLazyLocalizedString keywords = {}; ///< other words to search for it
 };
 
 namespace Sections

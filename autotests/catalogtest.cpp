@@ -127,6 +127,7 @@ private Q_SLOTS:
         QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s, u"update"_s}));
         QCOMPARE(ids(catalog.search(u"cpu"_s)), QStringList({u"kcm_cpu"_s}));
         QVERIFY(ids(catalog.search(u"about"_s)).contains(u"about"_s));
+        QCOMPARE(ids(catalog.search(u"hostname"_s)), QStringList({u"about"_s}));
         QVERIFY(!ids(catalog.search(u"file manager"_s)).contains(u"files"_s));
     }
 

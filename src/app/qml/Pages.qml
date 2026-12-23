@@ -79,7 +79,7 @@ Rectangle {
                         Layout.fillWidth: true
                         title: i18nc("@title:group", "Device specifications")
                         glyph: "laptop"
-                        specs: SystemInfo.deviceSpecs
+                        specs: [{ label: i18nc("@label", "Device name"), value: HostName.name }, ...SystemInfo.deviceSpecs]
                     }
                     SpecsCard {
                         Layout.fillWidth: true

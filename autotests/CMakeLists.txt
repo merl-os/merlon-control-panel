@@ -17,6 +17,12 @@ ecm_add_test(modulepagetest.cpp
 add_dependencies(modulepagetest kcm_fake kcm_fakepicky kcm_fakewidgets)
 set_tests_properties(modulepagetest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 
+ecm_add_test(hostnametest.cpp
+    TEST_NAME hostnametest
+    LINK_LIBRARIES plasmacenter_ui Qt6::Test
+)
+set_tests_properties(hostnametest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+
 # With the modules installed on the system. Skipped outside scripts/sandbox.sh.
 ecm_add_test(realmodulestest.cpp
     TEST_NAME realmodulestest

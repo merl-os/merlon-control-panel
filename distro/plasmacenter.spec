@@ -41,6 +41,7 @@ BuildRequires:  cmake(Qt6QuickWidgets)
 # For the tests.
 BuildRequires:  appstream
 BuildRequires:  breeze-icon-theme
+BuildRequires:  dbus-daemon
 BuildRequires:  kf6-qqc2-desktop-style
 
 Requires:       kf6-kirigami

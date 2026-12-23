@@ -48,6 +48,8 @@ Para todo el sistema, y con el tema de escritorio, están los [paquetes RPM](dis
 - Actualizaciones del sistema (rpm-ostree) y de las aplicaciones (Flatpak) en una sola página, como
   Windows Update: buscar, instalar, reiniciar y qué versión hay instalada. El firmware se ofrece
   como opcional y se instala desde Discover.
+- El nombre del equipo se cambia desde Inicio, Sistema o Acerca de, con la contraseña de un
+  administrador.
 - Los cambios se guardan al instante en los módulos que lo admiten; en el resto aparece
   «Aplicar».
 
