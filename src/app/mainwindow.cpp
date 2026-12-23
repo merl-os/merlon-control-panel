@@ -3,6 +3,7 @@
 #include "modulecatalog.h"
 #include "modulepage.h"
 #include "navigator.h"
+#include "skinstyle.h"
 
 #include <QCloseEvent>
 #include <QHBoxLayout>
@@ -53,7 +54,7 @@ MainWindow::MainWindow(const ModuleCatalog *catalog, Navigator *navigator, QQmlE
     connect(back, &QShortcut::activated, navigator, &Navigator::back);
 
     setMinimumSize(860, 560);
-    resize(1180, 780);
+    resize(1280, 820);
     showLocation();
 }
 
@@ -68,6 +69,15 @@ void MainWindow::showLocation()
     // Search results cover an open module without closing it.
     const bool showModule = module && m_navigator->query().isEmpty();
     m_content->setCurrentWidget(showModule ? static_cast<QWidget *>(m_modulePage) : m_pages);
+}
+
+void MainWindow::changeEvent(QEvent *event)
+{
+    // Plasma replaces the application's style when the user chooses another one.
+    if (event->type() == QEvent::StyleChange) {
+        QMetaObject::invokeMethod(this, &SkinStyle::install, Qt::QueuedConnection);
+    }
+    QWidget::changeEvent(event);
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

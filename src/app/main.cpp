@@ -2,6 +2,7 @@
 #include "modulecatalog.h"
 #include "navigator.h"
 #include "skin.h"
+#include "skinstyle.h"
 #include "systeminfo.h"
 
 #include <KAboutData>
@@ -57,6 +58,7 @@ int main(int argc, char **argv)
     QApplication::setWindowIcon(QIcon::fromTheme(u"preferences-system"_s));
     KCrash::initialize();
 
+    SkinStyle::install();
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
         QQuickStyle::setStyle(u"org.kde.desktop"_s);
     }

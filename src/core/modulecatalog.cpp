@@ -91,6 +91,7 @@ std::optional<Module> Module::fromMetaData(const KPluginMetaData &metaData, cons
         .section = placement.section,
         .order = placement.order,
         .known = placement.known,
+        .informative = informative,
         .metaData = metaData,
     };
 }

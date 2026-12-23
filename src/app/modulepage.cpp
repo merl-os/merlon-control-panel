@@ -1,5 +1,6 @@
 #include "modulepage.h"
 
+#include "formcards.h"
 #include "modulecatalog.h"
 #include "skin.h"
 
@@ -17,6 +18,7 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWidget>
+#include <QScrollArea>
 #include <QVBoxLayout>
 
 using namespace std::chrono_literals;
@@ -80,6 +82,7 @@ void ModulePage::open(const Module &module)
 
     m_moduleId = module.id;
     m_moduleName = module.name;
+    m_informative = module.informative;
     load(module, m_skinnedEngine);
     if (m_module->inherits("KCMError")) {
         // KCMUtils has already logged why. The usual reason is that the module's QML depends
@@ -122,6 +125,15 @@ void ModulePage::load(const Module &module, const std::shared_ptr<QQmlEngine> &e
         layout->setContentsMargins({});
         layout->addWidget(m_module->widget());
     }
+    if (!m_module->inherits("KCModuleQml")) {
+        FormCards::install(m_container);
+        // Unlike the QML ones, they do not scroll on their own.
+        m_scroll = new QScrollArea(this);
+        m_scroll->setFrameShape(QFrame::NoFrame);
+        m_scroll->setWidgetResizable(true);
+        m_scroll->setWidget(m_container);
+        m_moduleLayout->addWidget(m_scroll);
+    }
     m_container->show();
     m_qmlModule = nullptr;
     if (QQuickItem *qmlRoot = findQmlRoot()) {
@@ -135,6 +147,8 @@ void ModulePage::unload()
     m_module = nullptr;
     delete m_container;
     m_container = nullptr;
+    delete m_scroll;
+    m_scroll = nullptr;
     m_qmlModule = nullptr;
 }
 
@@ -253,7 +267,8 @@ void ModulePage::save()
 
 void ModulePage::updateButtons()
 {
-    const auto buttons = m_module->buttons();
+    // Those of the Info Center have the default buttons, but they do nothing.
+    const auto buttons = m_informative ? KCModule::NoAdditionalButton : m_module->buttons();
     const bool canApply = buttons & KCModule::Apply;
     const bool pending = m_module->needsSave();
     // With instant apply there is nothing to confirm, except for changes that were

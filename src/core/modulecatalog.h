@@ -18,6 +18,7 @@ struct Module {
     QString section;
     int order = 0;
     bool known = false;
+    bool informative = false; ///< from the Info Center: there is nothing to change in it
     KPluginMetaData metaData;
 
     /** Empty when the module should not be offered on a desktop with this QPA platform. */

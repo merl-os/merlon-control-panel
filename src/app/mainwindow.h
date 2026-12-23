@@ -17,6 +17,7 @@ public:
     MainWindow(const ModuleCatalog *catalog, Navigator *navigator, QQmlEngine *engine, QWidget *parent = nullptr);
 
 protected:
+    void changeEvent(QEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
 
 private:

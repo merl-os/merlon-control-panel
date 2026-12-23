@@ -12,6 +12,7 @@ class KQuickConfigModule;
 class QDialogButtonBox;
 class QQmlEngine;
 class QQuickItem;
+class QScrollArea;
 class QVBoxLayout;
 class Skin;
 struct Module;
@@ -53,9 +54,11 @@ private:
     QTimer m_applyTimer;
 
     QWidget *m_container = nullptr; ///< Parent of everything m_module draws
+    QScrollArea *m_scroll = nullptr; ///< around the container of QtWidgets modules
     KCModule *m_module = nullptr;
     QPointer<KQuickConfigModule> m_qmlModule; ///< What m_module wraps, if it is a QML module
     QString m_moduleId;
     QString m_moduleName;
+    bool m_informative = false;
     bool m_userInteracted = false;
 };

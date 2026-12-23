@@ -1,4 +1,4 @@
-add_library(plasmacenter_skin STATIC skin.cpp)
+add_library(plasmacenter_skin STATIC formcards.cpp skin.cpp skinstyle.cpp)
 set_source_files_properties(FormTools.qml SkinTools.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(plasmacenter_skin
     URI org.plasmacenter.skin
@@ -31,4 +31,4 @@ qt_add_qml_module(plasmacenter_skin
         original/kirigami/controls/qmldir
 )
 target_include_directories(plasmacenter_skin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(plasmacenter_skin PUBLIC Qt6::Qml Qt6::Quick)
+target_link_libraries(plasmacenter_skin PUBLIC Qt6::Qml Qt6::Quick Qt6::Widgets)
