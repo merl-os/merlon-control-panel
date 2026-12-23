@@ -93,9 +93,10 @@ class UpdatesTest : public QObject
     }
 
     static constexpr auto s_apps =
-        "printf 'KCalc\\torg.kde.kcalc\\t26.08\\tstable\\tapp/org.kde.kcalc/x86_64/stable\\t1,2 MB\\n'\n"
-        "printf 'Runtime\\torg.kde.Platform\\t\\t6.9\\truntime/org.kde.Platform/x86_64/6.9\\t90 MB\\n'\n"
-        "printf 'KMines\\torg.kde.kmines\\t4.0\\tstable\\tapp/org.kde.kmines/x86_64/stable\\t9 MB\\n'\n";
+        "[[ $1 == remote-ls ]] || exit 1\n"
+        "printf 'KCalc\\torg.kde.kcalc\\t26.08\\tstable\\tapp/org.kde.kcalc/x86_64/stable\\t1,2 MB\\tflathub\\t111111111111\\n'\n"
+        "printf 'Runtime\\torg.kde.Platform\\t\\t6.9\\truntime/org.kde.Platform/x86_64/6.9\\t90 MB\\tflathub\\t222222222222\\n'\n"
+        "printf 'KMines\\torg.kde.kmines\\t4.0\\tstable\\tapp/org.kde.kmines/x86_64/stable\\t9 MB\\tfedora\\t333333333333\\n'\n";
 
 private Q_SLOTS:
     void initTestCase()
@@ -185,6 +186,47 @@ private Q_SLOTS:
         QCOMPARE(ids(all->optionalItems()), QStringList{u"a1"_s});
         QVERIFY(all->error().isEmpty());
         QVERIFY(!all->lastCheck().isEmpty());
+    }
+
+    void whatIsAlreadyInstalledIsNotAnUpdate_data()
+    {
+        QTest::addColumn<QByteArray>("user");
+        QTest::addColumn<QByteArray>("system");
+        QTest::addColumn<bool>("listed");
+
+        const auto info = [](const char *origin, const char *alternative) {
+            return "echo 'KMines - A game'; echo; echo '    Ref: app/org.kde.kmines/x86_64/stable'; echo ' Origin: "_ba + origin
+                + "'; echo ' Commit: 4444444444444444'; "_ba + (*alternative ? "echo ' Alt-id: "_ba + alternative + "'; "_ba : QByteArray());
+        };
+        const QByteArray current = info("fedora", "3333333333335555");
+        const QByteArray old = info("fedora", "6666666666665555");
+        const QByteArray none = "echo 'error: not installed' >&2; exit 1; ";
+        QTest::newRow("it is what the system has") << none << current << false;
+        QTest::newRow("it is what the user has") << current << none << false;
+        QTest::newRow("newer") << none << old << true;
+        QTest::newRow("without another id") << none << info("fedora", "") << true;
+        QTest::newRow("only one of the two is old") << current << old << true;
+        QTest::newRow("the other one is from somewhere else") << info("flathub", "") << current << false;
+    }
+
+    // Flatpak 1.18 lists all that comes from Fedora, even if it is up to date.
+    void whatIsAlreadyInstalledIsNotAnUpdate()
+    {
+        QFETCH(QByteArray, user);
+        QFETCH(QByteArray, system);
+        QFETCH(bool, listed);
+        fake(u"flatpak"_s,
+             "if [[ $1 == info && $3 == app/org.kde.kmines/* ]]; then [[ $LC_ALL == C ]] || exit 1\n"_ba + "case $2 in --user) " + user + ";; --system) "
+                 + system + ";; esac; exit; fi\n" + s_apps);
+        const auto all = updates();
+        all->check();
+        QTRY_COMPARE(all->state(), Updates::Available);
+        QStringList expected{u"org.kde.kcalc"_s, u"runtimes"_s};
+        if (listed) {
+            expected.insert(1, u"org.kde.kmines"_s);
+        }
+        QCOMPARE(ids(all->items()), expected);
+        QVERIFY(all->error().isEmpty());
     }
 
     void aFailedCheckIsNotUpToDate()

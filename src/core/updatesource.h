@@ -97,6 +97,10 @@ public:
 
 private:
     void list(const QString &earlierError);
+    /** Takes out what "flatpak update" would not install, given what "flatpak info" says of all of them. */
+    static QList<QStringList> withoutInstalled(QList<QStringList> updates, const QByteArray &info);
+    /** Each one with the columns that list() asks for. */
+    void setUpdates(const QList<QStringList> &updates);
     /** Id of the item that a line of flatpak's output is about. */
     QString itemIn(const QString &line) const;
 

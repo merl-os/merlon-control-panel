@@ -275,45 +275,109 @@ void FlatpakSource::check()
 
 void FlatpakSource::list(const QString &earlierError)
 {
-    const QStringList arguments{u"remote-ls"_s, u"--updates"_s, u"--columns=name,application,version,branch,ref,download-size"_s};
+    const QStringList arguments{u"remote-ls"_s, u"--updates"_s, u"--columns=name,application,version,branch,ref,download-size,origin,commit"_s};
     run(s_flatpak, arguments, [this, earlierError](int exitCode, const QByteArray &output, const QString &error) {
-        m_items.clear();
-        m_references.clear();
-        Item runtimes{.id = s_runtimes,
-                      .name = i18nc("@info what several apps share", "Components that apps use"),
-                      .detail = {},
-                      .icon = {},
-                      .glyph = u"cube"_s,
-                      .changes = {}};
+        QList<QStringList> updates;
+        QStringList references;
         for (const QString &line : QString::fromUtf8(output).split(u'\n', Qt::SkipEmptyParts)) {
             const QStringList fields = line.split(u'\t');
-            if (fields.size() != 6) {
-                continue;
+            if (fields.size() == 8) {
+                updates << fields;
+                references << fields[4];
             }
-            const QString version = fields[2].isEmpty() ? fields[3] : fields[2];
-            const QString &reference = fields[4];
-            if (reference.startsWith("runtime/"_L1)) {
-                runtimes.changes << u"%1  %2"_s.arg(fields[0], version);
-                m_references.append({reference, s_runtimes});
-                continue;
-            }
-            m_references.append({reference, fields[1]});
-            m_items.append(Item{
-                .id = fields[1],
-                .name = fields[0],
-                .detail = i18nc("@info version and size of an update", "Version %1 · %2", version, fields[5]),
-                .icon = fields[1],
-                .glyph = {},
-                .changes = {},
-            });
         }
-        if (!runtimes.changes.isEmpty()) {
-            runtimes.detail = i18ncp("@info", "%1 component", "%1 components", runtimes.changes.size());
-            m_items.append(runtimes);
+        const auto finish = [this, earlierError, exitCode, error](const QList<QStringList> &updates) {
+            setUpdates(updates);
+            // It fails if just one of its repositories does, although it lists the others.
+            Q_EMIT finished(!earlierError.isEmpty() || exitCode == 0 || !m_items.isEmpty() ? earlierError : error);
+        };
+        if (updates.isEmpty()) {
+            finish({});
+            return;
         }
-        // It fails if just one of its repositories does, although it lists the others.
-        Q_EMIT finished(!earlierError.isEmpty() || exitCode == 0 || !m_items.isEmpty() ? earlierError : error);
+        // The same one can be installed twice: for the user and for the whole system.
+        const auto script =
+            uR"(export LC_ALL=C
+            for ref; do
+                flatpak info --user "$ref"
+                flatpak info --system "$ref"
+            done 2>/dev/null)"_s;
+        run(u"/bin/sh"_s, QStringList{u"-c"_s, script, u"sh"_s} + references, [updates, finish](int, const QByteArray &output, const QString &) {
+            finish(withoutInstalled(updates, output));
+        });
     });
+}
+
+QList<QStringList> FlatpakSource::withoutInstalled(QList<QStringList> updates, const QByteArray &info)
+{
+    // Repositories of container images, such as Fedora's, know each version by an id that is not that of
+    // the installed commit but its "Alt-id". As of 1.18.6, "remote-ls --updates" does not look at it and
+    // lists everything that comes from them, forever; "flatpak update" does, and installs nothing.
+    struct Installed {
+        QString reference;
+        QString origin;
+        QString alternative;
+    };
+    QList<Installed> all;
+    for (const QString &line : QString::fromUtf8(info).split(u'\n')) {
+        const QString key = line.section(u':', 0, 0).trimmed();
+        const QString value = line.section(u':', 1).trimmed();
+        if (key == "Ref"_L1) {
+            all.append({.reference = value, .origin = {}, .alternative = {}});
+        } else if (!all.isEmpty() && key == "Origin"_L1) {
+            all.last().origin = value;
+        } else if (!all.isEmpty() && key == "Alt-id"_L1) {
+            all.last().alternative = value;
+        }
+    }
+    updates.removeIf([&all](const QStringList &update) {
+        const QString &reference = update[4];
+        const QString &origin = update[6];
+        const QString &commit = update[7]; // only its beginning
+        int upToDate = 0;
+        int outdated = 0;
+        for (const Installed &one : std::as_const(all)) {
+            if (one.reference == reference && one.origin == origin) {
+                ++(!commit.isEmpty() && one.alternative.startsWith(commit) ? upToDate : outdated);
+            }
+        }
+        return upToDate > 0 && outdated == 0;
+    });
+    return updates;
+}
+
+void FlatpakSource::setUpdates(const QList<QStringList> &updates)
+{
+    m_items.clear();
+    m_references.clear();
+    Item runtimes{.id = s_runtimes,
+                  .name = i18nc("@info what several apps share", "Components that apps use"),
+                  .detail = {},
+                  .icon = {},
+                  .glyph = u"cube"_s,
+                  .changes = {}};
+    for (const QStringList &fields : updates) {
+        const QString version = fields[2].isEmpty() ? fields[3] : fields[2];
+        const QString &reference = fields[4];
+        if (reference.startsWith("runtime/"_L1)) {
+            runtimes.changes << u"%1  %2"_s.arg(fields[0], version);
+            m_references.append({reference, s_runtimes});
+            continue;
+        }
+        m_references.append({reference, fields[1]});
+        m_items.append(Item{
+            .id = fields[1],
+            .name = fields[0],
+            .detail = i18nc("@info version and size of an update", "Version %1 · %2", version, fields[5]),
+            .icon = fields[1],
+            .glyph = {},
+            .changes = {},
+        });
+    }
+    if (!runtimes.changes.isEmpty()) {
+        runtimes.detail = i18ncp("@info", "%1 component", "%1 components", runtimes.changes.size());
+        m_items.append(runtimes);
+    }
 }
 
 QString FlatpakSource::itemIn(const QString &line) const
