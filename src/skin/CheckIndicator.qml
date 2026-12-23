@@ -59,11 +59,19 @@ Item {
         Kirigami.Icon {
             anchors.fill: parent
             anchors.margins: 2
-            visible: root.active && !root.radio
-            source: root.partial ? "list-remove-symbolic" : "checkmark-symbolic"
+            visible: root.on && !root.partial && !root.radio
+            source: "checkmark-symbolic"
             color: Kirigami.Theme.highlightedTextColor
             isMask: true
         }
+    }
+    Rectangle {
+        visible: root.partial && !root.asSwitch
+        anchors.centerIn: box
+        width: 8
+        height: 2
+        radius: 1
+        color: Kirigami.Theme.highlightedTextColor
     }
     Kirigami.Icon {
         id: iconItem

@@ -71,7 +71,7 @@ Item {
         const groups = [];
         let current = null;
         for (const row of rows) {
-            if (!row.item?.visible) {
+            if (!row.item?.visible || (!row.hasTitle && !row.isSection && FormTools.isEmpty(row.item))) {
                 continue;
             }
             if (row.isSection) {
@@ -79,7 +79,8 @@ Item {
                 groups.push({ section: true, title: row, rows: [row] });
                 continue;
             }
-            const joins = current !== null && !row.hasTitle && (current.title !== null || !startsCard(row.item, current));
+            const joins = current !== null && !row.hasTitle && !(row.item instanceof T.Button)
+                && (current.title !== null || !startsCard(row.item, current));
             if (joins) {
                 current.rows.push(row);
             } else {
@@ -92,8 +93,8 @@ Item {
 
     /** Without a title of its own, tells apart a new setting from a detail of the previous one. */
     function startsCard(item: Item, previous: var): bool {
-        if (item instanceof T.RadioButton) {
-            return !previous.rows.some(row => row.item instanceof T.RadioButton);
+        if (FormTools.holdsRadio(item)) {
+            return !previous.rows.some(row => FormTools.holdsRadio(row.item));
         }
         return FormTools.isToggle(item) && item.Layout.leftMargin <= 0;
     }
@@ -155,7 +156,7 @@ Item {
             const title = group.title;
             const single = group.rows.length === 1;
             // Texts below the control describe the setting: they go under the title.
-            const described = title !== null && !single && !(first instanceof T.RadioButton)
+            const described = title !== null && !single && !FormTools.holdsRadio(first)
                 && group.rows.slice(1).every(row => row.item instanceof Text);
             const wanted = FormTools.controlWidth(first, inner);
             const titleWidth = title?.titleImplicitWidth ?? 0;
@@ -193,7 +194,7 @@ Item {
                     const item = row.item;
                     const indent = Math.max(0, item.Layout.leftMargin);
                     FormTools.setTrailing(item, switches);
-                    const fills = switches || item.Layout.fillWidth || item instanceof Text || item instanceof T.RadioButton;
+                    const fills = switches || item.Layout.fillWidth || item instanceof Text || FormTools.holdsRadio(item);
                     const available = inner - indent;
                     const itemWidth = fills ? Math.min(available, item.Layout.maximumWidth) : Math.min(FormTools.preferredWidth(item), available);
                     y += index > 0 ? 6 : 0;

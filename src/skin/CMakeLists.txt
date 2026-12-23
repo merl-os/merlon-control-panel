@@ -16,16 +16,19 @@ qt_add_qml_module(plasmacenter_skin
         FormLayout.qml
         FormSeparator.qml
         FormTools.qml
+        InlineViewHeader.qml
         ListItemBackground.qml
         ListSectionHeader.qml
         ScrollBar.qml
         ScrollView.qml
         SimpleKCM.qml
         SkinTools.qml
+        Slider.qml
         SwitchIndicator.qml
         SwitchTrack.qml
     RESOURCES
         original/kcmutils/qmldir
+        original/kirigami/controls/qmldir
 )
 target_include_directories(plasmacenter_skin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(plasmacenter_skin PUBLIC Qt6::Qml Qt6::Quick)

@@ -1,5 +1,5 @@
 import QtQuick
-import "original/kcmutils" as Original
+import "qrc:/qt/qml/org/plasmacenter/skin/original/kcmutils" as Original
 import org.plasmacenter.skin
 
 /** KCMUtils' page for forms, without the line under its header. */

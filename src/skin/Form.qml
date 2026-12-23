@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.plasmacenter.skin
 
 /** Stands in for Kirigami's Form: left-aligned groups of cards as wide as our pages. */
 Item {
@@ -20,5 +21,6 @@ Item {
         x: root.sideMargin
         width: Math.max(0, Math.min(root.width - 2 * root.sideMargin, 1000))
         spacing: 4
+        Component.onCompleted: SkinTools.hideSeparators(layout)
     }
 }

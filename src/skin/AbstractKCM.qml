@@ -1,5 +1,5 @@
 import QtQuick
-import "original/kcmutils" as Original
+import "qrc:/qt/qml/org/plasmacenter/skin/original/kcmutils" as Original
 import org.plasmacenter.skin
 
 /**
@@ -13,11 +13,6 @@ Original.AbstractKCM {
     Component.onCompleted: {
         SkinTools.hideSeparators(header);
         SkinTools.hideSeparators(footer);
-        for (const child of contentItem.children) {
-            if (child instanceof Rectangle && child.children.length === 0) {
-                child.visible = false;
-                break;
-            }
-        }
+        SkinTools.clearBackdrops(contentItem, 3);
     }
 }
