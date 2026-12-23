@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.plasmacenter.core
 
@@ -54,14 +55,58 @@ RowLayout {
         Layout.fillWidth: true
         spacing: 3
 
-        Text {
+        RowLayout {
             Layout.fillWidth: true
-            text: HostName.name
-            font.family: Kirigami.Theme.defaultFont.family
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.5
-            font.weight: Font.DemiBold
-            color: Kirigami.Theme.textColor
-            elide: Text.ElideRight
+            spacing: 6
+
+            Text {
+                Layout.fillWidth: true
+                // The pencil goes right after the name, however short it is.
+                Layout.maximumWidth: Math.ceil(implicitWidth)
+                text: HostName.name
+                font.family: Kirigami.Theme.defaultFont.family
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.5
+                font.weight: Font.DemiBold
+                color: Kirigami.Theme.textColor
+                elide: Text.ElideRight
+            }
+            T.AbstractButton {
+                id: rename
+                objectName: "rename"
+
+                implicitWidth: 28
+                implicitHeight: 28
+                visible: HostName.canRename
+                hoverEnabled: true
+                focusPolicy: Qt.StrongFocus
+                text: i18nc("@action:button", "Rename this computer")
+                Keys.onReturnPressed: click()
+                Keys.onEnterPressed: click()
+                onClicked: renameDialog.open()
+
+                background: Rectangle {
+                    radius: 4
+                    color: Qt.alpha(Kirigami.Theme.textColor, rename.down ? 0.04 : rename.hovered ? 0.08 : 0)
+                    border.width: rename.visualFocus ? 1 : 0
+                    border.color: Kirigami.Theme.focusColor
+                }
+                contentItem: Item {
+                    Glyph {
+                        anchors.centerIn: parent
+                        implicitWidth: 16
+                        implicitHeight: 16
+                        name: "pen"
+                        opacity: 0.8
+                    }
+                }
+
+                QQC2.ToolTip.text: text
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+            Item {
+                Layout.fillWidth: true
+            }
         }
         Repeater {
             model: [SystemInfo.model, SystemInfo.osName].filter(line => line.length > 0)
@@ -77,20 +122,6 @@ RowLayout {
                 elide: Text.ElideRight
             }
         }
-        Kirigami.LinkButton {
-            objectName: "renameLink"
-            visible: root.shortcuts && HostName.canRename
-            text: i18nc("@action:button changes the name of the computer", "Rename")
-            font.underline: mouseArea.containsMouse || activeFocus
-            Accessible.name: i18nc("@action:button", "Rename this computer")
-            onClicked: renameDialog.open()
-        }
-    }
-    QQC2.Button {
-        objectName: "rename"
-        visible: !root.shortcuts && HostName.canRename
-        text: i18nc("@action:button", "Rename this computer")
-        onClicked: renameDialog.open()
     }
     StatusTile {
         visible: root.shortcuts && root.width > 640 && SystemInfo.network !== SystemInfo.UnknownNetwork
