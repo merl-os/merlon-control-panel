@@ -11,6 +11,7 @@ class SystemInfo : public QObject
     Q_PROPERTY(QString userName READ userName CONSTANT)
     Q_PROPERTY(QUrl avatar READ avatar CONSTANT)
     Q_PROPERTY(QString hostName READ hostName CONSTANT)
+    Q_PROPERTY(QString model READ model CONSTANT)
     Q_PROPERTY(QString osName READ osName CONSTANT)
     Q_PROPERTY(QString osLogo READ osLogo CONSTANT)
     // Lists of maps with: label, value.
@@ -22,10 +23,14 @@ public:
     QString userName() const;
     QUrl avatar() const;
     QString hostName() const;
+    /** Empty in computers put together from parts whose vendors left it blank. */
+    QString model() const;
     QString osName() const;
     QString osLogo() const;
     QVariantList deviceSpecs() const;
     QVariantList softwareSpecs() const;
 
+    /** Picture of the desktop's wallpaper; empty if it is not a picture. */
+    Q_INVOKABLE QUrl wallpaper(bool dark) const;
     Q_INVOKABLE void copy(const QString &text) const;
 };

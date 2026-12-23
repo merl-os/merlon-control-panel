@@ -43,6 +43,20 @@ case "${cmd}" in
     # shot <fichero.png> [página]: captura la ventana sin abrirla en el escritorio
     build && QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 \
       exec "${BIN}" --screenshot "$@" ;;
+  install|uninstall)
+    # El contenedor no ve $HOME: deja los ficheros en build/stage y se copian desde aquí.
+    prefix="${1:-${HOME}/.local}"
+    build
+    in_container bash -c 'rm -rf build/stage && cmake --install build --prefix build/stage >/dev/null'
+    (cd "${ROOT}/build/stage" && find . -type f -printf '%P\n') | while read -r file; do
+      if [[ "${cmd}" == install ]]; then
+        install -D -m "$(stat -c %a "${ROOT}/build/stage/${file}")" "${ROOT}/build/stage/${file}" "${prefix}/${file}"
+      else
+        rm -f "${prefix}/${file}"
+      fi
+      echo "${prefix}/${file}"
+    done
+    ;;
   shell) in_container /bin/bash ;;
   exec)  in_container "$@" ;;
   *)
@@ -54,6 +68,8 @@ Uso: scripts/dev.sh <orden>
   run [kcm_id|sección]    Compila y abre la aplicación en el host
   run --list-modules      Muestra en qué sección cae cada módulo instalado
   shot <png> [página]     Captura la ventana sin mostrarla
+  install [prefijo]       Instala la aplicación solo para este usuario (~/.local)
+  uninstall [prefijo]     Quita lo que puso install
   shell | exec <cmd...>   Terminal u orden dentro del contenedor
 EOF
     ;;

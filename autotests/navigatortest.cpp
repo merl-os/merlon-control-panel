@@ -10,7 +10,8 @@ class NavigatorTest : public QObject
 {
     Q_OBJECT
 
-    const ModuleCatalog m_catalog{{fakeModule(u"kcm_mouse"_s, u"Mouse"_s), fakeModule(u"kcm_kscreen"_s, u"Display"_s)}};
+    const ModuleCatalog m_catalog{
+        {fakeModule(u"kcm_mouse"_s, u"Mouse"_s), fakeModule(u"kcm_keyboard"_s, u"Keyboard"_s), fakeModule(u"kcm_kscreen"_s, u"Display"_s)}};
 
 private Q_SLOTS:
     void openingAModuleSelectsItsSection()
@@ -19,6 +20,18 @@ private Q_SLOTS:
         QVERIFY(navigator.openModule(u"kcm_mouse"_s));
         QCOMPARE(navigator.section(), u"devices"_s);
         QCOMPARE(navigator.module(), u"kcm_mouse"_s);
+    }
+
+    void aSectionWithASingleModuleOpensIt()
+    {
+        const ModuleCatalog catalog({fakeModule(u"kcm_updates"_s, u"Updates"_s), fakeModule(u"kcm_cpu"_s, u"CPU"_s)});
+        Navigator navigator(&catalog);
+        navigator.openSection(u"update"_s);
+        QCOMPARE(navigator.module(), u"kcm_updates"_s);
+        // But not if what it has is another section.
+        navigator.openSection(u"system"_s);
+        QCOMPARE(navigator.section(), u"system"_s);
+        QVERIFY(navigator.module().isEmpty());
     }
 
     void unknownModuleChangesNothing()

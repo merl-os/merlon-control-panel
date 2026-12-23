@@ -15,12 +15,31 @@ scripts/dev.sh run kcm_kscreen     # abre un módulo (o una sección: network)
 scripts/dev.sh test                # compila y pasa las pruebas
 ```
 
-`scripts/dev.sh` sin argumentos muestra el resto de órdenes. La carpeta también se puede
+`scripts/gallery.sh` y `scripts/realmodules.sh` abren los módulos instalados en una sesión de
+Plasma desechable, sin tocar tu configuración. `scripts/dev.sh` sin argumentos muestra el resto de órdenes. La carpeta también se puede
 abrir como devcontainer en el editor.
+
+## Instalación
+
+```sh
+scripts/dev.sh install             # solo para tu usuario, en ~/.local
+scripts/dev.sh uninstall
+```
+
+## Qué incluye
+
+- Todos los módulos de escritorio de Preferencias del sistema y del Centro de información,
+  más los de Dolphin, la papelera y KRunner, en las secciones de Windows 11. Los de hardware
+  que no está conectado se ocultan.
+- Los ajustes de complementos de KRunner, efectos y decoraciones se abren desde la lista de su
+  módulo, como en Plasma. Solo quedan fuera los módulos para móviles, los exclusivos de X11
+  (en Wayland) y la portada de Preferencias del sistema.
+- Tarjetas, interruptores y controles de Windows 11 también dentro de los módulos, con tema
+  claro y oscuro.
+- Los cambios se guardan al instante en los módulos que lo admiten; en el resto aparece
+  «Aplicar».
 
 ## Pendiente
 
-- Ocultar módulos sin hardware asociado (`KCModuleData::isRelevant()`), p. ej. el panel
-  táctil en un sobremesa.
-- Página «Acerca de» con los módulos del Centro de información (`plasma/kcms/kinfocenter`).
-- Empaquetado e instalación.
+- Elegir licencia. Parte de `src/skin` ocupa el lugar de componentes de KDE bajo LGPL.
+- Al entrar en una subpágina de un módulo aparece su propia flecha de volver bajo la nuestra.

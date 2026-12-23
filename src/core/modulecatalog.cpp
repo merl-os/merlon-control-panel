@@ -209,6 +209,16 @@ QVariantList ModuleCatalog::entriesIn(const QString &sectionId) const
     return section ? result + subsections(section->id) : result;
 }
 
+QString ModuleCatalog::onlyModuleIn(const QString &sectionId) const
+{
+    const QVariantList entries = entriesIn(sectionId);
+    if (entries.size() != 1) {
+        return {};
+    }
+    const QVariantMap entry = entries.first().toMap();
+    return entry[u"isSection"_s].toBool() ? QString() : entry[u"id"_s].toString();
+}
+
 QVariantList ModuleCatalog::recommended() const
 {
     QVariantList result;

@@ -29,7 +29,7 @@ RowLayout {
 
     Repeater {
         // Everything on the way to this page, but not the page itself.
-        model: root.searching ? [] : root.inModule ? root.path : root.path.slice(0, -1)
+        model: root.searching ? [] : root.inModule && Catalog.onlyModuleIn(Navigator.section) !== Navigator.module ? root.path : root.path.slice(0, -1)
 
         RowLayout {
             id: step

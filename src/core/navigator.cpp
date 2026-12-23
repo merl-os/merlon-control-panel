@@ -48,7 +48,8 @@ void Navigator::openHome()
 
 void Navigator::openSection(const QString &sectionId)
 {
-    go({sectionId, {}});
+    // A page with a single card would only be in the way.
+    go({sectionId, m_catalog->onlyModuleIn(sectionId)});
 }
 
 bool Navigator::openModule(const QString &moduleId)

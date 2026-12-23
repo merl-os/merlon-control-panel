@@ -61,7 +61,8 @@ Rectangle {
 
             DeviceCard {
                 Layout.fillWidth: true
-                visible: root.home || root.about
+                Layout.bottomMargin: 16
+                visible: root.home || root.about || (!root.searching && Navigator.section === "system")
             }
             Loader {
                 Layout.fillWidth: true
@@ -85,7 +86,7 @@ Rectangle {
                 }
             }
             Text {
-                Layout.topMargin: 20
+                Layout.topMargin: root.about ? 20 : 0
                 Layout.bottomMargin: 6
                 visible: root.home || root.about
                 text: root.about ? i18nc("@title:group", "Detailed information") : i18nc("@title:group", "Recommended settings")
@@ -102,7 +103,8 @@ Rectangle {
 
                     Layout.fillWidth: true
                     text: modelData.name
-                    description: modelData.description
+                    // In search results, where it is says more than what it does.
+                    description: root.searching ? Catalog.path(modelData.section).map(step => step.name).join(" › ") : modelData.description
                     icon.name: modelData.icon
                     onClicked: modelData.isSection ? Navigator.openSection(modelData.id) : Navigator.openModule(modelData.id)
                 }

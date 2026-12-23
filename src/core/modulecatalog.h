@@ -54,6 +54,8 @@ public:
     Q_INVOKABLE QVariantMap module(const QString &moduleId) const;
     /** Modules of a section and, after them, the sections inside it. */
     Q_INVOKABLE QVariantList entriesIn(const QString &sectionId) const;
+    /** Id of the module that is the only thing in a section, if so. */
+    Q_INVOKABLE QString onlyModuleIn(const QString &sectionId) const;
     Q_INVOKABLE QVariantList recommended() const;
     Q_INVOKABLE QVariantList search(const QString &query) const;
 

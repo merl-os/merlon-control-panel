@@ -8,7 +8,9 @@
 #include <KOSRelease>
 #include <KUser>
 #include <QClipboard>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
@@ -73,21 +75,6 @@ QString graphics()
     return renderer.section(u'/', 0, 0).section(u" ("_s, 0, 0).trimmed();
 }
 
-QString model()
-{
-    const QString vendor = readLine(u"/sys/class/dmi/id/sys_vendor"_s);
-    const QString product = readLine(u"/sys/class/dmi/id/product_name"_s);
-    // What motherboards sold on their own say.
-    const auto isFilledIn = [](const QString &text) {
-        return !text.isEmpty() && !text.contains("To Be Filled"_L1, Qt::CaseInsensitive) && !text.contains("System manufacturer"_L1, Qt::CaseInsensitive)
-            && !text.contains("System Product Name"_L1, Qt::CaseInsensitive);
-    };
-    if (!isFilledIn(product)) {
-        return {};
-    }
-    return isFilledIn(vendor) ? i18nc("@info computer, %1 is the vendor and %2 the model", "%1 %2", vendor, product) : product;
-}
-
 /** Plasma has no API for this; the Info Center reads it from the same place. */
 QString plasmaVersion()
 {
@@ -124,6 +111,21 @@ QString SystemInfo::hostName() const
     return QSysInfo::machineHostName();
 }
 
+QString SystemInfo::model() const
+{
+    const QString vendor = readLine(u"/sys/class/dmi/id/sys_vendor"_s);
+    const QString product = readLine(u"/sys/class/dmi/id/product_name"_s);
+    // What motherboards sold on their own say.
+    const auto isFilledIn = [](const QString &text) {
+        return !text.isEmpty() && !text.contains("To Be Filled"_L1, Qt::CaseInsensitive) && !text.contains("System manufacturer"_L1, Qt::CaseInsensitive)
+            && !text.contains("System Product Name"_L1, Qt::CaseInsensitive);
+    };
+    if (!isFilledIn(product)) {
+        return {};
+    }
+    return isFilledIn(vendor) ? i18nc("@info computer, %1 is the vendor and %2 the model", "%1 %2", vendor, product) : product;
+}
+
 QString SystemInfo::osName() const
 {
     return KOSRelease().prettyName();
@@ -157,6 +159,32 @@ QVariantList SystemInfo::softwareSpecs() const
     add(specs, i18nc("@label", "Kernel version"), QSysInfo::kernelVersion());
     add(specs, i18nc("@label X11 or Wayland", "Graphics platform"), QGuiApplication::platformName() == "xcb"_L1 ? u"X11"_s : u"Wayland"_s);
     return specs;
+}
+
+QUrl SystemInfo::wallpaper(bool dark) const
+{
+    // Written by plasmashell. There may be several containments: panels, other screens or
+    // other activities. The first desktop with a picture will do for a thumbnail.
+    const KConfig config(u"plasma-org.kde.plasma.desktop-appletsrc"_s, KConfig::SimpleConfig);
+    const KConfigGroup containments = config.group(u"Containments"_s);
+    const auto ids = containments.groupList();
+    for (const QString &id : ids) {
+        const QString image = containments.group(id).group(u"Wallpaper"_s).group(u"org.kde.image"_s).group(u"General"_s).readEntry("Image");
+        const QString path = image.startsWith("file:"_L1) ? QUrl(image).toLocalFile() : image;
+        const QFileInfo file(path);
+        if (file.isFile()) {
+            return QUrl::fromLocalFile(path);
+        }
+        // Plasma's own wallpapers are folders with the same picture in several sizes.
+        const QStringList folders = dark ? QStringList{u"images_dark"_s, u"images"_s} : QStringList{u"images"_s};
+        for (const QString &folder : folders) {
+            const auto pictures = QDir(path + u"/contents/"_s + folder).entryInfoList(QDir::Files, QDir::Size | QDir::Reversed);
+            if (file.isDir() && !pictures.isEmpty()) {
+                return QUrl::fromLocalFile(pictures.first().filePath());
+            }
+        }
+    }
+    return {};
 }
 
 void SystemInfo::copy(const QString &text) const
