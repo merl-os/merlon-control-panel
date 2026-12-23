@@ -1,0 +1,5 @@
+# KDE passes its fonts on to GTK, but not how to smooth them. GTK 4 ignores this.
+[org/gnome/desktop/interface]
+font-antialiasing='rgba'
+font-hinting='slight'
+font-rgba-order='rgb'

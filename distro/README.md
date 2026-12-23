@@ -6,6 +6,7 @@ la aplicación ni los instala `scripts/dev.sh install`. En el `Containerfile` de
 ```dockerfile
 RUN dnf install -y cascadia-mono-fonts google-noto-sans-vf-fonts google-noto-sans-mono-vf-fonts google-noto-color-emoji-fonts
 COPY distro/rootfs/ /
+RUN dconf update
 ```
 
 `scripts/distro.sh <carpeta>` los prueba en una sesión desechable, sin tocar el sistema.
@@ -46,5 +47,7 @@ Solo se incluyen fuentes que se pueden redistribuir, y se cumple su licencia:
 - `text-rendering.sh`: con escala fraccionaria, KDE dibuja el texto de QML de otra forma y Qt lo
   deja en grises si la pantalla no dice cómo son sus subpíxeles. La variable lo corrige, y solo
   se pone si en «Fuentes» están elegidos los subpíxeles RGB (se nota al volver a entrar).
+- `30-text-rendering`: KDE pasa a GTK el nombre de la fuente, pero no el suavizado. Este ajuste
+  lo pone en las aplicaciones de GTK 3; no cambia al tocar «Fuentes».
 - Las aplicaciones de GTK 4 dibujan siempre en grises: no admiten subpíxeles.
 - En pantallas BGR, verticales u OLED con otra disposición hay que cambiarlo en «Fuentes».
