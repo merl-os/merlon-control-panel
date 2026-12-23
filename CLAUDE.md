@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Aplicación de ajustes para KDE Plasma 6 (C++20, Qt 6, KF6) que imita la Configuración de
 Windows 11. Es una interfaz nueva sobre los módulos de Plasma (KCM) ya instalados: los
-ajustes en sí no se reimplementan.
+ajustes en sí no se reimplementan, pero sí se cambia cómo se dibujan (la «piel»).
 
 ## Órdenes
 
@@ -23,10 +23,22 @@ scripts/dev.sh shot /ruta/salida.png [kcm_id|sección]   # captura sin abrir ven
 scripts/dev.sh run --list-modules            # sección de cada módulo instalado
 scripts/dev.sh exec bash -c 'clang-format -i $(find src autotests -name "*.cpp" -o -name "*.h")'
 scripts/dev.sh image                         # rehace la imagen tras tocar el Containerfile
+scripts/gallery.sh <carpeta> [kcm_id|sección…]   # abre y captura páginas (sin argumentos, todas)
+SANDBOX_COLORS=BreezeLight scripts/gallery.sh <carpeta>   # lo mismo con tema claro
+scripts/realmodules.sh <carpeta>             # prueba los módulos instalados de verdad
 ```
+
+Tras un cambio en la piel o en `ModulePage`, pasar `test`, `gallery.sh` completo (deja hojas
+`sheet-NN.png` para revisarlas a ojo) y `realmodules.sh`. Cada uno tarda menos de un minuto y
+no dependen entre sí.
 
 - El contenedor corre sin red; las dependencias nuevas van en `.devcontainer/Containerfile`.
   Su versión de Fedora debe coincidir con la del host.
+- `gallery.sh` y `realmodules.sh` usan `sandbox.sh`: una sesión de Plasma desechable (KWin
+  virtual, D-Bus propio, `$HOME` en memoria, sin red ni bus del sistema). **Todo lo que cambie
+  ajustes se prueba ahí**, nunca en la sesión del usuario. Los módulos que dependen del bus del
+  sistema (red, usuarios, sonido…) salen vacíos dentro; para verlos con datos está `shot`.
+- `realmodulestest` se salta solo fuera de `sandbox.sh`, también en `dev.sh test`.
 - `shot` filtra los módulos solo para Wayland, porque usa la plataforma `offscreen`, y
   `kcm_kscreen` no ve ninguna pantalla.
 - Qt manda los mensajes al journal si stderr no es una terminal. Para verlos en un script
@@ -39,15 +51,42 @@ scripts/dev.sh image                         # rehace la imagen tras tocar el Co
     recoloca un módulo**; el orden de la tabla es el de la pantalla. Los módulos que no
     están en ella caen en una sección según su categoría de Plasma, y `--list-modules` los
     marca como `[unclassified]`.
-  - `ModuleCatalog`: descubre los KCM, descarta los que no son para escritorio o para la
-    plataforma actual, y busca.
+    Una sección con `parent` no sale en la barra: es una tarjeta al final de su sección madre
+    (`about` en Sistema, `files` en Aplicaciones).
+  - `ModuleCatalog`: descubre los KCM en varias carpetas de plugins (Preferencias del sistema,
+    Centro de información, Dolphin…), descarta los que no son para escritorio o para la
+    plataforma actual, y busca. `HardwareWatcher` (en `src/app`) le dice después cuáles sobran
+    porque no hay hardware; siguen pudiéndose abrir por su id.
   - `Navigator`: única fuente de verdad de la página visible (sección, módulo, historial,
     búsqueda). QML y ventana solo reaccionan a él. Su *leave guard* puede cancelar la salida
     de un módulo con cambios sin guardar.
+- `src/skin` (`plasmacenter_skin`): el aspecto de Windows 11 dentro de los módulos.
 - `src/app`: `MainWindow` es QtWidgets y contiene varias `QQuickWidget` (barra lateral y
   páginas) que comparten motor QML. No es QML puro porque parte de los KCM, como el de redes,
   son QtWidgets y no podrían ir incrustados. Los objetos de C++ llegan a QML como singletons
-  de `org.plasmacenter.core`, registrados en `main.cpp`.
+  de `org.plasmacenter.core` (`singletons.h`). Todo menos `main.cpp` va en la biblioteca
+  `plasmacenter_ui`, para que las pruebas usen la misma interfaz que la aplicación.
+
+### La piel
+
+- `Skin` es un interceptor de URL del motor QML: cuando un módulo pide ciertos componentes de
+  KDE (la tabla de `skin.cpp`) recibe los de `src/skin/*.qml`, que deben tener **la misma
+  interfaz** que el original. Si aun así un módulo no carga, `ModulePage` lo reabre sin piel y
+  avisa con «opens without the Windows 11 look»; `gallery.sh` lo cuenta como fallo.
+- El fichero sustituido conserva la URL del original. Por eso los nuestros importan
+  `org.plasmacenter.skin` de forma explícita, y llegan al original con la ruta absoluta
+  `qrc:/qt/qml/org/plasmacenter/skin/original/…` (con su `qmldir`).
+- El código del módulo ve los `id` de los componentes de KCMUtils que sustituimos: no usar
+  ahí nombres corrientes como `root`.
+- `SkinStyle` es un `QProxyStyle`: dibuja los controles de los módulos de QtWidgets y también
+  los que el estilo de escritorio de KDE pinta con `QStyle` en los de QML.
+- `FormCards` convierte en tarjetas los `QFormLayout` de los módulos de QtWidgets, también en
+  los diálogos que abren otros módulos (complementos de KRunner, efectos, decoraciones).
+- Los colores de `Kirigami.Theme` solo valen en elementos que estén en la escena: en un `Item`
+  suelto, como los de un singleton, salen negros.
+- Las casillas pálidas de algunas capturas de `gallery.sh` son el color de ventana inactiva de
+  Plasma (hay muchas ventanas a la vez), no un fallo.
+- `PLASMACENTER_NO_SKIN=1` desactiva todo lo anterior, para saber si un fallo es de la piel.
 
 ### ModulePage: lo delicado
 
@@ -60,6 +99,10 @@ con módulos falsos (`autotests/fakekcm`):
   solo cuentan los cambios posteriores a una interacción del usuario.
 - `supportsInstantApply()` se consulta al `KQuickConfigModule` interior: el `KCModule` que lo
   envuelve devuelve siempre `true` (visto en KCMUtils 6.33).
+- El tipo de módulo y los fallos de carga se reconocen por la clase que devuelve KCMUtils
+  (`KCModuleQml`, `KCMError`), no por la carpeta del plugin.
+- La ventana cierra el módulo en `closeEvent`, con el bucle de eventos aún vivo. Destruirlo
+  después corrompía la memoria con `kcm_kwindecoration` (fallo intermitente al salir).
 - Cada módulo recibe un `QWidget` contenedor propio y vacío, porque los KCM de QtWidgets
   instalan su layout directamente en el padre.
 - El título repetido de los módulos QML se quita desde `HideModuleTitle.qml`, que depende de

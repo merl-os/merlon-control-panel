@@ -15,6 +15,8 @@ class FormCards : public QObject
 public:
     /** Also takes care of the forms that the module adds later. */
     static void install(QWidget *module);
+    /** For the modules that others open in a dialog, such as the settings of an effect. */
+    static void installOnDialogs();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

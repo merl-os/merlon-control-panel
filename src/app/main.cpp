@@ -1,10 +1,9 @@
+#include "formcards.h"
 #include "hardwarewatcher.h"
 #include "mainwindow.h"
-#include "modulecatalog.h"
-#include "navigator.h"
+#include "singletons.h"
 #include "skin.h"
 #include "skinstyle.h"
-#include "systeminfo.h"
 
 #include <KAboutData>
 #include <KCrash>
@@ -60,6 +59,7 @@ int main(int argc, char **argv)
     KCrash::initialize();
 
     SkinStyle::install();
+    FormCards::installOnDialogs();
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
         QQuickStyle::setStyle(u"org.kde.desktop"_s);
     }
@@ -72,18 +72,14 @@ int main(int argc, char **argv)
     parser.process(app);
     about.processCommandLine(&parser);
 
-    ModuleCatalog catalog(ModuleCatalog::discover(QGuiApplication::platformName()));
+    Singletons singletons(ModuleCatalog::discover(QGuiApplication::platformName()));
+    ModuleCatalog &catalog = singletons.catalog;
+    Navigator &navigator = singletons.navigator;
     if (parser.isSet(u"list-modules"_s)) {
         QTextStream out(stdout);
         listEntries(out, catalog, catalog.sections());
         return 0;
     }
-
-    Navigator navigator(&catalog);
-    SystemInfo systemInfo;
-    qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Catalog", &catalog);
-    qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Navigator", &navigator);
-    qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "SystemInfo", &systemInfo);
 
     Skin skin;
     QQmlEngine engine;

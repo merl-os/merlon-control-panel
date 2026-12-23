@@ -31,5 +31,5 @@ run_case() {
   fi
 }
 export -f run_case
-"${TEST}" -datatags 2>/dev/null | sed -E 's/^[^ ]+ ([^ ]+) /\1:/' |
+"${TEST}" -datatags 2>/dev/null | sed -E 's/^[^ ]+ ([^ ]+) ?/\1:/; s/:$//' |
   xargs -d '\n' -P "${JOBS:-14}" -I{} bash -c 'run_case "$1"' _ {}

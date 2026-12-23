@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialog>
 #include <QEvent>
 #include <QFormLayout>
 #include <QLabel>
@@ -81,6 +82,33 @@ void FormCards::install(QWidget *module)
         }
     };
     module->installEventFilter(new Watcher(module));
+}
+
+void FormCards::installOnDialogs()
+{
+    class Watcher : public QObject
+    {
+    public:
+        using QObject::QObject;
+        bool eventFilter(QObject *watched, QEvent *event) override
+        {
+            // Sent before the dialog works out its size.
+            if (event->type() == QEvent::Polish) {
+                if (const auto dialog = qobject_cast<QDialog *>(watched); dialog && holdsModule(dialog)) {
+                    install(dialog);
+                }
+            }
+            return false;
+        }
+        static bool holdsModule(const QDialog *dialog)
+        {
+            const auto children = dialog->findChildren<QObject *>();
+            return std::ranges::any_of(children, [](const QObject *child) {
+                return child->inherits("KCModule");
+            });
+        }
+    };
+    qApp->installEventFilter(new Watcher(qApp));
 }
 
 void FormCards::apply(QWidget *module)

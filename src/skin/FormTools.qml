@@ -18,9 +18,10 @@ QtObject {
         return item instanceof T.RadioButton || item?.children[0] instanceof T.RadioButton;
     }
 
-    /** Some modules leave empty items in their forms. */
+    /** Some modules leave empty items in their forms, or use them as space between rows. */
     function isEmpty(item: Item): bool {
-        return item.implicitHeight <= 0 && item.Layout.preferredHeight <= 0 && item.Layout.minimumHeight <= 0;
+        const isSpacer = item.children.length === 0 && item.toString().startsWith("QQuickItem(");
+        return isSpacer || item.implicitHeight <= 0 && item.Layout.preferredHeight <= 0 && item.Layout.minimumHeight <= 0;
     }
 
     /** Puts the indicator of check boxes and switches at the right end, drawn as a switch. */

@@ -1,11 +1,17 @@
-#include "modulecatalog.h"
+#include "formcards.h"
 #include "modulepage.h"
+#include "singletons.h"
+#include "skinstyle.h"
 
+#include <KCModule>
+#include <KLocalizedQmlContext>
 #include <QCryptographicHash>
+#include <QDialog>
 #include <QDialogButtonBox>
 #include <QDirIterator>
 #include <QPushButton>
 #include <QQmlEngine>
+#include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWidget>
@@ -27,6 +33,7 @@ class RealModulesTest : public QObject
     using Snapshot = QMap<QString, QByteArray>;
 
     const QList<Module> m_modules = ModuleCatalog::discover(u"wayland"_s);
+    Singletons m_singletons{m_modules};
     QQmlEngine m_engine;
 
     static Snapshot configuration()
@@ -98,6 +105,7 @@ class RealModulesTest : public QObject
 private Q_SLOTS:
     void initTestCase()
     {
+        KLocalization::setupLocalizedContext(&m_engine);
         if (!qEnvironmentVariableIsSet("PLASMACENTER_SANDBOX")) {
             QSKIP("Only inside scripts/sandbox.sh: it changes settings");
         }
@@ -170,9 +178,21 @@ private Q_SLOTS:
         QVERIFY(!page.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Apply)->isVisible());
     }
 
-    void subpagesShowTheirTitleAndGoBack()
+    /** Some modules are only meant to be opened from others: here, from the button of their row. */
+    void pluginSettingsOpenFromTheirList_data()
     {
-        const auto module = std::ranges::find(m_modules, u"kcm_regionandlang"_s, &Module::id);
+        QTest::addColumn<QString>("id");
+        QTest::addColumn<QString>("icon");
+        QTest::newRow("effect") << u"kcm_kwin_effects"_s << u"configure"_s;
+        QTest::newRow("runner") << u"kcm_plasmasearch"_s << u"configure-symbolic"_s;
+        QTest::newRow("decoration") << u"kcm_kwindecoration"_s << u"edit-entry"_s;
+    }
+
+    void pluginSettingsOpenFromTheirList()
+    {
+        QFETCH(QString, id);
+        QFETCH(QString, icon);
+        const auto module = std::ranges::find(m_modules, id, &Module::id);
         QVERIFY(module != m_modules.end());
         ModulePage page(&m_engine);
         page.resize(900, 700);
@@ -182,12 +202,70 @@ private Q_SLOTS:
 
         QQuickWidget *view = moduleView(page);
         QVERIFY(view);
+        QQuickItem *list = findItem(view->rootObject(), [](const QQuickItem *item) {
+            return (item->inherits("QQuickListView") || item->inherits("QQuickGridView")) && item->height() > 200;
+        });
+        QVERIFY(list);
+        const auto isWanted = [&](QQuickItem *item) {
+            const QPointF position = item->mapToItem(list, QPointF());
+            return item->inherits("QQuickAbstractButton") && QQmlProperty(item, u"icon.name"_s).read().toString() == icon && position.y() >= 0
+                && position.y() + item->height() <= list->height();
+        };
+        const QQuickItem *button = nullptr;
+        for (int step = 0; step < 30 && !button; ++step) {
+            if (list->inherits("QQuickGridView")) {
+                // Its buttons only show up in the chosen item.
+                QTest::mouseClick(view, Qt::LeftButton, {}, list->mapToScene(QPointF(list->width() / 4, 60)).toPoint());
+            }
+            QTest::qWait(60);
+            button = findItem(list, isWanted);
+            if (!button && list->inherits("QQuickListView")) {
+                list->setProperty("contentY", list->property("contentY").toReal() + 200);
+            }
+        }
+        QVERIFY(button);
+
+        click(view, button);
+        const auto dialog = []() -> QDialog * {
+            const auto widgets = QApplication::topLevelWidgets();
+            for (QWidget *widget : widgets) {
+                if (const auto found = qobject_cast<QDialog *>(widget); found && found->isVisible()) {
+                    return found;
+                }
+            }
+            return nullptr;
+        };
+        QTRY_VERIFY(dialog());
+        QTest::qWait(600);
+        QVERIFY(dialog()->findChild<KCModule *>());
+        dialog()->grab().save(id + u"-plugin.png"_s);
+        dialog()->close();
+    }
+
+    void subpagesShowTheirTitleAndGoBack()
+    {
+        const auto module = std::ranges::find(m_modules, u"kcm_regionandlang"_s, &Module::id);
+        QVERIFY(module != m_modules.end());
+        ModulePage page(&m_engine);
+        page.resize(900, 700);
+        page.show();
+        QVERIFY(m_singletons.navigator.openModule(module->id)); // for the title
+        page.open(*module);
+        QTest::qWait(700);
+
+        QQuickWidget *view = moduleView(page);
+        QVERIFY(view);
         const auto stack = view->rootObject()->property("pageStack").value<QQuickItem *>();
         QVERIFY(stack);
-        const auto isHeading = [](const QQuickItem *item) {
-            return item->inherits("QQuickLabel") && item->property("level").isValid() && !item->property("text").toString().isEmpty();
+        const auto shows = [view](const QString &title) {
+            return findItem(view->rootObject(),
+                            [&title](const QQuickItem *item) {
+                                return item->inherits("QQuickText") && item->property("text").toString() == title;
+                            })
+                != nullptr;
         };
-        QVERIFY(!findItem(stack->property("globalToolBar").value<QQuickItem *>(), isHeading));
+        // Our own title already says it.
+        QVERIFY(!shows(module->name));
 
         // "Modify...", in the first row of the list.
         const QQuickItem *modify = findItem(view->rootObject(), [](const QQuickItem *item) {
@@ -202,6 +280,18 @@ private Q_SLOTS:
         // The same background all over the page, instead of a darker one behind the list.
         const int middle = picture.width() / 2;
         QCOMPARE(picture.pixelColor(middle, picture.height() * 2 / 3), picture.pixelColor(middle, picture.height() - 10));
+
+        const QString title = stack->property("currentItem").value<QQuickItem *>()->property("title").toString();
+        QVERIFY(!title.isEmpty());
+        QVERIFY(shows(title));
+        const QQuickItem *back = findItem(view->rootObject(), [](const QQuickItem *item) {
+            const QPointF position = item->mapToScene({});
+            return item->inherits("QQuickToolButton") && position.x() < 40 && position.y() < 40;
+        });
+        QVERIFY(back);
+        click(view, back);
+        QTRY_VERIFY(stack->property("depth").toInt() == 1 || stack->property("currentIndex").toInt() == 0);
+        QVERIFY(!shows(module->name));
     }
 };
 
@@ -209,6 +299,8 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
     QQuickStyle::setStyle(u"org.kde.desktop"_s);
+    SkinStyle::install();
+    FormCards::installOnDialogs();
     RealModulesTest test;
     return QTest::qExec(&test, argc, argv);
 }

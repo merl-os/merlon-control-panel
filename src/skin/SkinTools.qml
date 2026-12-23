@@ -10,18 +10,14 @@ QtObject {
     /** Lists have a background of their own in Plasma, and the page's in Windows 11. */
     function clearBackdrops(parent: Item, depth: int): void {
         for (const child of parent?.children ?? []) {
-            if (child instanceof Rectangle && Qt.colorEqual(child.color, viewColors.Kirigami.Theme.backgroundColor)) {
+            if (child instanceof Rectangle && child.Kirigami.Theme.colorSet === Kirigami.Theme.View
+                    && Qt.colorEqual(child.color, child.Kirigami.Theme.backgroundColor)) {
                 child.color = "transparent";
             }
             if (depth > 1) {
                 clearBackdrops(child, depth - 1);
             }
         }
-    }
-
-    readonly property Item viewColors: Item {
-        Kirigami.Theme.inherit: false
-        Kirigami.Theme.colorSet: Kirigami.Theme.View
     }
 
     /** Windows 11 sets things apart with space, not with lines. */
