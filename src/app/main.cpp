@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "modulecatalog.h"
 #include "navigator.h"
+#include "skin.h"
 #include "systeminfo.h"
 
 #include <KAboutData>
@@ -80,7 +81,9 @@ int main(int argc, char **argv)
     qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Navigator", &navigator);
     qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "SystemInfo", &systemInfo);
 
+    Skin skin;
     QQmlEngine engine;
+    engine.addUrlInterceptor(&skin);
     KLocalization::setupLocalizedContext(&engine);
 
     const auto openFromArguments = [&catalog, &navigator](const QStringList &positional) {
@@ -101,7 +104,10 @@ int main(int argc, char **argv)
         // Modules load their data asynchronously, so give them time to settle.
         QTimer::singleShot(2500, &window, [&] {
             const bool saved = window.grab().save(parser.value(u"screenshot"_s));
-            QCoreApplication::exit(saved ? 0 : 1);
+            window.close();
+            QTimer::singleShot(0, &app, [saved] {
+                QCoreApplication::exit(saved ? 0 : 1);
+            });
         });
         return app.exec();
     }

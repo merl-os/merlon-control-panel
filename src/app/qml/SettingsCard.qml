@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
+import org.plasmacenter.skin
 
 /** A row that opens a settings module. */
 T.AbstractButton {

@@ -21,6 +21,7 @@ qt_policy(SET QTP0004 NEW)
 add_definitions(-DTRANSLATION_DOMAIN="plasmacenter")
 
 add_subdirectory(src/core)
+add_subdirectory(src/skin)
 add_subdirectory(src/app)
 if(BUILD_TESTING)
     add_subdirectory(autotests)

@@ -1,0 +1,2 @@
+kcmutils_add_qml_kcm(kcm_fakepicky SOURCES fakepickykcm.cpp INSTALL_NAMESPACE "plasmacenter_test" DISABLE_DESKTOP_FILE_GENERATION)
+target_link_libraries(kcm_fakepicky PRIVATE KF6::KCMUtilsQuick)

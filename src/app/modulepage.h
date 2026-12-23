@@ -13,6 +13,7 @@ class QDialogButtonBox;
 class QQmlEngine;
 class QQuickItem;
 class QVBoxLayout;
+class Skin;
 struct Module;
 
 /** Hosts one Plasma settings module, with its header and its buttons. */
@@ -35,6 +36,8 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    void load(const Module &module, const std::shared_ptr<QQmlEngine> &engine);
+    void unload();
     QQuickItem *findQmlRoot() const;
     void hideModuleTitle(QQuickItem *qmlRoot);
     bool supportsInstantApply() const;
@@ -42,7 +45,9 @@ private:
     void save();
     void updateButtons();
 
-    std::shared_ptr<QQmlEngine> m_moduleEngine;
+    const std::unique_ptr<Skin> m_skin; ///< Must outlive the engine that uses it
+    std::shared_ptr<QQmlEngine> m_skinnedEngine;
+    std::shared_ptr<QQmlEngine> m_plainEngine; ///< For modules the skin does not suit
     QVBoxLayout *m_moduleLayout;
     QDialogButtonBox *m_buttons;
     QTimer m_applyTimer;

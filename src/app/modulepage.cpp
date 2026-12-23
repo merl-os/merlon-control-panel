@@ -1,6 +1,7 @@
 #include "modulepage.h"
 
 #include "modulecatalog.h"
+#include "skin.h"
 
 #include <KCModule>
 #include <KCModuleLoader>
@@ -21,10 +22,13 @@ using namespace std::chrono_literals;
 
 ModulePage::ModulePage(QQmlEngine *uiEngine, QWidget *parent)
     : QWidget(parent)
-    , m_moduleEngine(std::make_shared<QQmlEngine>())
+    , m_skin(std::make_unique<Skin>())
+    , m_skinnedEngine(std::make_shared<QQmlEngine>())
     , m_moduleLayout(new QVBoxLayout)
     , m_buttons(new QDialogButtonBox(QDialogButtonBox::RestoreDefaults | QDialogButtonBox::Reset | QDialogButtonBox::Apply))
 {
+    m_skinnedEngine->addUrlInterceptor(m_skin.get());
+
     auto header = new QQuickWidget(uiEngine, this);
     header->setResizeMode(QQuickWidget::SizeRootObjectToView);
     header->loadFromModule("org.plasmacenter.ui", "ModuleHeader");
@@ -65,22 +69,19 @@ void ModulePage::open(const Module &module)
     m_moduleId = module.id;
     m_moduleName = module.name;
     m_widgetBased = module.widgetBased;
-    // QtWidgets modules draw straight on their parent and install a layout on it, so
-    // it has to be an empty widget that comes and goes with the module.
-    m_container = new QWidget(this);
-    m_moduleLayout->addWidget(m_container);
-    // Never null: on failure the loader returns a module that shows the error.
-    m_module = KCModuleLoader::loadModule(module.metaData, m_container, {}, m_moduleEngine);
-    if (m_module->widget() != m_container && !m_container->layout()) {
-        auto layout = new QVBoxLayout(m_container);
-        layout->setContentsMargins({});
-        layout->addWidget(m_module->widget());
+    load(module, m_skinnedEngine);
+    if (!m_widgetBased && !findQmlRoot()) {
+        // KCMUtils has already logged why. It may depend on some detail that our
+        // components do not reproduce.
+        qWarning().noquote() << module.id << "opens without the Windows 11 look";
+        if (!m_plainEngine) {
+            m_plainEngine = std::make_shared<QQmlEngine>();
+        }
+        unload();
+        load(module, m_plainEngine);
     }
-    m_container->show();
-    m_qmlModule = nullptr;
     if (QQuickItem *qmlRoot = findQmlRoot()) {
         hideModuleTitle(qmlRoot);
-        m_qmlModule = qobject_cast<KQuickConfigModule *>(qmlContext(qmlRoot)->contextProperty(QStringLiteral("kcm")).value<QObject *>());
     }
 
     connect(m_module, &KCModule::needsSaveChanged, this, &ModulePage::moduleChanged);
@@ -97,6 +98,35 @@ void ModulePage::open(const Module &module)
     updateButtons();
 }
 
+void ModulePage::load(const Module &module, const std::shared_ptr<QQmlEngine> &engine)
+{
+    // QtWidgets modules draw straight on their parent and install a layout on it, so
+    // it has to be an empty widget that comes and goes with the module.
+    m_container = new QWidget(this);
+    m_moduleLayout->addWidget(m_container);
+    // Never null: on failure the loader returns a module that shows the error.
+    m_module = KCModuleLoader::loadModule(module.metaData, m_container, {}, engine);
+    if (m_module->widget() != m_container && !m_container->layout()) {
+        auto layout = new QVBoxLayout(m_container);
+        layout->setContentsMargins({});
+        layout->addWidget(m_module->widget());
+    }
+    m_container->show();
+    m_qmlModule = nullptr;
+    if (QQuickItem *qmlRoot = findQmlRoot()) {
+        m_qmlModule = qobject_cast<KQuickConfigModule *>(qmlContext(qmlRoot)->contextProperty(QStringLiteral("kcm")).value<QObject *>());
+    }
+}
+
+void ModulePage::unload()
+{
+    delete m_module;
+    m_module = nullptr;
+    delete m_container;
+    m_container = nullptr;
+    m_qmlModule = nullptr;
+}
+
 void ModulePage::close()
 {
     qApp->removeEventFilter(this);
@@ -104,10 +134,7 @@ void ModulePage::close()
     m_moduleId.clear();
     if (m_module) {
         m_module->disconnect(this);
-        delete m_module;
-        m_module = nullptr;
-        delete m_container;
-        m_container = nullptr;
+        unload();
     }
 }
 
@@ -175,7 +202,7 @@ void ModulePage::hideModuleTitle(QQuickItem *qmlRoot)
     if (!stack.value<QObject *>()) {
         return;
     }
-    QQmlComponent component(m_moduleEngine.get(), "org.plasmacenter.ui", "HideModuleTitle");
+    QQmlComponent component(qmlEngine(qmlRoot), "org.plasmacenter.ui", "HideModuleTitle");
     if (QObject *helper = component.createWithInitialProperties({{QStringLiteral("stack"), stack}})) {
         helper->setParent(qmlRoot);
     } else {

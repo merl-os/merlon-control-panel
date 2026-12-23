@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.plasmacenter.core
+import org.plasmacenter.skin
 
 Card {
     implicitHeight: 96

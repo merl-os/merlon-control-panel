@@ -72,5 +72,12 @@ void MainWindow::showLocation()
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    event->setAccepted(m_modulePage->confirmLeave());
+    if (!m_modulePage->confirmLeave()) {
+        event->ignore();
+        return;
+    }
+    // Now rather than when the window is destroyed: by then the event loop has ended, and
+    // what modules leave to be deleted later would outlive the application.
+    m_modulePage->close();
+    event->accept();
 }

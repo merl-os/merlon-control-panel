@@ -5,9 +5,12 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QQmlEngine>
+#include <QQuickItem>
 #include <QQuickWidget>
 #include <QRegularExpression>
 #include <QTest>
+
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -42,6 +45,20 @@ class ModulePageTest : public QObject
         QTest::qWait(50); // load() is queued
     }
 
+    static bool containsItem(const QQuickItem *parent, const QString &name)
+    {
+        const auto children = parent->childItems();
+        return std::ranges::any_of(children, [&name](const QQuickItem *child) {
+            return child->objectName() == name || containsItem(child, name);
+        });
+    }
+    bool showsItem(const QString &name) const
+    {
+        const auto views = m_page->findChildren<QQuickWidget *>();
+        return std::ranges::any_of(views, [&name](const QQuickWidget *view) {
+            return view->rootObject() && containsItem(view->rootObject(), name);
+        });
+    }
     static QObject *kcm()
     {
         return qApp->property("fake_kcm").value<QObject *>();
@@ -127,6 +144,20 @@ private Q_SLOTS:
             QVERIFY(!page->findChild<QLabel *>());
         }
         delete page;
+    }
+
+    void modulesThatDoNotFitTheSkinOpenWithoutIt()
+    {
+        Module module;
+        module.id = u"kcm_fakepicky"_s;
+        module.metaData = KPluginMetaData::findPluginById(u"plasmacenter_test"_s, module.id);
+        QVERIFY(module.metaData.isValid());
+
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"opens without the Windows 11 look"_s));
+        m_page = std::make_unique<ModulePage>(&m_engine);
+        m_page->show();
+        m_page->open(module);
+        QVERIFY(showsItem(u"originalFormLayout"_s));
     }
 
     void otherModulesWaitForApply_data()

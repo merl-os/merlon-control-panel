@@ -5,7 +5,7 @@ FROM registry.fedoraproject.org/fedora:45
 
 RUN dnf install -y --setopt=install_weak_deps=False \
         gcc-c++ cmake ninja-build extra-cmake-modules gettext git \
-        clang-tools-extra gdb \
+        clang-tools-extra gdb dbus-daemon \
         qt6-qtbase-devel qt6-qtdeclarative-devel \
         kf6-kcmutils-devel kf6-kcoreaddons-devel kf6-kconfig-devel \
         kf6-ki18n-devel kf6-kirigami-devel kf6-kdbusaddons-devel \
@@ -13,6 +13,10 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         kf6-qqc2-desktop-style breeze-icon-theme google-noto-sans-fonts \
         appstream desktop-file-utils \
     && dnf clean all
+
+# Aparte, para no repetir lo de arriba al cambiarlas. La sesión de pruebas (sandbox.sh)
+# las usa en el host copiadas en build/tools.
+RUN dnf install -y --setopt=install_weak_deps=False valgrind && dnf clean all
 
 WORKDIR /workspace
 CMD ["/bin/bash"]
