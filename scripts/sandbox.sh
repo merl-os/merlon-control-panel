@@ -21,6 +21,8 @@ if [[ "${1:-}" != "--inside" ]]; then
   for file in kdeglobals kwinrc plasmarc kcminputrc kxkbrc plasma-localerc kdedefaults; do
     [[ -e "${HOME}/.config/${file}" ]] && theme+=(--ro-bind "${HOME}/.config/${file}" "/tmp/theme/${file}")
   done
+  # Los iconos que el usuario tenga en su carpeta: sin ellos saldrían todos genéricos.
+  [[ -d "${HOME}/.local/share/icons" ]] && theme+=(--ro-bind "${HOME}/.local/share/icons" /var/home/sandbox/.local/share/icons)
   distro=()
   if [[ -n "${SANDBOX_DISTRO:-}" ]]; then
     theme=()
@@ -56,7 +58,9 @@ mkdir -p "${HOME}/.config"
 [[ -d /tmp/theme ]] && cp -r /tmp/theme/. "${HOME}/.config/"
 if [[ -n "${SANDBOX_COLORS}" ]]; then
   rm -rf "${HOME}/.config/kdedefaults" "${HOME}/.config/kdeglobals"
-  { cat "/usr/share/color-schemes/${SANDBOX_COLORS}.colors" && printf '\n[Icons]\nTheme=breeze\n'; } >"${HOME}/.config/kdeglobals"
+  icons=breeze
+  [[ "${SANDBOX_COLORS}" == *Dark* ]] && icons=breeze-dark
+  { cat "/usr/share/color-schemes/${SANDBOX_COLORS}.colors" && printf '\n[Icons]\nTheme=%s\n' "${icons}"; } >"${HOME}/.config/kdeglobals"
 fi
 
 if [[ -n "${SANDBOX_DISTRO}" ]]; then
@@ -66,7 +70,9 @@ fi
 
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
 export PLASMACENTER_SANDBOX=1 # las pruebas con módulos reales solo se atreven aquí
-export QT_FORCE_STDERR_LOGGING=1 QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1
+# OpenGL por programa y no QT_QUICK_BACKEND=software: ese no tiñe los iconos de Kirigami ni
+# tiene los mismos tipos de texto.
+export QT_FORCE_STDERR_LOGGING=1 LIBGL_ALWAYS_SOFTWARE=1
 export WAYLAND_DISPLAY=wayland-sandbox QT_QPA_PLATFORM=wayland
 DBUS_SESSION_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address --address="unix:path=${XDG_RUNTIME_DIR}/bus")"
 export DBUS_SESSION_BUS_ADDRESS

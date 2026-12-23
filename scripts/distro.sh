@@ -33,18 +33,20 @@ if [[ "${1:-}" != "--inside" ]]; then
   for job in "${jobs[@]}"; do wait "${job}" || failed=1; done
   grep -hE '^(bien|FALLO) ' "$1/1.log" "$1/1.7.log" || true
   # El nombre de la cuenta es gris sobre gris: solo tiene píxeles de color si hay subpíxeles.
-  coloured() {
-    magick "$1" -alpha off -crop 22%x14%+0+0 +repage -separate \( -clone 0-2 -evaluate-sequence max \) \( -clone 0-2 -evaluate-sequence min \) \
+  coloured() { # coloured <captura> <escala>
+    magick "$1" -alpha off -crop "$(awk -v s="$2" 'BEGIN { printf "%dx%d+%d+%d", 130*s, 36*s, 82*s, 68*s }')" +repage \
+      -separate \( -clone 0-2 -evaluate-sequence max \) \( -clone 0-2 -evaluate-sequence min \) \
       -delete 0-2 -compose difference -composite -threshold 5% -format '%[fx:round(mean*w*h)]' info:
   }
   for scale in 1 1.7; do
-    count="$(coloured "$1/distro-${scale}.png")"
+    count="$(coloured "$1/distro-${scale}.png" "${scale}")"
     check "texto con subpíxeles a escala ${scale}" sí "$( ((count > 100)) && echo sí || echo "no (${count} píxeles)")"
   done
+  # Si esto falla, lo que se mide arriba no es el texto.
+  check "píxeles de color sin subpíxeles" 0 "$(coloured "$1/distro-1.7-gray.png" 1.7)"
   exit "${failed}"
 fi
 
-unset QT_QUICK_BACKEND # el dibujado por programas no tiene los mismos tipos de texto
 scale="$2"
 if [[ "${scale}" == 1 ]]; then
   # De cada propiedad, que es una lista, solo cuenta el primer valor.
@@ -76,4 +78,7 @@ if [[ "${scale}" == 1 ]]; then
   kwriteconfig6 --file kdeglobals --group General --key XftSubPixel --delete
 fi
 /tmp/app/build/bin/plasmacenter --screenshot "distro-${scale}.png" kcm_kwinoptions
+if [[ "${scale}" != 1 ]]; then
+  QSG_DISTANCEFIELD_ANTIALIASING=gray /tmp/app/build/bin/plasmacenter --screenshot "distro-${scale}-gray.png" kcm_kwinoptions
+fi
 exit "${failed}"
