@@ -1,0 +1,12 @@
+[General]
+XftAntialias=true
+XftHintStyle=hintslight
+XftSubPixel=rgb
+fixed=Cascadia Mono,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=Selawik,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Selawik,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Selawik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Selawik,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont=Selawik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1

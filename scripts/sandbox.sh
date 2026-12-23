@@ -6,6 +6,9 @@
 #   scripts/sandbox.sh <carpeta de salida> <orden...>
 #
 # SANDBOX_COLORS=BreezeLight cambia el esquema de colores del usuario por otro instalado.
+# SANDBOX_SCALE=1.7 cambia la escala de la pantalla.
+# SANDBOX_DISTRO=1 pone los valores de serie de la distribución (distro/rootfs) sobre los del
+# sistema, sin nada de la configuración del usuario.
 # Dentro, el repositorio está en /tmp/app (solo lectura) y la carpeta de salida en /tmp/out.
 set -euo pipefail
 
@@ -18,18 +21,27 @@ if [[ "${1:-}" != "--inside" ]]; then
   for file in kdeglobals kwinrc plasmarc kcminputrc kxkbrc plasma-localerc kdedefaults; do
     [[ -e "${HOME}/.config/${file}" ]] && theme+=(--ro-bind "${HOME}/.config/${file}" "/tmp/theme/${file}")
   done
+  distro=()
+  if [[ -n "${SANDBOX_DISTRO:-}" ]]; then
+    theme=()
+    distro=(--overlay-src /etc --overlay-src "${ROOT}/distro/rootfs/etc" --ro-overlay /etc
+      --overlay-src /usr/share/fonts --overlay-src "${ROOT}/distro/rootfs/usr/share/fonts"
+      --overlay-src "${ROOT}/build/tools/fonts" --ro-overlay /usr/share/fonts)
+  fi
   # KWin no arranca sin GPU; las de NVIDIA usan además sus propios nodos.
   gpu=()
   for device in /dev/dri /dev/nvidia*; do
     [[ -e "${device}" ]] && gpu+=(--dev-bind "${device}" "${device}")
   done
-  exec bwrap --ro-bind / / --dev /dev "${gpu[@]}" --proc /proc \
+  exec bwrap --ro-bind / / "${distro[@]}" --dev /dev "${gpu[@]}" --proc /proc \
     --tmpfs /tmp --tmpfs /run/user --dir "/run/user/${UID}" --tmpfs /run/dbus \
     --tmpfs /var/home --dir /var/home/sandbox \
     "${theme[@]}" --ro-bind "${ROOT}" /tmp/app --bind "${OUT}" /tmp/out \
     --unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session \
     --clearenv --setenv PATH /usr/bin --setenv LANG "${LANG:-C.UTF-8}" \
     --setenv SANDBOX_COLORS "${SANDBOX_COLORS:-}" --setenv JOBS "${JOBS:-}" \
+    --setenv SANDBOX_DISTRO "${SANDBOX_DISTRO:-}" --setenv XDG_CONFIG_DIRS "/etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg" \
+    --setenv SANDBOX_SCALE "${SANDBOX_SCALE:-1}" \
     --setenv HOME /var/home/sandbox --setenv XDG_RUNTIME_DIR "/run/user/${UID}" \
     --chdir /tmp/out /tmp/app/scripts/sandbox.sh --inside "$@"
 fi
@@ -45,6 +57,11 @@ mkdir -p "${HOME}/.config"
 if [[ -n "${SANDBOX_COLORS}" ]]; then
   rm -rf "${HOME}/.config/kdedefaults" "${HOME}/.config/kdeglobals"
   { cat "/usr/share/color-schemes/${SANDBOX_COLORS}.colors" && printf '\n[Icons]\nTheme=breeze\n'; } >"${HOME}/.config/kdeglobals"
+fi
+
+if [[ -n "${SANDBOX_DISTRO}" ]]; then
+  # En una sesión de verdad lo hace startplasma.
+  . /etc/xdg/plasma-workspace/env/text-rendering.sh
 fi
 
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
@@ -63,5 +80,9 @@ done
 if [[ ! -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]]; then
   cat /tmp/kwin.log >&2
   exit 1
+fi
+if [[ "${SANDBOX_SCALE}" != 1 ]]; then
+  # La opción --scale de KWin solo vale para el modo de ventanas.
+  KSCREEN_BACKEND_INPROCESS=1 kscreen-doctor "output.1.scale.${SANDBOX_SCALE}" >/tmp/kscreen.log 2>&1 || cat /tmp/kscreen.log >&2
 fi
 "$@"

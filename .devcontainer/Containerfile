@@ -14,5 +14,8 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         appstream desktop-file-utils \
     && dnf clean all
 
+# Fuente de la distribución que Fedora ya empaqueta: scripts/distro.sh la prueba.
+RUN dnf install -y --setopt=install_weak_deps=False cascadia-mono-fonts && dnf clean all
+
 WORKDIR /workspace
 CMD ["/bin/bash"]

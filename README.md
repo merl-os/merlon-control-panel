@@ -16,8 +16,11 @@ scripts/dev.sh test                # compila y pasa las pruebas
 ```
 
 `scripts/gallery.sh` y `scripts/realmodules.sh` abren los módulos instalados en una sesión de
-Plasma desechable, sin tocar tu configuración. `scripts/dev.sh` sin argumentos muestra el resto de órdenes. La carpeta también se puede
-abrir como devcontainer en el editor.
+Plasma desechable, sin tocar tu configuración. `scripts/dev.sh` sin argumentos muestra el resto
+de órdenes. La carpeta también se puede abrir como devcontainer en el editor.
+
+[`distro/`](distro/README.md) guarda los valores de serie de la futura distribución de Linux:
+fuentes parecidas a las de Windows, con sus licencias, y suavizado como ClearType.
 
 ## Instalación
 

@@ -26,6 +26,7 @@ scripts/dev.sh image                         # rehace la imagen tras tocar el Co
 scripts/gallery.sh <carpeta> [kcm_id|sección…]   # abre y captura páginas (sin argumentos, todas)
 SANDBOX_COLORS=BreezeLight scripts/gallery.sh <carpeta>   # lo mismo con tema claro
 scripts/realmodules.sh <carpeta>             # prueba los módulos instalados de verdad
+scripts/distro.sh <carpeta>                  # prueba los valores de serie de distro/rootfs
 ```
 
 Tras un cambio en la piel o en `ModulePage`, pasar `test`, `gallery.sh` completo (deja hojas
@@ -109,6 +110,15 @@ con módulos falsos (`autotests/fakekcm`):
   título y su flecha, y avisa a `Navigator` de cuáles hay abiertas. Depende de la estructura
   interna del envoltorio de KCMUtils (`pageStack`). Se retrocede siempre con `goBack()`: algunos
   módulos (usuarios, inicio automático) hacen algo al recibir ese aviso.
+
+## Distribución
+
+`distro/rootfs` son los valores de serie (fuentes y suavizado) de la distribución de Linux que
+llevará esta aplicación; la aplicación no los usa. Detalles en `distro/README.md`.
+
+**No se incumple la licencia de ninguna fuente**: solo entran las que se pueden redistribuir, sin
+modificar, con su `LICENSE.txt` y sus sumas en `distro/<fuente>.sha256`. Segoe UI no se puede
+incluir.
 
 ## Convenciones
 

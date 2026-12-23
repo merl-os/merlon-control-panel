@@ -28,7 +28,9 @@ build() {
     [[ -f build/build.ninja ]] || cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     ninja -C build
     # sandbox.sh lo usa en el host, que puede no tenerlo.
-    [[ -e build/tools/dbus-daemon ]] || install -D /usr/bin/dbus-daemon build/tools/dbus-daemon'
+    [[ -e build/tools/dbus-daemon ]] || install -D /usr/bin/dbus-daemon build/tools/dbus-daemon
+    # Y distro.sh, las fuentes de la distribución que vienen de paquetes de Fedora.
+    [[ -e build/tools/fonts ]] || { mkdir -p build/tools && cp -r /usr/share/fonts/cascadia-mono-fonts build/tools/fonts; }'
 }
 
 cmd="${1:-help}"
