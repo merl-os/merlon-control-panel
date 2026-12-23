@@ -1,0 +1,85 @@
+#include "navigator.h"
+#include "testmodules.h"
+
+#include <QSignalSpy>
+#include <QTest>
+
+using namespace Qt::StringLiterals;
+
+class NavigatorTest : public QObject
+{
+    Q_OBJECT
+
+    const ModuleCatalog m_catalog{{fakeModule(u"kcm_mouse"_s, u"Mouse"_s), fakeModule(u"kcm_kscreen"_s, u"Display"_s)}};
+
+private Q_SLOTS:
+    void openingAModuleSelectsItsSection()
+    {
+        Navigator navigator(&m_catalog);
+        QVERIFY(navigator.openModule(u"kcm_mouse"_s));
+        QCOMPARE(navigator.section(), u"devices"_s);
+        QCOMPARE(navigator.module(), u"kcm_mouse"_s);
+    }
+
+    void unknownModuleChangesNothing()
+    {
+        Navigator navigator(&m_catalog);
+        QSignalSpy spy(&navigator, &Navigator::locationChanged);
+        QVERIFY(!navigator.openModule(u"kcm_missing"_s));
+        QCOMPARE(spy.count(), 0);
+        QVERIFY(!navigator.canGoBack());
+    }
+
+    void backWalksTheHistory()
+    {
+        Navigator navigator(&m_catalog);
+        navigator.openSection(u"devices"_s);
+        navigator.openSection(u"devices"_s); // the same page is not added twice
+        navigator.openModule(u"kcm_mouse"_s);
+        navigator.back();
+        QCOMPARE(navigator.section(), u"devices"_s);
+        QVERIFY(navigator.module().isEmpty());
+        navigator.back();
+        QVERIFY(navigator.section().isEmpty());
+        QVERIFY(!navigator.canGoBack());
+    }
+
+    void guardOnlyProtectsOpenModules()
+    {
+        Navigator navigator(&m_catalog);
+        int asked = 0;
+        navigator.setLeaveGuard([&asked] {
+            ++asked;
+            return false;
+        });
+        navigator.openSection(u"devices"_s);
+        navigator.openModule(u"kcm_mouse"_s);
+        QCOMPARE(asked, 0);
+
+        navigator.openHome();
+        navigator.back();
+        QCOMPARE(asked, 2);
+        QCOMPARE(navigator.module(), u"kcm_mouse"_s);
+
+        // Opening what is already open is not leaving it.
+        navigator.openModule(u"kcm_mouse"_s);
+        QCOMPARE(asked, 2);
+    }
+
+    void searchIsClosedByNavigatingOrGoingBack()
+    {
+        Navigator navigator(&m_catalog);
+        navigator.openModule(u"kcm_mouse"_s);
+        navigator.setQuery(u"mo"_s);
+        navigator.back();
+        QVERIFY(navigator.query().isEmpty());
+        QCOMPARE(navigator.module(), u"kcm_mouse"_s);
+
+        navigator.setQuery(u"mo"_s);
+        navigator.openModule(u"kcm_mouse"_s);
+        QVERIFY(navigator.query().isEmpty());
+    }
+};
+
+QTEST_GUILESS_MAIN(NavigatorTest)
+#include "navigatortest.moc"

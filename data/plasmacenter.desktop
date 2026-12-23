@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PlasmaCenter
+GenericName=Settings
+GenericName[es]=Configuración
+Comment=Configure your computer
+Comment[es]=Configura tu equipo
+Exec=plasmacenter %u
+Icon=preferences-system
+Categories=Qt;KDE;Settings;
+StartupNotify=true

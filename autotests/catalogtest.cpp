@@ -1,0 +1,105 @@
+#include "sections.h"
+#include "testmodules.h"
+
+#include <QJsonArray>
+#include <QTest>
+
+using namespace Qt::StringLiterals;
+
+class CatalogTest : public QObject
+{
+    Q_OBJECT
+
+    static QStringList ids(const QVariantList &entries)
+    {
+        QStringList result;
+        for (const QVariant &entry : entries) {
+            result << entry.toMap().value(u"id"_s).toString();
+        }
+        return result;
+    }
+
+private Q_SLOTS:
+    void knownModulesUseOurSections()
+    {
+        // Plasma files it under "input-devices"; Windows, under System.
+        const Module sound = fakeModule(u"kcm_pulseaudio"_s, u"Sound"_s, {{u"X-KDE-System-Settings-Parent-Category"_s, u"input-devices"_s}});
+        QCOMPARE(sound.section, u"system"_s);
+        QVERIFY(sound.known);
+    }
+
+    void unknownModulesFallBack_data()
+    {
+        QTest::addColumn<QString>("category");
+        QTest::addColumn<QString>("section");
+        QTest::newRow("mapped category") << u"network"_s << u"network"_s;
+        QTest::newRow("unmapped category") << u"something-new"_s << u"system"_s;
+        QTest::newRow("no category") << QString() << u"system"_s;
+    }
+
+    void unknownModulesFallBack()
+    {
+        QFETCH(QString, category);
+        QFETCH(QString, section);
+        const Module module = fakeModule(u"kcm_thirdparty"_s, u"X"_s, {{u"X-KDE-System-Settings-Parent-Category"_s, category}});
+        QCOMPARE(module.section, section);
+        QVERIFY(!module.known);
+    }
+
+    void everyPlacementIsARealSection()
+    {
+        for (const char *id : Sections::recommendedModules()) {
+            const auto placement = Sections::place(QString::fromLatin1(id), {}, 0);
+            QVERIFY2(placement.known, id);
+            QVERIFY2(Sections::find(placement.section), id);
+        }
+    }
+
+    void hidesModulesForOtherDevicesAndPlatforms()
+    {
+        const auto phone = fakeMetaData(u"kcm_a"_s, u"A"_s, {}, {{u"FormFactors"_s, QJsonArray{u"handset"_s, u"tablet"_s}}});
+        QVERIFY(!Module::fromMetaData(phone, u"wayland"_s));
+
+        const auto both = fakeMetaData(u"kcm_b"_s, u"B"_s, {}, {{u"FormFactors"_s, QJsonArray{u"handset"_s, u"desktop"_s}}});
+        QVERIFY(Module::fromMetaData(both, u"wayland"_s));
+
+        const auto x11 = fakeMetaData(u"kcm_c"_s, u"C"_s, {{u"X-KDE-OnlyShowOnQtPlatforms"_s, QJsonArray{u"xcb"_s}}});
+        QVERIFY(!Module::fromMetaData(x11, u"wayland"_s));
+        QVERIFY(Module::fromMetaData(x11, u"xcb"_s));
+    }
+
+    void sectionsKeepOurOrderAndUnknownsGoLast()
+    {
+        const ModuleCatalog catalog({
+            fakeModule(u"kcm_other"_s, u"Other"_s, {{u"X-KDE-System-Settings-Parent-Category"_s, u"hardware"_s}, {u"X-KDE-Weight"_s, 1}}),
+            fakeModule(u"kcm_mouse"_s, u"Mouse"_s),
+            fakeModule(u"kcm_bluetooth"_s, u"Bluetooth"_s),
+        });
+        QCOMPARE(ids(catalog.modulesIn(u"devices"_s)), QStringList({u"kcm_bluetooth"_s, u"kcm_mouse"_s, u"kcm_other"_s}));
+    }
+
+    void emptySectionsAreNotOffered()
+    {
+        const ModuleCatalog catalog({fakeModule(u"kcm_access"_s, u"Accessibility"_s)});
+        QCOMPARE(ids(catalog.sections()), QStringList({u"accessibility"_s}));
+    }
+
+    void search()
+    {
+        const ModuleCatalog catalog({
+            fakeModule(u"kcm_nightlight"_s, u"Luz nocturna"_s, {{u"X-KDE-Keywords"_s, u"energía,pantalla"_s}}),
+            fakeModule(u"kcm_kscreen"_s, u"Configuración de la pantalla"_s),
+            fakeModule(u"kcm_powerdevilprofilesconfig"_s, u"Gestión de energía"_s),
+            fakeModule(u"kcm_screenlocker"_s, u"Pantalla de bloqueo"_s),
+        });
+        // Prefix of the name, then name, then keywords.
+        QCOMPARE(ids(catalog.search(u"pantalla"_s)), QStringList({u"kcm_screenlocker"_s, u"kcm_kscreen"_s, u"kcm_nightlight"_s}));
+        // Accents and case do not matter, and every word has to match.
+        QCOMPARE(ids(catalog.search(u"ENERGIA gestion"_s)), QStringList({u"kcm_powerdevilprofilesconfig"_s}));
+        QVERIFY(catalog.search(u"zzz"_s).isEmpty());
+        QVERIFY(catalog.search(u"  "_s).isEmpty());
+    }
+};
+
+QTEST_GUILESS_MAIN(CatalogTest)
+#include "catalogtest.moc"

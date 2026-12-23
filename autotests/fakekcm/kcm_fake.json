@@ -1,0 +1,6 @@
+{
+    "KPlugin": {
+        "Name": "Fake",
+        "Description": "Module for the tests"
+    }
+}

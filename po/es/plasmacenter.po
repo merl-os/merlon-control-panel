@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@title settings section"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "@title settings section"
+msgid "Bluetooth & devices"
+msgstr "Bluetooth y dispositivos"
+
+msgctxt "@title settings section"
+msgid "Network & internet"
+msgstr "Red e Internet"
+
+msgctxt "@title settings section"
+msgid "Personalization"
+msgstr "Personalización"
+
+msgctxt "@title settings section"
+msgid "Apps"
+msgstr "Aplicaciones"
+
+msgctxt "@title settings section"
+msgid "Accounts"
+msgstr "Cuentas"
+
+msgctxt "@title settings section"
+msgid "Time & language"
+msgstr "Hora e idioma"
+
+msgctxt "@title settings section"
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+msgctxt "@title settings section"
+msgid "Privacy & security"
+msgstr "Privacidad y seguridad"
+
+msgctxt "@title settings section"
+msgid "Software update"
+msgstr "Actualización de software"
+
+msgctxt "@title application name"
+msgid "Settings"
+msgstr "Configuración"
+
+msgctxt "@title home page"
+msgid "Home"
+msgstr "Inicio"
+
+msgctxt "@title:group"
+msgid "Recommended settings"
+msgstr "Configuración recomendada"
+
+msgctxt "@info:placeholder"
+msgid "Find a setting"
+msgstr "Buscar una configuración"
+
+msgctxt "@label kind of user account"
+msgid "Local account"
+msgstr "Cuenta local"
+
+msgctxt "@action:button"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "@title"
+msgid "Results for “%1”"
+msgstr "Resultados para «%1»"
+
+msgctxt "@info"
+msgid "No settings found"
+msgstr "No se ha encontrado ninguna configuración"
+
+msgctxt "@title:window"
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
+msgctxt "@info"
+msgid "The settings in “%1” have changed. Do you want to apply them?"
+msgstr "La configuración de «%1» ha cambiado. ¿Quieres aplicar los cambios?"
+
+msgctxt "@info:shell"
+msgid "Module or section to open, such as kcm_kscreen or network"
+msgstr "Módulo o sección que abrir, como kcm_kscreen o network"
+
+msgctxt "@info:shell"
+msgid "List the installed modules by section and quit"
+msgstr "Muestra los módulos instalados por sección y termina"
+
+msgctxt "@info:shell"
+msgid "Save a picture of the window to a file and quit"
+msgstr "Guarda una imagen de la ventana en un fichero y termina"
+
+msgctxt "@info:shell"
+msgid "There is no module or section called “%1”."
+msgstr "No existe ningún módulo ni sección que se llame «%1»."

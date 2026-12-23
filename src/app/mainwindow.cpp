@@ -1,0 +1,76 @@
+#include "mainwindow.h"
+
+#include "modulecatalog.h"
+#include "modulepage.h"
+#include "navigator.h"
+
+#include <QCloseEvent>
+#include <QHBoxLayout>
+#include <QQuickWidget>
+#include <QShortcut>
+#include <QStackedWidget>
+
+namespace
+{
+constexpr int s_sidebarWidth = 300;
+
+QQuickWidget *createView(QQmlEngine *engine, const char *component, QWidget *parent)
+{
+    auto view = new QQuickWidget(engine, parent);
+    view->setResizeMode(QQuickWidget::SizeRootObjectToView);
+    view->loadFromModule("org.plasmacenter.ui", component);
+    return view;
+}
+}
+
+MainWindow::MainWindow(const ModuleCatalog *catalog, Navigator *navigator, QQmlEngine *engine, QWidget *parent)
+    : QWidget(parent)
+    , m_catalog(catalog)
+    , m_navigator(navigator)
+    , m_content(new QStackedWidget(this))
+    , m_pages(createView(engine, "Pages", m_content))
+    , m_modulePage(new ModulePage(engine, m_content))
+{
+    QQuickWidget *sidebar = createView(engine, "Sidebar", this);
+    sidebar->setFixedWidth(s_sidebarWidth);
+
+    m_content->addWidget(m_pages);
+    m_content->addWidget(m_modulePage);
+
+    auto layout = new QHBoxLayout(this);
+    layout->setContentsMargins({});
+    layout->setSpacing(0);
+    layout->addWidget(sidebar);
+    layout->addWidget(m_content, 1);
+
+    navigator->setLeaveGuard([this] {
+        return m_modulePage->confirmLeave();
+    });
+    connect(navigator, &Navigator::locationChanged, this, &MainWindow::showLocation);
+    connect(navigator, &Navigator::queryChanged, this, &MainWindow::showLocation);
+
+    auto back = new QShortcut(QKeySequence::Back, this);
+    connect(back, &QShortcut::activated, navigator, &Navigator::back);
+
+    setMinimumSize(860, 560);
+    resize(1180, 780);
+    showLocation();
+}
+
+void MainWindow::showLocation()
+{
+    const Module *module = m_catalog->find(m_navigator->module());
+    if (!module) {
+        m_modulePage->close();
+    } else if (m_modulePage->moduleId() != module->id) {
+        m_modulePage->open(*module);
+    }
+    // Search results cover an open module without closing it.
+    const bool showModule = module && m_navigator->query().isEmpty();
+    m_content->setCurrentWidget(showModule ? static_cast<QWidget *>(m_modulePage) : m_pages);
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    event->setAccepted(m_modulePage->confirmLeave());
+}
