@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -175,6 +175,10 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Wed Dec 23 2026 PlasmaCenter - 0.1.0-3
+- The name of the computer can be changed from Home, System and About
+- Applications from Fedora's Flatpak repository are no longer offered as updates once they are up to date
+
 * Wed Dec 23 2026 PlasmaCenter - 0.1.0-2
 - System and application updates in the settings application
 - Widgets for the notifications and the quick settings in the taskbar
