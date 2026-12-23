@@ -139,9 +139,24 @@ const Module *ModuleCatalog::find(const QString &moduleId) const
 bool ModuleCatalog::isUsed(const Section &section) const
 {
     return std::ranges::any_of(m_modules, [&section](const Module &module) {
-        const Section *own = Sections::find(module.section);
+        const Section *own = module.relevant ? Sections::find(module.section) : nullptr;
         return own == &section || (own && own->parent && qstrcmp(own->parent, section.id) == 0);
     });
+}
+
+void ModuleCatalog::setRelevant(const QString &moduleId, bool relevant)
+{
+    const auto it = std::ranges::find(m_modules, moduleId, &Module::id);
+    if (it != m_modules.end() && it->relevant != relevant) {
+        it->relevant = relevant;
+        ++m_revision;
+        Q_EMIT changed();
+    }
+}
+
+int ModuleCatalog::revision() const
+{
+    return m_revision;
 }
 
 /** Without a parent, the sections of the sidebar. */
@@ -186,7 +201,7 @@ QVariantList ModuleCatalog::entriesIn(const QString &sectionId) const
 {
     QVariantList result;
     for (const Module &module : m_modules) {
-        if (module.section == sectionId) {
+        if (module.relevant && module.section == sectionId) {
             result.append(toMap(module));
         }
     }
@@ -198,7 +213,7 @@ QVariantList ModuleCatalog::recommended() const
 {
     QVariantList result;
     for (const char *id : Sections::recommendedModules()) {
-        if (const Module *module = find(QString::fromLatin1(id))) {
+        if (const Module *module = find(QString::fromLatin1(id)); module && module->relevant) {
             result.append(toMap(*module));
         }
     }
@@ -235,7 +250,9 @@ QVariantList ModuleCatalog::search(const QString &query) const
         }
     }
     for (const Module &module : m_modules) {
-        consider(toMap(module), module.keywords);
+        if (module.relevant) {
+            consider(toMap(module), module.keywords);
+        }
     }
     return ranked[0] + ranked[1] + ranked[2];
 }

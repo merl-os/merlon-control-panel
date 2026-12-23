@@ -1,3 +1,4 @@
+#include "hardwarewatcher.h"
 #include "mainwindow.h"
 #include "modulecatalog.h"
 #include "navigator.h"
@@ -102,6 +103,7 @@ int main(int argc, char **argv)
 
     if (parser.isSet(u"screenshot"_s)) {
         MainWindow window(&catalog, &navigator, &engine);
+        const HardwareWatcher hardware(&catalog);
         openFromArguments(parser.positionalArguments());
         window.show();
         // Modules load their data asynchronously, so give them time to settle.
@@ -117,6 +119,7 @@ int main(int argc, char **argv)
 
     KDBusService service(KDBusService::Unique);
     MainWindow window(&catalog, &navigator, &engine);
+    const HardwareWatcher hardware(&catalog);
     QObject::connect(&service, &KDBusService::activateRequested, &window, [&](const QStringList &arguments) {
         openFromArguments(arguments.mid(1));
         window.show();

@@ -21,3 +21,4 @@ ecm_add_test(realmodulestest.cpp ${CMAKE_SOURCE_DIR}/src/app/modulepage.cpp
     LINK_LIBRARIES plasmacenter_core plasmacenter_skin Qt6::Test Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::QuickWidgets KF6::I18n KF6::I18nQml KF6::KCMUtils KF6::KCMUtilsQuick
 )
 target_include_directories(realmodulestest PRIVATE ${CMAKE_SOURCE_DIR}/src/app)
+set_tests_properties(realmodulestest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

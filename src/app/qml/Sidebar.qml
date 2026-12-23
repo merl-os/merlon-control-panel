@@ -112,7 +112,10 @@ Rectangle {
                     onClicked: Navigator.openHome()
                 }
                 Repeater {
-                    model: Catalog.sections()
+                    model: {
+                        Catalog.revision; // ask again when it changes
+                        return Catalog.sections();
+                    }
 
                     SidebarItem {
                         required property var modelData

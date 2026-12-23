@@ -11,9 +11,10 @@ Rectangle {
     readonly property bool searching: Navigator.query.length > 0
     readonly property bool home: !searching && Navigator.section.length === 0
     readonly property bool about: !searching && Navigator.section === "about" && Navigator.module.length === 0
-    readonly property var entries: searching ? Catalog.search(Navigator.query)
-                                 : home ? Catalog.recommended()
-                                 : Catalog.entriesIn(Navigator.section)
+    readonly property var entries: {
+        Catalog.revision; // ask again when it changes
+        return searching ? Catalog.search(Navigator.query) : home ? Catalog.recommended() : Catalog.entriesIn(Navigator.section);
+    }
 
     Kirigami.Theme.inherit: false
     Kirigami.Theme.colorSet: Kirigami.Theme.Window

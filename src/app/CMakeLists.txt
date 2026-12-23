@@ -1,4 +1,5 @@
 add_executable(plasmacenter
+    hardwarewatcher.cpp
     main.cpp
     mainwindow.cpp
     modulepage.cpp
@@ -21,6 +22,6 @@ qt_add_qml_module(plasmacenter
 target_link_libraries(plasmacenter PRIVATE
     plasmacenter_core plasmacenter_skin
     Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickWidgets
-    KF6::Crash KF6::DBusAddons KF6::I18nQml KF6::IconThemes KF6::KCMUtils KF6::KCMUtilsQuick
+    KF6::Crash KF6::DBusAddons KF6::I18nQml KF6::IconThemes KF6::KCMUtils KF6::KCMUtilsCore KF6::KCMUtilsQuick
 )
 install(TARGETS plasmacenter ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

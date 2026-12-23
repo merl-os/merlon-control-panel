@@ -105,6 +105,25 @@ private Q_SLOTS:
         QVERIFY(!ids(catalog.search(u"file manager"_s)).contains(u"files"_s));
     }
 
+    void irrelevantModulesAreNotListed()
+    {
+        ModuleCatalog catalog({fakeModule(u"kcm_touchpad"_s, u"Touchpad"_s), fakeModule(u"kcm_kscreen"_s, u"Display"_s)});
+        int changes = 0;
+        connect(&catalog, &ModuleCatalog::changed, this, [&changes] {
+            ++changes;
+        });
+        catalog.setRelevant(u"kcm_touchpad"_s, true);
+        QCOMPARE(changes, 0);
+        catalog.setRelevant(u"kcm_touchpad"_s, false);
+        QCOMPARE(changes, 1);
+        QVERIFY(catalog.entriesIn(u"devices"_s).isEmpty());
+        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s}));
+        QVERIFY(catalog.search(u"touchpad"_s).isEmpty());
+        QVERIFY(catalog.find(u"kcm_touchpad"_s));
+        catalog.setRelevant(u"kcm_touchpad"_s, true);
+        QCOMPARE(ids(catalog.entriesIn(u"devices"_s)), QStringList({u"kcm_touchpad"_s}));
+    }
+
     void informationModulesGoToAbout()
     {
         const Module module = fakeModule(u"kcm_newinfo"_s, u"X"_s, {{u"X-KDE-KInfoCenter-Category"_s, u"device_information"_s}});

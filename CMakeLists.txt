@@ -14,7 +14,7 @@ include(FeatureSummary)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 QuickWidgets Test)
 # 6.16: KAbstractConfigModule::supportsInstantApply
-find_package(KF6 6.16 REQUIRED COMPONENTS Config CoreAddons Crash DBusAddons I18n IconThemes KCMUtils Kirigami)
+find_package(KF6 6.18 REQUIRED COMPONENTS Config CoreAddons Crash DBusAddons I18n IconThemes KCMUtils Kirigami)
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)
 

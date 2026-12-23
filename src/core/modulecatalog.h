@@ -18,6 +18,7 @@ struct Module {
     QString section;
     int order = 0;
     bool known = false;
+    bool relevant = true; ///< false when it is for hardware that is not there
     bool informative = false; ///< from the Info Center: there is nothing to change in it
     KPluginMetaData metaData;
 
@@ -29,6 +30,8 @@ struct Module {
 class ModuleCatalog : public QObject
 {
     Q_OBJECT
+    /** Goes up whenever the lists below may have changed, so that QML asks for them again. */
+    Q_PROPERTY(int revision READ revision NOTIFY changed)
 public:
     explicit ModuleCatalog(QList<Module> modules, QObject *parent = nullptr);
 
@@ -36,6 +39,10 @@ public:
 
     const QList<Module> &modules() const;
     const Module *find(const QString &moduleId) const;
+
+    /** Modules that are not relevant are not listed, but can still be opened by their id. */
+    void setRelevant(const QString &moduleId, bool relevant);
+    int revision() const;
 
     // For QML. Modules and sections are maps with: id, name, icon, description, section (the
     // one they are in, if any) and isSection.
@@ -50,9 +57,13 @@ public:
     Q_INVOKABLE QVariantList recommended() const;
     Q_INVOKABLE QVariantList search(const QString &query) const;
 
+Q_SIGNALS:
+    void changed();
+
 private:
     bool isUsed(const Section &section) const;
     QVariantList subsections(const char *parent) const;
 
     QList<Module> m_modules;
+    int m_revision = 0;
 };
