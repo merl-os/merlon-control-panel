@@ -16,6 +16,7 @@ qt_add_qml_module(plasmacenter
         qml/SettingsCard.qml
         qml/Sidebar.qml
         qml/SidebarItem.qml
+        qml/SpecsCard.qml
 )
 target_link_libraries(plasmacenter PRIVATE
     plasmacenter_core plasmacenter_skin

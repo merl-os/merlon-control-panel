@@ -102,3 +102,93 @@ msgstr "Guarda una imagen de la ventana en un fichero y termina"
 msgctxt "@info:shell"
 msgid "There is no module or section called “%1”."
 msgstr "No existe ningún módulo ni sección que se llame «%1»."
+
+msgctxt "@title settings section"
+msgid "File manager"
+msgstr "Administrador de archivos"
+
+msgctxt "@info settings section"
+msgid "Dolphin's behavior and views, trash"
+msgstr "Comportamiento y vistas de Dolphin, papelera"
+
+msgctxt "@title settings section"
+msgid "About"
+msgstr "Acerca de"
+
+msgctxt "@info settings section"
+msgid "Device specifications, hardware and graphics information"
+msgstr "Especificaciones del dispositivo e información del hardware y los gráficos"
+
+msgctxt "@info processor name and number of threads"
+msgid "%2 (%1 thread)"
+msgid_plural "%2 (%1 threads)"
+msgstr[0] "%2 (%1 hilo)"
+msgstr[1] "%2 (%1 hilos)"
+
+msgctxt "@info computer, %1 is the vendor and %2 the model"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+msgctxt "@label"
+msgid "Device name"
+msgstr "Nombre del dispositivo"
+
+msgctxt "@label computer"
+msgid "Model"
+msgstr "Modelo"
+
+msgctxt "@label"
+msgid "Processor"
+msgstr "Procesador"
+
+msgctxt "@label"
+msgid "Installed RAM"
+msgstr "RAM instalada"
+
+msgctxt "@label"
+msgid "Graphics card"
+msgstr "Tarjeta gráfica"
+
+msgctxt "@label"
+msgid "Architecture"
+msgstr "Arquitectura"
+
+msgctxt "@label"
+msgid "Operating system"
+msgstr "Sistema operativo"
+
+msgctxt "@label"
+msgid "KDE Plasma version"
+msgstr "Versión de KDE Plasma"
+
+msgctxt "@label"
+msgid "KDE Frameworks version"
+msgstr "Versión de KDE Frameworks"
+
+msgctxt "@label"
+msgid "Qt version"
+msgstr "Versión de Qt"
+
+msgctxt "@label"
+msgid "Kernel version"
+msgstr "Versión del núcleo"
+
+msgctxt "@label X11 or Wayland"
+msgid "Graphics platform"
+msgstr "Plataforma gráfica"
+
+msgctxt "@action:button copies the specifications"
+msgid "Copy"
+msgstr "Copiar"
+
+msgctxt "@title:group"
+msgid "Device specifications"
+msgstr "Especificaciones del dispositivo"
+
+msgctxt "@title:group"
+msgid "Software specifications"
+msgstr "Especificaciones del software"
+
+msgctxt "@title:group"
+msgid "Detailed information"
+msgstr "Información detallada"

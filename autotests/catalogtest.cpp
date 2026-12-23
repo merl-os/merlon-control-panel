@@ -75,13 +75,50 @@ private Q_SLOTS:
             fakeModule(u"kcm_mouse"_s, u"Mouse"_s),
             fakeModule(u"kcm_bluetooth"_s, u"Bluetooth"_s),
         });
-        QCOMPARE(ids(catalog.modulesIn(u"devices"_s)), QStringList({u"kcm_bluetooth"_s, u"kcm_mouse"_s, u"kcm_other"_s}));
+        QCOMPARE(ids(catalog.entriesIn(u"devices"_s)), QStringList({u"kcm_bluetooth"_s, u"kcm_mouse"_s, u"kcm_other"_s}));
     }
 
     void emptySectionsAreNotOffered()
     {
         const ModuleCatalog catalog({fakeModule(u"kcm_access"_s, u"Accessibility"_s)});
         QCOMPARE(ids(catalog.sections()), QStringList({u"accessibility"_s}));
+    }
+
+    void sectionsInsideOthersAreReachedThroughThem()
+    {
+        const ModuleCatalog catalog({fakeModule(u"kcm_cpu"_s, u"CPU"_s), fakeModule(u"kcm_kscreen"_s, u"Display"_s), fakeModule(u"kcm_mouse"_s, u"Mouse"_s)});
+        // Not in the sidebar, but after the modules of its parent.
+        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s, u"devices"_s}));
+        QCOMPARE(ids(catalog.entriesIn(u"system"_s)), QStringList({u"kcm_kscreen"_s, u"about"_s}));
+        QCOMPARE(ids(catalog.entriesIn(u"about"_s)), QStringList({u"kcm_cpu"_s}));
+        QCOMPARE(ids(catalog.path(u"about"_s)), QStringList({u"system"_s, u"about"_s}));
+        QCOMPARE(ids(catalog.entriesIn(u"devices"_s)), QStringList({u"kcm_mouse"_s}));
+        QVERIFY(catalog.path(u"missing"_s).isEmpty());
+    }
+
+    void aSectionIsOfferedForWhatIsInsideIt()
+    {
+        const ModuleCatalog catalog({fakeModule(u"kcm_cpu"_s, u"CPU"_s)});
+        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s}));
+        QCOMPARE(ids(catalog.search(u"cpu"_s)), QStringList({u"kcm_cpu"_s}));
+        QVERIFY(ids(catalog.search(u"about"_s)).contains(u"about"_s));
+        QVERIFY(!ids(catalog.search(u"file manager"_s)).contains(u"files"_s));
+    }
+
+    void informationModulesGoToAbout()
+    {
+        const Module module = fakeModule(u"kcm_newinfo"_s, u"X"_s, {{u"X-KDE-KInfoCenter-Category"_s, u"device_information"_s}});
+        QCOMPARE(module.section, u"about"_s);
+    }
+
+    void everyParentIsASidebarSection()
+    {
+        for (const Section &section : Sections::all()) {
+            if (section.parent) {
+                const Section *parent = Sections::find(QString::fromLatin1(section.parent));
+                QVERIFY2(parent && !parent->parent, section.id);
+            }
+        }
     }
 
     void search()

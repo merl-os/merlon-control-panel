@@ -57,6 +57,5 @@ private:
     QPointer<KQuickConfigModule> m_qmlModule; ///< What m_module wraps, if it is a QML module
     QString m_moduleId;
     QString m_moduleName;
-    bool m_widgetBased = false;
     bool m_userInteracted = false;
 };

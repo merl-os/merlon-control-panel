@@ -9,6 +9,7 @@ Rectangle {
     id: root
 
     readonly property bool searching: Navigator.query.length > 0
+    readonly property string currentSection: Catalog.path(Navigator.section)[0]?.id ?? ""
 
     Kirigami.Theme.inherit: false
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
@@ -119,7 +120,7 @@ Rectangle {
                         Layout.fillWidth: true
                         text: modelData.name
                         icon.name: modelData.icon
-                        current: !root.searching && Navigator.section === modelData.id
+                        current: !root.searching && root.currentSection === modelData.id
                         onClicked: Navigator.openSection(modelData.id)
                     }
                 }

@@ -24,16 +24,15 @@ class ModulePageTest : public QObject
     QQmlEngine m_engine;
     std::unique_ptr<ModulePage> m_page;
 
-    void open(bool instant, bool dirtyOnLoad = false, bool widgetBased = false)
+    void open(bool instant, bool dirtyOnLoad = false, const QString &id = u"kcm_fake"_s)
     {
         qApp->setProperty("fake_instant", instant);
         qApp->setProperty("fake_dirtyOnLoad", dirtyOnLoad);
         qApp->setProperty("fake_saves", 0);
 
         Module module;
-        module.id = u"kcm_fake"_s;
+        module.id = id;
         module.name = u"Fake"_s;
-        module.widgetBased = widgetBased;
         module.metaData = KPluginMetaData::findPluginById(u"plasmacenter_test"_s, module.id);
         QVERIFY(module.metaData.isValid());
 
@@ -128,7 +127,6 @@ private Q_SLOTS:
     {
         Module module;
         module.id = u"kcm_fakewidgets"_s;
-        module.widgetBased = true;
         module.metaData = KPluginMetaData::findPluginById(u"plasmacenter_test"_s, module.id);
         QVERIFY(module.metaData.isValid());
 
@@ -163,16 +161,16 @@ private Q_SLOTS:
     void otherModulesWaitForApply_data()
     {
         QTest::addColumn<bool>("instant");
-        QTest::addColumn<bool>("widgetBased");
-        QTest::newRow("opted out of instant apply") << false << false;
-        QTest::newRow("QtWidgets module") << true << true;
+        QTest::addColumn<QString>("id");
+        QTest::newRow("opted out of instant apply") << false << u"kcm_fake"_s;
+        QTest::newRow("QtWidgets module") << true << u"kcm_fakewidgets"_s;
     }
 
     void otherModulesWaitForApply()
     {
         QFETCH(bool, instant);
-        QFETCH(bool, widgetBased);
-        open(instant, false, widgetBased);
+        QFETCH(QString, id);
+        open(instant, false, id);
         QVERIFY(applyButton()->isVisible());
         QVERIFY(!applyButton()->isEnabled());
         userClicks();

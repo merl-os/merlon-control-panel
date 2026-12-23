@@ -5,6 +5,7 @@
 
 #include <KCModule>
 #include <KCModuleLoader>
+#include <KLocalizedQmlContext>
 #include <KLocalizedString>
 #include <KQuickConfigModule>
 #include <QApplication>
@@ -20,10 +21,21 @@
 
 using namespace std::chrono_literals;
 
+namespace
+{
+std::shared_ptr<QQmlEngine> createModuleEngine()
+{
+    auto engine = std::make_shared<QQmlEngine>();
+    // Modules translate their own QML, but not that of the libraries they use.
+    KLocalization::setupLocalizedContext(engine.get());
+    return engine;
+}
+}
+
 ModulePage::ModulePage(QQmlEngine *uiEngine, QWidget *parent)
     : QWidget(parent)
     , m_skin(std::make_unique<Skin>())
-    , m_skinnedEngine(std::make_shared<QQmlEngine>())
+    , m_skinnedEngine(createModuleEngine())
     , m_moduleLayout(new QVBoxLayout)
     , m_buttons(new QDialogButtonBox(QDialogButtonBox::RestoreDefaults | QDialogButtonBox::Reset | QDialogButtonBox::Apply))
 {
@@ -68,14 +80,13 @@ void ModulePage::open(const Module &module)
 
     m_moduleId = module.id;
     m_moduleName = module.name;
-    m_widgetBased = module.widgetBased;
     load(module, m_skinnedEngine);
-    if (!m_widgetBased && !findQmlRoot()) {
-        // KCMUtils has already logged why. It may depend on some detail that our
-        // components do not reproduce.
+    if (m_module->inherits("KCMError")) {
+        // KCMUtils has already logged why. The usual reason is that the module's QML depends
+        // on some detail that our components do not reproduce.
         qWarning().noquote() << module.id << "opens without the Windows 11 look";
         if (!m_plainEngine) {
-            m_plainEngine = std::make_shared<QQmlEngine>();
+            m_plainEngine = createModuleEngine();
         }
         unload();
         load(module, m_plainEngine);
@@ -189,7 +200,8 @@ bool ModulePage::eventFilter(QObject *watched, QEvent *event)
 /** Root of the QML that KCMUtils wraps modules in. There is no API to reach it. */
 QQuickItem *ModulePage::findQmlRoot() const
 {
-    if (m_widgetBased) {
+    // QtWidgets modules may also have some QML inside.
+    if (!m_module->inherits("KCModuleQml")) {
         return nullptr;
     }
     const auto view = m_container->findChild<QQuickWidget *>();

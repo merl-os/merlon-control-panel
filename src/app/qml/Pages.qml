@@ -10,9 +10,10 @@ Rectangle {
 
     readonly property bool searching: Navigator.query.length > 0
     readonly property bool home: !searching && Navigator.section.length === 0
-    readonly property var modules: searching ? Catalog.search(Navigator.query)
+    readonly property bool about: !searching && Navigator.section === "about" && Navigator.module.length === 0
+    readonly property var entries: searching ? Catalog.search(Navigator.query)
                                  : home ? Catalog.recommended()
-                                 : Catalog.modulesIn(Navigator.section)
+                                 : Catalog.entriesIn(Navigator.section)
 
     Kirigami.Theme.inherit: false
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
@@ -59,20 +60,41 @@ Rectangle {
 
             DeviceCard {
                 Layout.fillWidth: true
-                visible: root.home
+                visible: root.home || root.about
+            }
+            Loader {
+                Layout.fillWidth: true
+                active: root.about
+                visible: active
+                sourceComponent: ColumnLayout {
+                    spacing: 4
+
+                    SpecsCard {
+                        Layout.fillWidth: true
+                        title: i18nc("@title:group", "Device specifications")
+                        iconName: "computer"
+                        specs: SystemInfo.deviceSpecs
+                    }
+                    SpecsCard {
+                        Layout.fillWidth: true
+                        title: i18nc("@title:group", "Software specifications")
+                        iconName: SystemInfo.osLogo
+                        specs: SystemInfo.softwareSpecs
+                    }
+                }
             }
             Text {
                 Layout.topMargin: 20
                 Layout.bottomMargin: 6
-                visible: root.home
-                text: i18nc("@title:group", "Recommended settings")
+                visible: root.home || root.about
+                text: root.about ? i18nc("@title:group", "Detailed information") : i18nc("@title:group", "Recommended settings")
                 font.family: Kirigami.Theme.defaultFont.family
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1
                 font.weight: Font.DemiBold
                 color: Kirigami.Theme.textColor
             }
             Repeater {
-                model: root.modules
+                model: root.entries
 
                 SettingsCard {
                     required property var modelData
@@ -81,13 +103,13 @@ Rectangle {
                     text: modelData.name
                     description: modelData.description
                     icon.name: modelData.icon
-                    onClicked: Navigator.openModule(modelData.id)
+                    onClicked: modelData.isSection ? Navigator.openSection(modelData.id) : Navigator.openModule(modelData.id)
                 }
             }
             Text {
                 Layout.topMargin: 40
                 Layout.alignment: Qt.AlignHCenter
-                visible: root.searching && root.modules.length === 0
+                visible: root.searching && root.entries.length === 0
                 text: i18nc("@info", "No settings found")
                 font: Kirigami.Theme.defaultFont
                 color: Kirigami.Theme.textColor

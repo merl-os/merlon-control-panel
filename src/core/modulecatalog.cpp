@@ -12,8 +12,17 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-constexpr auto s_qmlNamespace = "plasma/kcms/systemsettings"_L1;
-constexpr auto s_widgetsNamespace = "plasma/kcms/systemsettings_qwidgets"_L1;
+constexpr std::array s_namespaces{
+    "plasma/kcms/systemsettings"_L1,
+    "plasma/kcms/systemsettings_qwidgets"_L1,
+    // The rest are not in System Settings, but in the Info Center and in each application.
+    "plasma/kcms"_L1,
+    "plasma/kcms/kinfocenter"_L1,
+    "plasma/kcms/desktop"_L1,
+    "dolphin/kcms"_L1,
+};
+/** Installed next to plugins of other kinds, outside any namespace. */
+constexpr auto s_trashModule = "kcm_trash"_L1;
 
 /** Lower case and without accents, so that "energia" finds "Energía". */
 QString folded(const QString &text)
@@ -37,6 +46,7 @@ QVariantMap toMap(const Module &module)
         {u"icon"_s, module.icon},
         {u"description"_s, module.description},
         {u"section"_s, module.section},
+        {u"isSection"_s, false},
     };
 }
 
@@ -46,6 +56,9 @@ QVariantMap toMap(const Section &section)
         {u"id"_s, QString::fromLatin1(section.id)},
         {u"name"_s, section.name.toString()},
         {u"icon"_s, QString::fromLatin1(section.icon)},
+        {u"description"_s, section.description.isEmpty() ? QString() : section.description.toString()},
+        {u"section"_s, QString::fromLatin1(section.parent)},
+        {u"isSection"_s, true},
     };
 }
 }
@@ -65,8 +78,9 @@ std::optional<Module> Module::fromMetaData(const KPluginMetaData &metaData, cons
         return std::nullopt;
     }
 
-    const auto placement =
-        Sections::place(metaData.pluginId(), metaData.value(u"X-KDE-System-Settings-Parent-Category", QString()), metaData.value(u"X-KDE-Weight", 100));
+    const bool informative = !metaData.value(u"X-KDE-KInfoCenter-Category", QString()).isEmpty();
+    const QString category = informative ? u"kinfocenter"_s : metaData.value(u"X-KDE-System-Settings-Parent-Category", QString());
+    const auto placement = Sections::place(metaData.pluginId(), category, metaData.value(u"X-KDE-Weight", 100));
 
     return Module{
         .id = metaData.pluginId(),
@@ -77,7 +91,6 @@ std::optional<Module> Module::fromMetaData(const KPluginMetaData &metaData, cons
         .section = placement.section,
         .order = placement.order,
         .known = placement.known,
-        .widgetBased = metaData.fileName().contains("/systemsettings_qwidgets/"_L1),
         .metaData = metaData,
     };
 }
@@ -93,19 +106,21 @@ QList<Module> ModuleCatalog::discover(const QString &platform)
 {
     QList<Module> result;
     QSet<QString> seen;
-    for (const auto &pluginNamespace : {s_qmlNamespace, s_widgetsNamespace}) {
-        const auto plugins = KPluginMetaData::findPlugins(pluginNamespace);
-        for (const KPluginMetaData &metaData : plugins) {
-            // Kiosk restrictions set by the administrator.
-            if (seen.contains(metaData.pluginId()) || !KAuthorized::authorizeControlModule(metaData.pluginId())) {
-                continue;
-            }
-            if (auto module = Module::fromMetaData(metaData, platform)) {
-                seen.insert(module->id);
-                result.append(*std::move(module));
-            }
+    const auto add = [&](const KPluginMetaData &metaData) {
+        // Kiosk restrictions set by the administrator.
+        if (!metaData.isValid() || seen.contains(metaData.pluginId()) || !KAuthorized::authorizeControlModule(metaData.pluginId())) {
+            return;
         }
+        if (auto module = Module::fromMetaData(metaData, platform)) {
+            seen.insert(module->id);
+            result.append(*std::move(module));
+        }
+    };
+    for (const QLatin1StringView pluginNamespace : s_namespaces) {
+        const auto plugins = KPluginMetaData::findPlugins(pluginNamespace);
+        std::ranges::for_each(plugins, add);
     }
+    add(KPluginMetaData(s_trashModule));
     return result;
 }
 
@@ -120,16 +135,36 @@ const Module *ModuleCatalog::find(const QString &moduleId) const
     return it == m_modules.end() ? nullptr : &*it;
 }
 
-QVariantList ModuleCatalog::sections() const
+bool ModuleCatalog::isUsed(const Section &section) const
+{
+    return std::ranges::any_of(m_modules, [&section](const Module &module) {
+        const Section *own = Sections::find(module.section);
+        return own == &section || (own && own->parent && qstrcmp(own->parent, section.id) == 0);
+    });
+}
+
+/** Without a parent, the sections of the sidebar. */
+QVariantList ModuleCatalog::subsections(const char *parent) const
 {
     QVariantList result;
     for (const Section &section : Sections::all()) {
-        const bool used = std::ranges::any_of(m_modules, [&section](const Module &m) {
-            return m.section == QLatin1StringView(section.id);
-        });
-        if (used) {
+        if (qstrcmp(section.parent, parent) == 0 && isUsed(section)) {
             result.append(toMap(section));
         }
+    }
+    return result;
+}
+
+QVariantList ModuleCatalog::sections() const
+{
+    return subsections(nullptr);
+}
+
+QVariantList ModuleCatalog::path(const QString &sectionId) const
+{
+    QVariantList result;
+    for (const Section *section = Sections::find(sectionId); section; section = Sections::find(QString::fromLatin1(section->parent))) {
+        result.prepend(toMap(*section));
     }
     return result;
 }
@@ -146,7 +181,7 @@ QVariantMap ModuleCatalog::module(const QString &moduleId) const
     return module ? toMap(*module) : QVariantMap();
 }
 
-QVariantList ModuleCatalog::modulesIn(const QString &sectionId) const
+QVariantList ModuleCatalog::entriesIn(const QString &sectionId) const
 {
     QVariantList result;
     for (const Module &module : m_modules) {
@@ -154,7 +189,8 @@ QVariantList ModuleCatalog::modulesIn(const QString &sectionId) const
             result.append(toMap(module));
         }
     }
-    return result;
+    const Section *section = Sections::find(sectionId);
+    return section ? result + subsections(section->id) : result;
 }
 
 QVariantList ModuleCatalog::recommended() const
@@ -177,19 +213,28 @@ QVariantList ModuleCatalog::search(const QString &query) const
 
     // Best match first: name starts with it, name contains it, found elsewhere.
     std::array<QVariantList, 3> ranked;
-    for (const Module &module : m_modules) {
-        const QString name = folded(module.name);
-        const QString everything = name + u'\n' + folded(module.description) + u'\n' + folded(module.keywords);
+    const auto consider = [&words, &ranked](const QVariantMap &entry, const QString &keywords) {
+        const QString name = folded(entry[u"name"_s].toString());
+        const QString everything = name + u'\n' + folded(entry[u"description"_s].toString()) + u'\n' + folded(keywords);
         const auto allIn = [&words](const QString &text) {
             return std::ranges::all_of(words, [&text](const QString &word) {
                 return text.contains(word);
             });
         };
         if (!allIn(everything)) {
-            continue;
+            return;
         }
         const int rank = name.startsWith(words.first()) && allIn(name) ? 0 : allIn(name) ? 1 : 2;
-        ranked[rank].append(toMap(module));
+        ranked[rank].append(entry);
+    };
+    // Those of the sidebar are already in sight.
+    for (const Section &section : Sections::all()) {
+        if (section.parent && isUsed(section)) {
+            consider(toMap(section), {});
+        }
+    }
+    for (const Module &module : m_modules) {
+        consider(toMap(module), module.keywords);
     }
     return ranked[0] + ranked[1] + ranked[2];
 }

@@ -22,17 +22,17 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-void listModules(const ModuleCatalog &catalog)
+void listEntries(QTextStream &out, const ModuleCatalog &catalog, const QVariantList &entries, const QString &parents = {})
 {
-    QTextStream out(stdout);
-    const auto sections = catalog.sections();
-    for (const QVariant &entry : sections) {
-        const QVariantMap section = entry.toMap();
-        out << "== " << section[u"name"_s].toString() << '\n';
-        for (const Module &module : catalog.modules()) {
-            if (module.section == section[u"id"_s].toString()) {
-                out << "  " << module.id << " | " << module.name << (module.widgetBased ? " [widgets]" : "") << (module.known ? "" : " [unclassified]") << '\n';
-            }
+    for (const QVariant &item : entries) {
+        const QVariantMap entry = item.toMap();
+        const QString id = entry[u"id"_s].toString();
+        if (entry[u"isSection"_s].toBool()) {
+            const QString title = parents + entry[u"name"_s].toString();
+            out << "== " << title << '\n';
+            listEntries(out, catalog, catalog.entriesIn(id), title + u" › "_s);
+        } else if (const Module *module = catalog.find(id)) {
+            out << "  " << id << " | " << module->name << (module->known ? "" : " [unclassified]") << '\n';
         }
     }
 }
@@ -71,7 +71,8 @@ int main(int argc, char **argv)
 
     ModuleCatalog catalog(ModuleCatalog::discover(QGuiApplication::platformName()));
     if (parser.isSet(u"list-modules"_s)) {
-        listModules(catalog);
+        QTextStream out(stdout);
+        listEntries(out, catalog, catalog.sections());
         return 0;
     }
 

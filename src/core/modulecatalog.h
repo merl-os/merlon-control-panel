@@ -6,6 +6,8 @@
 
 #include <optional>
 
+struct Section;
+
 /** A Plasma settings module (KCM) already placed in one of our sections. */
 struct Module {
     QString id;
@@ -16,7 +18,6 @@ struct Module {
     QString section;
     int order = 0;
     bool known = false;
-    bool widgetBased = false; ///< QtWidgets module instead of QML
     KPluginMetaData metaData;
 
     /** Empty when the module should not be offered on a desktop with this QPA platform. */
@@ -35,14 +36,22 @@ public:
     const QList<Module> &modules() const;
     const Module *find(const QString &moduleId) const;
 
-    // For QML. Modules and sections are maps with: id, name, icon, description, section.
+    // For QML. Modules and sections are maps with: id, name, icon, description, section (the
+    // one they are in, if any) and isSection.
+    /** Entries of the sidebar. */
     Q_INVOKABLE QVariantList sections() const;
     Q_INVOKABLE QVariantMap section(const QString &sectionId) const;
+    /** The sections to go through to reach this one, which is the last. */
+    Q_INVOKABLE QVariantList path(const QString &sectionId) const;
     Q_INVOKABLE QVariantMap module(const QString &moduleId) const;
-    Q_INVOKABLE QVariantList modulesIn(const QString &sectionId) const;
+    /** Modules of a section and, after them, the sections inside it. */
+    Q_INVOKABLE QVariantList entriesIn(const QString &sectionId) const;
     Q_INVOKABLE QVariantList recommended() const;
     Q_INVOKABLE QVariantList search(const QString &query) const;
 
 private:
+    bool isUsed(const Section &section) const;
+    QVariantList subsections(const char *parent) const;
+
     QList<Module> m_modules;
 };

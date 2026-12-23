@@ -5,11 +5,16 @@
 
 #include <span>
 
-/** One entry of the sidebar. The order of sections() is the order on screen. */
+/**
+ * An entry of the sidebar or, if it has a parent, a page inside that other section.
+ * The order of all() is the order on screen.
+ */
 struct Section {
     const char *id;
     const char *icon;
     KLazyLocalizedString name;
+    const char *parent = nullptr;
+    KLazyLocalizedString description = {};
 };
 
 namespace Sections

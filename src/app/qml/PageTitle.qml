@@ -4,12 +4,13 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.plasmacenter.core
 
-/** Back button and "Section › Module" breadcrumb, as in Windows 11. */
+/** Back button and "Section › Module" breadcrumbs, as in Windows 11. */
 RowLayout {
     id: root
 
     readonly property bool searching: Navigator.query.length > 0
     readonly property bool inModule: !searching && Navigator.module.length > 0
+    readonly property var path: Catalog.path(Navigator.section)
     readonly property real titleSize: Kirigami.Theme.defaultFont.pointSize * 1.9
 
     spacing: 10
@@ -26,29 +27,40 @@ RowLayout {
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
-    Text {
-        visible: root.inModule
-        text: Catalog.section(Navigator.section).name ?? ""
-        font.family: Kirigami.Theme.defaultFont.family
-        font.pointSize: root.titleSize
-        font.weight: Font.DemiBold
-        color: Kirigami.Theme.textColor
-        opacity: sectionHover.hovered ? 1 : 0.65
+    Repeater {
+        // Everything on the way to this page, but not the page itself.
+        model: root.searching ? [] : root.inModule ? root.path : root.path.slice(0, -1)
 
-        HoverHandler {
-            id: sectionHover
-            cursorShape: Qt.PointingHandCursor
+        RowLayout {
+            id: step
+
+            required property var modelData
+
+            spacing: root.spacing
+
+            Text {
+                text: step.modelData.name
+                font.family: Kirigami.Theme.defaultFont.family
+                font.pointSize: root.titleSize
+                font.weight: Font.DemiBold
+                color: Kirigami.Theme.textColor
+                opacity: hover.hovered ? 1 : 0.65
+
+                HoverHandler {
+                    id: hover
+                    cursorShape: Qt.PointingHandCursor
+                }
+                TapHandler {
+                    onTapped: Navigator.openSection(step.modelData.id)
+                }
+            }
+            Kirigami.Icon {
+                implicitWidth: 16
+                implicitHeight: 16
+                opacity: 0.65
+                source: "go-next-symbolic"
+            }
         }
-        TapHandler {
-            onTapped: Navigator.openSection(Navigator.section)
-        }
-    }
-    Kirigami.Icon {
-        visible: root.inModule
-        implicitWidth: 16
-        implicitHeight: 16
-        opacity: 0.65
-        source: "go-next-symbolic"
     }
     Text {
         Layout.fillWidth: true
