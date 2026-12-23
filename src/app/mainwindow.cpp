@@ -50,6 +50,9 @@ MainWindow::MainWindow(const ModuleCatalog *catalog, Navigator *navigator, QQmlE
     connect(navigator, &Navigator::locationChanged, this, &MainWindow::showLocation);
     connect(navigator, &Navigator::queryChanged, this, &MainWindow::showLocation);
 
+    connect(m_modulePage, &ModulePage::subpagesChanged, navigator, &Navigator::setSubpages);
+    connect(navigator, &Navigator::subpageRequested, m_modulePage, &ModulePage::openSubpage);
+
     auto back = new QShortcut(QKeySequence::Back, this);
     connect(back, &QShortcut::activated, navigator, &Navigator::back);
 

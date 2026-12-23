@@ -1,4 +1,5 @@
 #include "formcards.h"
+#include "mainwindow.h"
 #include "modulepage.h"
 #include "singletons.h"
 #include "skinstyle.h"
@@ -260,56 +261,94 @@ private Q_SLOTS:
         QTRY_VERIFY(!findItem(view.rootObject(), isPath));
     }
 
-    void subpagesShowTheirTitleAndGoBack()
+    void subpagesArePartOfOurNavigation_data()
     {
-        const auto module = std::ranges::find(m_modules, u"kcm_regionandlang"_s, &Module::id);
-        QVERIFY(module != m_modules.end());
-        ModulePage page(&m_engine);
-        page.resize(900, 700);
-        page.show();
-        QVERIFY(m_singletons.navigator.openModule(module->id)); // for the title
-        page.open(*module);
+        QTest::addColumn<QString>("id");
+        QTest::newRow("from a list") << u"kcm_regionandlang"_s;
+        QTest::newRow("from the tool bar") << u"kcm_keyboard"_s;
+        QTest::newRow("from the tool bar, with buttons there") << u"kcm_screenlocker"_s;
+    }
+
+    void subpagesArePartOfOurNavigation()
+    {
+        QFETCH(QString, id);
+        Navigator &navigator = m_singletons.navigator;
+        const Module *module = m_singletons.catalog.find(id);
+        QVERIFY(module);
+        MainWindow window(&m_singletons.catalog, &navigator, &m_engine);
+        window.resize(1200, 760);
+        window.show();
+        navigator.openModule(id);
+        const auto page = window.findChild<ModulePage *>();
         QTest::qWait(700);
 
-        QQuickWidget *view = moduleView(page);
+        QQuickWidget *view = moduleView(*page);
         QVERIFY(view);
         const auto stack = view->rootObject()->property("pageStack").value<QQuickItem *>();
         QVERIFY(stack);
-        const auto shows = [view](const QString &title) {
-            return findItem(view->rootObject(),
-                            [&title](const QQuickItem *item) {
-                                return item->inherits("QQuickText") && item->property("text").toString() == title;
-                            })
-                != nullptr;
+        // The first one in the page is our header.
+        QQuickWidget *header = page->findChild<QQuickWidget *>(Qt::FindDirectChildrenOnly);
+        QVERIFY(header && header != view);
+        const auto findText = [](const QQuickWidget *where, const QString &text) {
+            return findItem(where->rootObject(), [&text](const QQuickItem *item) {
+                return item->inherits("QQuickText") && item->property("text").toString() == text;
+            });
         };
-        // Our own title already says it.
-        QVERIFY(!shows(module->name));
+        const auto findBackButton = [](const QQuickWidget *where) {
+            return findItem(where->rootObject(), [](QQuickItem *item) {
+                return item->inherits("QQuickAbstractButton") && QQmlProperty(item, u"icon.name"_s).read().toString().startsWith("go-previous"_L1);
+            });
+        };
+        QVERIFY(!findText(view, module->name));
+        QVERIFY(navigator.subpages().isEmpty());
 
-        // "Modify...", in the first row of the list.
-        const QQuickItem *modify = findItem(view->rootObject(), [](const QQuickItem *item) {
-            return item->inherits("QQuickButton") && item->property("icon").isValid() && item->width() > 60 && item->y() > 0;
-        });
-        QVERIFY(modify);
-        click(view, modify);
-        QTRY_COMPARE(stack->property("depth").toInt(), 2);
+        const auto openSubpage = [&] {
+            // The first button with a text, wherever it is.
+            const QQuickItem *button = findItem(view->rootObject(), [](const QQuickItem *item) {
+                return item->inherits("QQuickAbstractButton") && !item->inherits("QQuickItemDelegate") && !item->inherits("QQuickComboBox")
+                    && !item->property("text").toString().isEmpty() && item->width() > 60;
+            });
+            if (button) {
+                click(view, button);
+            }
+        };
+        openSubpage();
+        QTRY_COMPARE(navigator.subpages().size(), 1);
         QTest::qWait(500);
-        const QImage picture = page.grab().toImage();
-        picture.save(u"subpage.png"_s);
-        // The same background all over the page, instead of a darker one behind the list.
-        const int middle = picture.width() / 2;
-        QCOMPARE(picture.pixelColor(middle, picture.height() * 2 / 3), picture.pixelColor(middle, picture.height() - 10));
-
-        const QString title = stack->property("currentItem").value<QQuickItem *>()->property("title").toString();
+        const QString title = navigator.subpages().constFirst();
         QVERIFY(!title.isEmpty());
-        QVERIFY(shows(title));
-        const QQuickItem *back = findItem(view->rootObject(), [](const QQuickItem *item) {
-            const QPointF position = item->mapToScene({});
-            return item->inherits("QQuickToolButton") && position.x() < 40 && position.y() < 40;
-        });
+        const QImage picture = window.grab().toImage();
+        picture.save(u"subpage-"_s + id + u".png"_s);
+        QVERIFY(findText(header, title));
+        QVERIFY(!findBackButton(view));
+        // The same background all over the page, instead of a darker one behind the lists. The
+        // grid of wallpapers in the lock screen is not the module's, and has its own.
+        const int margin = view->mapTo(&window, QPoint(4, 0)).x();
+        QEXPECT_FAIL("from the tool bar, with buttons there", "Backdrop of Plasma's wallpaper plugin", Continue);
+        QCOMPARE(picture.pixelColor(margin, picture.height() * 2 / 3), picture.pixelColor(margin, picture.height() - 4));
+
+        const QQuickItem *back = findBackButton(header);
         QVERIFY(back);
-        click(view, back);
-        QTRY_VERIFY(stack->property("depth").toInt() == 1 || stack->property("currentIndex").toInt() == 0);
-        QVERIFY(!shows(module->name));
+        click(header, back);
+        QTRY_VERIFY(navigator.subpages().isEmpty());
+        QCOMPARE(navigator.module(), id);
+        QCOMPARE(stack->property("currentIndex").toInt(), 0);
+        QTest::qWait(500);
+        QVERIFY(!findText(view, module->name));
+
+        // Also from the name of the module, among the breadcrumbs.
+        openSubpage();
+        QTRY_COMPARE(navigator.subpages().size(), 1);
+        QTest::qWait(300);
+        const QQuickItem *name = findText(header, module->name);
+        QVERIFY(name);
+        click(header, name);
+        QTRY_VERIFY(navigator.subpages().isEmpty());
+        QCOMPARE(navigator.module(), id);
+
+        navigator.back();
+        QVERIFY(navigator.module().isEmpty());
+        navigator.openHome();
     }
 };
 

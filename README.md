@@ -42,4 +42,4 @@ scripts/dev.sh uninstall
 ## Pendiente
 
 - Elegir licencia. Parte de `src/skin` ocupa el lugar de componentes de KDE bajo LGPL.
-- Al entrar en una subpágina de un módulo aparece su propia flecha de volver bajo la nuestra.
+- La cuadrícula de fondos de pantalla conserva el fondo oscuro de Plasma.

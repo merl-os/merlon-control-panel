@@ -33,14 +33,23 @@ public:
     /** Settles pending changes, asking if needed. False if the user wants to stay. */
     bool confirmLeave();
 
+    /** See Navigator::openSubpage(). */
+    void openSubpage(int depth);
+
+Q_SIGNALS:
+    void subpagesChanged(const QStringList &titles);
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
+
+private Q_SLOTS:
+    void reportSubpages();
 
 private:
     void load(const Module &module, const std::shared_ptr<QQmlEngine> &engine);
     void unload();
     QQuickItem *findQmlRoot() const;
-    void hideModuleTitle(QQuickItem *qmlRoot);
+    void followSubpages(QQuickItem *qmlRoot);
     bool supportsInstantApply() const;
     void moduleChanged();
     void save();
@@ -57,6 +66,7 @@ private:
     QScrollArea *m_scroll = nullptr; ///< around the container of QtWidgets modules
     KCModule *m_module = nullptr;
     QPointer<KQuickConfigModule> m_qmlModule; ///< What m_module wraps, if it is a QML module
+    QPointer<QObject> m_navigation; ///< ModuleNavigation.qml, in QML modules
     QString m_moduleId;
     QString m_moduleName;
     bool m_informative = false;

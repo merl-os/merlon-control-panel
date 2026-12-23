@@ -20,6 +20,6 @@ Original.AbstractKCM {
                 break;
             }
         }
-        Qt.callLater(() => SkinTools.clearBackdrops(contentItem, 3));
+        Qt.callLater(SkinTools.clearBackdrops, contentItem, 3);
     }
 }

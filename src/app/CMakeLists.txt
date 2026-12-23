@@ -11,8 +11,8 @@ qt_add_qml_module(plasmacenter_ui
     NO_PLUGIN
     QML_FILES
         qml/DeviceCard.qml
-        qml/HideModuleTitle.qml
         qml/ModuleHeader.qml
+        qml/ModuleNavigation.qml
         qml/PageTitle.qml
         qml/Pages.qml
         qml/SettingsCard.qml

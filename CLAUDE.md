@@ -105,8 +105,10 @@ con módulos falsos (`autotests/fakekcm`):
   después corrompía la memoria con `kcm_kwindecoration` (fallo intermitente al salir).
 - Cada módulo recibe un `QWidget` contenedor propio y vacío, porque los KCM de QtWidgets
   instalan su layout directamente en el padre.
-- El título repetido de los módulos QML se quita desde `HideModuleTitle.qml`, que depende de
-  la estructura interna del envoltorio de KCMUtils (`pageStack`).
+- `ModuleNavigation.qml` une las subpáginas de los módulos QML a nuestra navegación: quita su
+  título y su flecha, y avisa a `Navigator` de cuáles hay abiertas. Depende de la estructura
+  interna del envoltorio de KCMUtils (`pageStack`). Se retrocede siempre con `goBack()`: algunos
+  módulos (usuarios, inicio automático) hacen algo al recibir ese aviso.
 
 ## Convenciones
 

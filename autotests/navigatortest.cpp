@@ -34,6 +34,44 @@ private Q_SLOTS:
         QVERIFY(navigator.module().isEmpty());
     }
 
+    void backLeavesTheSubpagesFirst()
+    {
+        const ModuleCatalog catalog({fakeModule(u"kcm_keyboard"_s, u"Keyboard"_s)});
+        Navigator navigator(&catalog);
+        QList<int> requests;
+        connect(&navigator, &Navigator::subpageRequested, this, [&](int depth) {
+            requests << depth;
+        });
+        navigator.openModule(u"kcm_keyboard"_s);
+        navigator.setSubpages({u"Bindings"_s, u"Switching"_s});
+
+        // It is the module that moves, and it may refuse to.
+        navigator.back();
+        QCOMPARE(requests, QList<int>({1}));
+        QCOMPARE(navigator.module(), u"kcm_keyboard"_s);
+        QCOMPARE(navigator.subpages().size(), 2);
+
+        // Opening it again goes to its first page.
+        navigator.openModule(u"kcm_keyboard"_s);
+        QCOMPARE(requests, QList<int>({1, 0}));
+
+        navigator.setSubpages({});
+        navigator.back();
+        QVERIFY(navigator.module().isEmpty());
+        QCOMPARE(requests.size(), 2);
+    }
+
+    void leavingAModuleForgetsItsSubpages()
+    {
+        const ModuleCatalog catalog({fakeModule(u"kcm_keyboard"_s, u"Keyboard"_s)});
+        Navigator navigator(&catalog);
+        navigator.openModule(u"kcm_keyboard"_s);
+        navigator.setSubpages({u"Bindings"_s});
+        navigator.openHome();
+        QVERIFY(navigator.subpages().isEmpty());
+        QVERIFY(navigator.canGoBack());
+    }
+
     void unknownModuleChangesNothing()
     {
         Navigator navigator(&m_catalog);

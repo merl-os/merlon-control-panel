@@ -95,7 +95,7 @@ void ModulePage::open(const Module &module)
         load(module, m_plainEngine);
     }
     if (QQuickItem *qmlRoot = findQmlRoot()) {
-        hideModuleTitle(qmlRoot);
+        followSubpages(qmlRoot);
     }
 
     connect(m_module, &KCModule::needsSaveChanged, this, &ModulePage::moduleChanged);
@@ -222,17 +222,32 @@ QQuickItem *ModulePage::findQmlRoot() const
     return view ? view->rootObject() : nullptr;
 }
 
-void ModulePage::hideModuleTitle(QQuickItem *qmlRoot)
+void ModulePage::followSubpages(QQuickItem *qmlRoot)
 {
     const QVariant stack = qmlRoot->property("pageStack");
     if (!stack.value<QObject *>()) {
         return;
     }
-    QQmlComponent component(qmlEngine(qmlRoot), "org.plasmacenter.ui", "HideModuleTitle");
-    if (QObject *helper = component.createWithInitialProperties({{QStringLiteral("stack"), stack}})) {
-        helper->setParent(qmlRoot);
-    } else {
+    QQmlComponent component(qmlEngine(qmlRoot), "org.plasmacenter.ui", "ModuleNavigation");
+    m_navigation = component.createWithInitialProperties({{QStringLiteral("stack"), stack}});
+    if (!m_navigation) {
         qWarning() << component.errorString();
+        return;
+    }
+    m_navigation->setParent(qmlRoot);
+    connect(m_navigation, SIGNAL(subpagesChanged()), this, SLOT(reportSubpages()));
+    reportSubpages();
+}
+
+void ModulePage::reportSubpages()
+{
+    Q_EMIT subpagesChanged(m_navigation->property("subpages").toStringList());
+}
+
+void ModulePage::openSubpage(int depth)
+{
+    if (m_navigation) {
+        QMetaObject::invokeMethod(m_navigation, "openSubpage", depth);
     }
 }
 

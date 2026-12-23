@@ -4,13 +4,25 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.plasmacenter.core
 
-/** Back button and "Section › Module" breadcrumbs, as in Windows 11. */
+/** Back button and "Section › Module › Page" breadcrumbs, as in Windows 11. */
 RowLayout {
     id: root
 
     readonly property bool searching: Navigator.query.length > 0
     readonly property bool inModule: !searching && Navigator.module.length > 0
     readonly property var path: Catalog.path(Navigator.section)
+    /** The module and the pages open inside it. */
+    readonly property var modulePages: inModule ? [Catalog.module(Navigator.module).name ?? "", ...Navigator.subpages] : []
+    /** Everything on the way to this page, but not the page itself. */
+    readonly property var steps: {
+        if (searching) {
+            return [];
+        }
+        const sections = path.map(section => ({ name: section.name, open: () => Navigator.openSection(section.id) }));
+        const pages = modulePages.slice(0, -1).map((name, depth) => ({ name, open: () => Navigator.openSubpage(depth) }));
+        const isWholeSection = inModule && Catalog.onlyModuleIn(Navigator.section) === Navigator.module;
+        return (inModule && !isWholeSection ? sections : sections.slice(0, -1)).concat(pages);
+    }
     readonly property real titleSize: Kirigami.Theme.defaultFont.pointSize * 1.9
 
     spacing: 10
@@ -28,18 +40,22 @@ RowLayout {
     }
 
     Repeater {
-        // Everything on the way to this page, but not the page itself.
-        model: root.searching ? [] : root.inModule && Catalog.onlyModuleIn(Navigator.section) !== Navigator.module ? root.path : root.path.slice(0, -1)
+        model: root.steps
 
         RowLayout {
             id: step
 
             required property var modelData
 
+            Layout.fillWidth: true
+            Layout.maximumWidth: implicitWidth
+            Layout.minimumWidth: 60
             spacing: root.spacing
 
             Text {
+                Layout.fillWidth: true
                 text: step.modelData.name
+                elide: Text.ElideRight
                 font.family: Kirigami.Theme.defaultFont.family
                 font.pointSize: root.titleSize
                 font.weight: Font.DemiBold
@@ -51,7 +67,7 @@ RowLayout {
                     cursorShape: Qt.PointingHandCursor
                 }
                 TapHandler {
-                    onTapped: Navigator.openSection(step.modelData.id)
+                    onTapped: step.modelData.open()
                 }
             }
             Kirigami.Icon {
@@ -69,7 +85,7 @@ RowLayout {
                 return i18nc("@title", "Results for “%1”", Navigator.query);
             }
             if (root.inModule) {
-                return Catalog.module(Navigator.module).name ?? "";
+                return root.modulePages[root.modulePages.length - 1] ?? "";
             }
             return Catalog.section(Navigator.section).name ?? i18nc("@title home page", "Home");
         }
