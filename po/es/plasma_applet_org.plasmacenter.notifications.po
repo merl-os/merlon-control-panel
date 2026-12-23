@@ -1,0 +1,138 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@title"
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgctxt "@action:button"
+msgid "Turn off do not disturb"
+msgstr "Desactivar no molestar"
+
+msgctxt "@action:button"
+msgid "Do not disturb"
+msgstr "No molestar"
+
+msgctxt "@action:button all the notifications"
+msgid "Clear all"
+msgstr "Borrar todo"
+
+msgctxt "@info"
+msgid "Do not disturb is on because of %1"
+msgstr "No molestar está activado por %1"
+
+msgctxt "@info"
+msgid "Do not disturb is on: notifications only arrive here"
+msgstr "No molestar está activado: las notificaciones solo llegan aquí"
+
+msgctxt "@info"
+msgid "No new notifications"
+msgstr "No hay notificaciones nuevas"
+
+msgctxt "@info number of notifications that are not shown"
+msgid "+%1"
+msgstr "+%1"
+
+msgctxt "@action:button"
+msgid "Show less"
+msgstr "Mostrar menos"
+
+msgctxt "@action:button"
+msgid "Show all"
+msgstr "Mostrar todas"
+
+msgctxt "@action:button"
+msgid "Clear these notifications"
+msgstr "Borrar estas notificaciones"
+
+msgctxt "@action:button"
+msgid "Show the calendar"
+msgstr "Mostrar el calendario"
+
+msgctxt "@action:button"
+msgid "Hide the calendar"
+msgstr "Ocultar el calendario"
+
+msgctxt "@title month and year"
+msgid "%1 %2"
+msgstr "%1 de %2"
+
+msgctxt "@action:button"
+msgid "Previous month"
+msgstr "Mes anterior"
+
+msgctxt "@action:button"
+msgid "Next month"
+msgstr "Mes siguiente"
+
+msgctxt "@info:status source of a notification"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "@action:button"
+msgid "Settings of these notifications"
+msgstr "Ajustes de estas notificaciones"
+
+msgctxt "@action:button"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "@info progress of a task"
+msgid "%1%"
+msgstr "%1 %"
+
+msgctxt "@action:button a task"
+msgid "Resume"
+msgstr "Continuar"
+
+msgctxt "@action:button a task"
+msgid "Pause"
+msgstr "Pausar"
+
+msgctxt "@action:button a task"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "@action:button"
+msgid "Reply"
+msgstr "Responder"
+
+msgctxt "@info:placeholder"
+msgid "Write a reply…"
+msgstr "Escribir una respuesta…"
+
+msgctxt "@action:button a reply"
+msgid "Send"
+msgstr "Enviar"
+
+msgctxt "@info:tooltip"
+msgid "Do not disturb is on"
+msgstr "No molestar está activado"
+
+msgctxt "@info:tooltip"
+msgid "%1 new notification"
+msgid_plural "%1 new notifications"
+msgstr[0] "%1 notificación nueva"
+msgstr[1] "%1 notificaciones nuevas"
+
+msgctxt "@info:tooltip"
+msgid "No new notifications"
+msgstr "No hay notificaciones nuevas"
+
+msgctxt "@action:inmenu"
+msgid "Do Not Disturb"
+msgstr "No molestar"
+
+msgctxt "@action:inmenu"
+msgid "Adjust Date and Time…"
+msgstr "Ajustar fecha y hora…"
+
+msgctxt "@action:inmenu"
+msgid "Notification Settings…"
+msgstr "Ajustes de notificaciones…"

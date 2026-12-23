@@ -108,6 +108,10 @@ msgid "File manager"
 msgstr "Administrador de archivos"
 
 msgctxt "@info settings section"
+msgid "Updates for the system and the apps, installed versions"
+msgstr "Actualizaciones del sistema y de las aplicaciones, versiones instaladas"
+
+msgctxt "@info settings section"
 msgid "Dolphin's behavior and views, trash"
 msgstr "Comportamiento y vistas de Dolphin, papelera"
 
@@ -377,10 +381,6 @@ msgctxt "@info"
 msgid "Display language, regional formats"
 msgstr "Idioma de la interfaz, formatos regionales"
 
-msgctxt "@title settings page"
-msgid "Software update"
-msgstr "Actualización de software"
-
 msgctxt "@info"
 msgid "When to look for updates and install them"
 msgstr "Cuándo buscar actualizaciones e instalarlas"
@@ -400,3 +400,177 @@ msgstr "Sin conexión"
 msgctxt "@info"
 msgid "Updates and frequency"
 msgstr "Actualizaciones y frecuencia"
+
+msgctxt "@title settings page"
+msgid "Update options"
+msgstr "Opciones de actualización"
+
+msgctxt "@info:status"
+msgid "Installing updates…"
+msgstr "Instalando actualizaciones…"
+
+msgctxt "@info:status"
+msgid "Looking for updates…"
+msgstr "Buscando actualizaciones…"
+
+msgctxt "@info:status"
+msgid "Restart needed"
+msgstr "Es necesario reiniciar"
+
+msgctxt "@info:status"
+msgid "Updates available"
+msgstr "Hay actualizaciones disponibles"
+
+msgctxt "@info %1 is a date or a time ago"
+msgid "Last checked: %1"
+msgstr "Última comprobación: %1"
+
+msgctxt "@title:group"
+msgid "More options"
+msgstr "Más opciones"
+
+msgctxt "@title"
+msgid "System packages"
+msgstr "Paquetes del sistema"
+
+msgctxt "@info"
+msgid "On this system they are updated from Discover"
+msgstr "En este sistema se actualizan desde Discover"
+
+msgctxt "@info:status"
+msgid "Something went wrong"
+msgstr "Algo ha salido mal"
+
+msgctxt "@info:status"
+msgid "You're up to date"
+msgstr "Todo está actualizado"
+
+msgctxt "@info:status"
+msgid "Look for updates"
+msgstr "Buscar actualizaciones"
+
+msgctxt "@info"
+msgid "You can keep using the computer, and even close this window."
+msgstr "Puede seguir usando el equipo, e incluso cerrar esta ventana."
+
+msgctxt "@info"
+msgid "The system is already updated and will be used after restarting."
+msgstr "El sistema ya está actualizado; los cambios se usarán al reiniciar."
+
+msgctxt "@action:button"
+msgid "Check for updates"
+msgstr "Buscar actualizaciones"
+
+msgctxt "@action:button"
+msgid "Restart now"
+msgstr "Reiniciar ahora"
+
+msgctxt "@action:button"
+msgid "Install all"
+msgstr "Instalar todo"
+
+msgctxt "@title:group"
+msgid "Optional updates"
+msgstr "Actualizaciones opcionales"
+
+msgctxt "@info %1 are versions"
+msgid "Firmware %1, installed from Discover"
+msgstr "Firmware %1; se instala desde Discover"
+
+msgctxt "@info:status of an update"
+msgid "Waiting"
+msgstr "En espera"
+
+msgctxt "@title"
+msgid "Installed versions of the system"
+msgstr "Versiones instaladas del sistema"
+
+msgctxt "@info"
+msgid "If an update goes wrong, the previous one can be chosen when the computer starts"
+msgstr "Si una actualización da problemas, la anterior se puede elegir al encender el equipo"
+
+msgctxt "@info %1 is a version and %2 a date"
+msgid "%1, from %2 (after restarting)"
+msgstr "%1, del %2 (al reiniciar)"
+
+msgctxt "@info %1 is a version and %2 a date"
+msgid "%1, from %2 (in use)"
+msgstr "%1, del %2 (en uso)"
+
+msgctxt "@info %1 is a version and %2 a date"
+msgid "%1, from %2"
+msgstr "%1, del %2"
+
+msgctxt "@info package and version that an update adds"
+msgid "%1  %2 (new)"
+msgstr "%1  %2 (nuevo)"
+
+msgctxt "@info package that an update removes"
+msgid "%1 (removed)"
+msgstr "%1 (se quita)"
+
+msgctxt "@info"
+msgid "%1 package"
+msgid_plural "%1 packages"
+msgstr[0] "%1 paquete"
+msgstr[1] "%1 paquetes"
+
+msgctxt "@info"
+msgid "%1 security fix"
+msgid_plural "%1 security fixes"
+msgstr[0] "%1 corrección de seguridad"
+msgstr[1] "%1 correcciones de seguridad"
+
+msgctxt "@info operating system and version"
+msgid "%1, version %2"
+msgstr "%1, versión %2"
+
+msgctxt "@info packages that the user added to the system"
+msgid "Packages added to the system"
+msgstr "Paquetes añadidos al sistema"
+
+msgctxt "@info:status"
+msgid "The system is finishing another change…"
+msgstr "El sistema está terminando otro cambio…"
+
+msgctxt "@info:status"
+msgid "Downloading"
+msgstr "Descargando"
+
+msgctxt "@info:status"
+msgid "Installing"
+msgstr "Instalando"
+
+msgctxt "@info what several apps share"
+msgid "Components that apps use"
+msgstr "Componentes que usan las aplicaciones"
+
+msgctxt "@info version and size of an update"
+msgid "Version %1 · %2"
+msgstr "Versión %1 · %2"
+
+msgctxt "@info"
+msgid "%1 component"
+msgid_plural "%1 components"
+msgstr[0] "%1 componente"
+msgstr[1] "%1 componentes"
+
+msgctxt "@info installed version and new one"
+msgid "%1 → %2"
+msgstr "%1 → %2"
+
+msgctxt "@title:window notification"
+msgid "Updates installed"
+msgstr "Actualizaciones instaladas"
+
+msgctxt "@title:window notification"
+msgid "Some updates could not be installed"
+msgstr "No se han podido instalar algunas actualizaciones"
+
+msgctxt "@info notification"
+msgid "Restart the computer to finish updating the system."
+msgstr "Reinicie el equipo para terminar de actualizar el sistema."
+
+msgctxt "@info notification"
+msgid "The apps are up to date."
+msgstr "Las aplicaciones están al día."

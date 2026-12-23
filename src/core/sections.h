@@ -15,6 +15,7 @@ struct Section {
     KLazyLocalizedString name;
     const char *parent = nullptr;
     KLazyLocalizedString description = {};
+    bool ownContent = false; ///< its page shows more than its modules, so it is never skipped
 };
 
 namespace Sections
@@ -44,6 +45,6 @@ struct Naming {
 /** Our own name for a module, or null to use the one it has in Plasma. */
 const Naming *naming(QStringView moduleId);
 
-/** Modules shown on the home page, most relevant first. */
-std::span<const char *const> recommendedModules();
+/** Modules and sections shown on the home page, most relevant first. */
+std::span<const char *const> recommended();
 }

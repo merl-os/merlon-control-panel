@@ -13,6 +13,8 @@
 #include <KLocalizedString>
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDir>
 #include <QQmlEngine>
 #include <QQuickStyle>
@@ -36,6 +38,27 @@ void listEntries(QTextStream &out, const ModuleCatalog &catalog, const QVariantL
             out << "  " << id << " | " << module->name << (module->known ? "" : " [unclassified]") << '\n';
         }
     }
+}
+
+/** Only if the user is not looking: the page says it too. */
+void notifyInstalled(const Updates &updates)
+{
+    if (QGuiApplication::applicationState() == Qt::ApplicationActive) {
+        return;
+    }
+    const QString title = updates.error().isEmpty() ? i18nc("@title:window notification", "Updates installed")
+                                                    : i18nc("@title:window notification", "Some updates could not be installed");
+    const QString text = !updates.error().isEmpty() ? updates.error()
+        : updates.isRestartPending()                ? i18nc("@info notification", "Restart the computer to finish updating the system.")
+                                                    : i18nc("@info notification", "The apps are up to date.");
+    auto message = QDBusMessage::createMethodCall(u"org.freedesktop.Notifications"_s,
+                                                  u"/org/freedesktop/Notifications"_s,
+                                                  u"org.freedesktop.Notifications"_s,
+                                                  u"Notify"_s);
+    message << KAboutData::applicationData().displayName() << 0U << u"system-software-update"_s << title << text.toHtmlEscaped() << QStringList()
+            << QVariantMap{{u"desktop-entry"_s, u"plasmacenter"_s}} << -1;
+    // It may be the last thing that the application does.
+    QDBusConnection::sessionBus().call(message, QDBus::Block, 2000);
 }
 }
 
@@ -122,6 +145,9 @@ int main(int argc, char **argv)
         window.show();
         window.raise();
         window.activateWindow();
+    });
+    QObject::connect(&singletons.updates, &Updates::installed, &window, [&singletons] {
+        notifyInstalled(singletons.updates);
     });
     openFromArguments(parser.positionalArguments());
     window.show();

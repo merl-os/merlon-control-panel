@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Category": "Date and Time",
+        "Description": "Time and date, with the notifications and a calendar",
+        "Description[es]": "Hora y fecha, con las notificaciones y un calendario",
+        "EnabledByDefault": true,
+        "Icon": "preferences-desktop-notification-bell",
+        "Id": "org.plasmacenter.notifications",
+        "License": "GPL-3.0-or-later",
+        "Name": "Clock and Notifications",
+        "Name[es]": "Reloj y notificaciones",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

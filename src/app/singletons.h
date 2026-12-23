@@ -3,6 +3,7 @@
 #include "modulecatalog.h"
 #include "navigator.h"
 #include "systeminfo.h"
+#include "updates.h"
 
 #include <qqml.h>
 
@@ -14,9 +15,11 @@ struct Singletons {
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Catalog", &catalog);
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Navigator", &navigator);
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "SystemInfo", &systemInfo);
+        qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Updates", &updates);
     }
 
     ModuleCatalog catalog;
     Navigator navigator{&catalog};
     SystemInfo systemInfo;
+    Updates updates;
 };

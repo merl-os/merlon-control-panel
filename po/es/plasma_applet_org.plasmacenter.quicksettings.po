@@ -1,0 +1,144 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@info:status network"
+msgid "Connected"
+msgstr "Conectada"
+
+msgctxt "@info:status network"
+msgid "Connecting…"
+msgstr "Conectando…"
+
+msgctxt "@info:status network"
+msgid "Disconnecting…"
+msgstr "Desconectando…"
+
+msgctxt "@info:status network"
+msgid "Known network"
+msgstr "Red conocida"
+
+msgctxt "@info:placeholder"
+msgid "Password of the network"
+msgstr "Contraseña de la red"
+
+msgctxt "@action:button network"
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "@action:button network"
+msgid "Connect"
+msgstr "Conectar"
+
+msgctxt "@action:button"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "@title"
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgctxt "@title"
+msgid "Networks"
+msgstr "Redes"
+
+msgctxt "@action:button"
+msgid "Look for networks again"
+msgstr "Buscar redes de nuevo"
+
+msgctxt "@action:button"
+msgid "More network settings"
+msgstr "Más ajustes de red"
+
+msgctxt "@option:check"
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgctxt "@option:check wired network"
+msgid "Ethernet"
+msgstr "Ethernet"
+
+msgctxt "@option:check"
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgctxt "@option:check"
+msgid "Airplane mode"
+msgstr "Modo avión"
+
+msgctxt "@option:check"
+msgid "Energy saver"
+msgstr "Ahorro de energía"
+
+msgctxt "@option:check"
+msgid "Night light"
+msgstr "Luz nocturna"
+
+msgctxt "@option:check"
+msgid "Dark mode"
+msgstr "Modo oscuro"
+
+msgctxt "@label:slider %1 is a screen"
+msgid "Brightness of %1"
+msgstr "Brillo de %1"
+
+msgctxt "@label:slider"
+msgid "Volume"
+msgstr "Volumen"
+
+msgctxt "@action:button"
+msgid "Unmute"
+msgstr "Activar el sonido"
+
+msgctxt "@action:button"
+msgid "Mute"
+msgstr "Silenciar"
+
+msgctxt "@info charge of the battery"
+msgid "%1%"
+msgstr "%1 %"
+
+msgctxt "@action:button"
+msgid "All settings"
+msgstr "Todos los ajustes"
+
+msgctxt "@action:button %1 is what is set there"
+msgid "Options of %1"
+msgstr "Opciones de %1"
+
+msgctxt "@info:tooltip"
+msgid "No connection"
+msgstr "Sin conexión"
+
+msgctxt "@info:tooltip"
+msgid "Sound is muted"
+msgstr "El sonido está silenciado"
+
+msgctxt "@info:tooltip"
+msgid "Volume: %1%"
+msgstr "Volumen: %1 %"
+
+msgctxt "@info:tooltip"
+msgid "Battery: %1%, plugged in"
+msgstr "Batería: %1 %, enchufada"
+
+msgctxt "@info:tooltip"
+msgid "Battery: %1%"
+msgstr "Batería: %1 %"
+
+msgctxt "@action:inmenu"
+msgid "Network Settings…"
+msgstr "Ajustes de red…"
+
+msgctxt "@action:inmenu"
+msgid "Sound Settings…"
+msgstr "Ajustes de sonido…"

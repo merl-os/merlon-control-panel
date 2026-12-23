@@ -1,6 +1,7 @@
 ecm_add_tests(
     catalogtest.cpp
     navigatortest.cpp
+    updatestest.cpp
     LINK_LIBRARIES plasmacenter_core Qt6::Test
 )
 

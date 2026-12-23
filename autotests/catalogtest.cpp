@@ -69,7 +69,10 @@ private Q_SLOTS:
 
     void everyPlacementIsARealSection()
     {
-        for (const char *id : Sections::recommendedModules()) {
+        for (const char *id : Sections::recommended()) {
+            if (Sections::find(QString::fromLatin1(id))) {
+                continue;
+            }
             const auto placement = Sections::place(QString::fromLatin1(id), {}, 0);
             QVERIFY2(placement.known, id);
             QVERIFY2(Sections::find(placement.section), id);
@@ -102,14 +105,15 @@ private Q_SLOTS:
     void emptySectionsAreNotOffered()
     {
         const ModuleCatalog catalog({fakeModule(u"kcm_access"_s, u"Accessibility"_s)});
-        QCOMPARE(ids(catalog.sections()), QStringList({u"accessibility"_s}));
+        // That of the updates has things of its own.
+        QCOMPARE(ids(catalog.sections()), QStringList({u"accessibility"_s, u"update"_s}));
     }
 
     void sectionsInsideOthersAreReachedThroughThem()
     {
         const ModuleCatalog catalog({fakeModule(u"kcm_cpu"_s, u"CPU"_s), fakeModule(u"kcm_kscreen"_s, u"Display"_s), fakeModule(u"kcm_mouse"_s, u"Mouse"_s)});
         // Not in the sidebar, but after the modules of its parent.
-        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s, u"devices"_s}));
+        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s, u"devices"_s, u"update"_s}));
         QCOMPARE(ids(catalog.entriesIn(u"system"_s)), QStringList({u"kcm_kscreen"_s, u"about"_s}));
         QCOMPARE(ids(catalog.entriesIn(u"about"_s)), QStringList({u"kcm_cpu"_s}));
         QCOMPARE(ids(catalog.path(u"about"_s)), QStringList({u"system"_s, u"about"_s}));
@@ -120,7 +124,7 @@ private Q_SLOTS:
     void aSectionIsOfferedForWhatIsInsideIt()
     {
         const ModuleCatalog catalog({fakeModule(u"kcm_cpu"_s, u"CPU"_s)});
-        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s}));
+        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s, u"update"_s}));
         QCOMPARE(ids(catalog.search(u"cpu"_s)), QStringList({u"kcm_cpu"_s}));
         QVERIFY(ids(catalog.search(u"about"_s)).contains(u"about"_s));
         QVERIFY(!ids(catalog.search(u"file manager"_s)).contains(u"files"_s));
@@ -138,7 +142,7 @@ private Q_SLOTS:
         catalog.setRelevant(u"kcm_touchpad"_s, false);
         QCOMPARE(changes, 1);
         QVERIFY(catalog.entriesIn(u"devices"_s).isEmpty());
-        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s}));
+        QCOMPARE(ids(catalog.sections()), QStringList({u"system"_s, u"update"_s}));
         QVERIFY(catalog.search(u"touchpad"_s).isEmpty());
         QVERIFY(catalog.find(u"kcm_touchpad"_s));
         catalog.setRelevant(u"kcm_touchpad"_s, true);

@@ -1,0 +1,22 @@
+import QtQuick
+import org.plasmacenter.core
+
+/** One update, which opens to show what it changes if that is known. */
+ExpandingCard {
+    id: root
+
+    /** One of Updates.items. */
+    required property var update
+
+    text: update.name
+    description: update.detail
+    glyph: update.glyph
+    icon.name: update.icon
+    details: update.changes
+    status: {
+        if (Updates.state !== Updates.Installing) {
+            return "";
+        }
+        return update.current ? Updates.step : i18nc("@info:status of an update", "Waiting");
+    }
+}

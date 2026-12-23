@@ -13,7 +13,7 @@ scripts/rpmtest.sh <carpeta> --desktop   # los comprueba sin instalar nada en es
 | Paquete | Contenido |
 | --- | --- |
 | `plasmacenter` | La aplicación de ajustes |
-| `plasmacenter-desktop` | Temas globales claro y oscuro: colores, iconos, estilo de Plasma, decoración de ventanas, barra de tareas, menú Inicio, fondos y pantalla de bienvenida |
+| `plasmacenter-desktop` | Temas globales claro y oscuro: colores, iconos, estilo de Plasma, decoración de ventanas, barra de tareas, menú Inicio, notificaciones, ajustes rápidos, fondos y pantalla de bienvenida |
 | `selawik-fonts` | La fuente de la interfaz, con su licencia |
 | `plasmacenter-defaults` | Convierte lo anterior en lo que ve cualquier cuenta nueva. Trae los demás y las fuentes de Fedora |
 
@@ -37,6 +37,7 @@ KDE que puede cambiar entre versiones de Plasma, y hay que recompilar con cada u
 | Carpeta | Qué es |
 | --- | --- |
 | `rootfs/` | Ficheros que se copian tal cual a `/usr` y `/etc` |
+| `widgets/` | Piezas de QML que usan varios plasmoides; se copian en cada uno al instalar |
 | `decoration/` | Decoración de ventanas (C++, KDecoration3) |
 | `icons/` | `icons.map` dice qué dibujo lleva cada nombre de KDE; `make.py` genera los dos temas al compilar |
 | `tools/theme.py` | Genera los esquemas de color y el estilo de Plasma de `rootfs`. **No se editan a mano** |
@@ -54,7 +55,22 @@ tiene están en `icons/own`, y para el resto de nombres se usan los de Brisa.
 en una sesión desechable y sin tocar el sistema:
 
 - `scripts/distro.sh <carpeta>`: fuentes, suavizado, licencias y piezas de los temas.
-- `scripts/desktop.sh <carpeta>`: captura el escritorio, el menú y las ventanas en claro y oscuro.
+- `scripts/desktop.sh <carpeta>`: captura el escritorio, el menú, las ventanas, las
+  notificaciones y los ajustes rápidos en claro y oscuro.
+
+## Barra de tareas
+
+A la derecha van tres piezas, como en Windows 11:
+
+- La bandeja de Plasma, solo con los iconos de otras aplicaciones y lo que no está en las otras dos.
+- `org.plasmacenter.quicksettings`: red, sonido y batería en un botón. La rueda cambia el volumen
+  y el botón central silencia.
+- `org.plasmacenter.notifications`: reloj, avisos y calendario (`Meta+N`). Sustituye al de Plasma y
+  usa sus mismos ajustes; con los dos en el panel, cada aviso saldría dos veces.
+
+La plantilla `org.plasmacenter.taskbar` quita de la bandeja los de Plasma que sustituyen. Un panel
+que ya existe no cambia al actualizar el paquete: hay que volver a aplicar el tema marcando también
+la disposición del escritorio.
 
 ## Marcas y licencias
 

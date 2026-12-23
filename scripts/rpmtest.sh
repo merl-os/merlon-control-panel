@@ -32,10 +32,10 @@ licenses plasmacenter-defaults "LICENSE"
 licenses selawik-fonts "LICENSE.txt"
 check "fuentes idénticas a las publicadas" "" "$(cd "${payload}/usr/share/fonts/selawik" && sha256sum --quiet -c "${ROOT}/distro/selawik.sha256" 2>&1)"
 
-# Sobre una copia de la base de datos de este equipo. Cascadia es de Fedora y puede faltar.
+# Sobre una copia de la base de datos de este equipo, que puede tener ya otra versión. Cascadia es de Fedora y puede faltar.
 cp -rL "$(rpm --eval '%{_dbpath}')" "${OUT}/rpmdb"
 check "dependencias y conflictos con este sistema" "" \
-  "$(LC_ALL=C rpm -i --test --ignoresize --nosignature --dbpath "${OUT}/rpmdb" "${rpms[@]}" 2>&1 | grep -vE '^error: Failed dependencies:|cascadia-mono-fonts is needed' || true)"
+  "$(LC_ALL=C rpm -U --replacepkgs --test --ignoresize --nosignature --dbpath "${OUT}/rpmdb" "${rpms[@]}" 2>&1 | grep -vE '^error: Failed dependencies:|cascadia-mono-fonts is needed' || true)"
 rm -rf "${OUT}/rpmdb"
 
 # Instalación real, con sus guiones, y desinstalación. RPM exige firma, y estos no la llevan.

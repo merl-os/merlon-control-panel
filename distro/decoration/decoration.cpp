@@ -94,6 +94,9 @@ bool Frame::init()
         update();
     });
     connect(w, &DecoratedWindow::widthChanged, this, &Frame::updateButtons);
+    // KWin applies the borders later. In a window that was already open nothing else would tell the
+    // buttons the height of the bar, and they would stay half outside of it.
+    connect(this, &Decoration::bordersChanged, this, &Frame::updateButtons);
     for (const auto signal : {&DecoratedWindow::maximizedChanged, &DecoratedWindow::shadedChanged}) {
         connect(w, signal, this, &Frame::updateFrame);
     }

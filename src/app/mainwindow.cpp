@@ -83,6 +83,13 @@ void MainWindow::changeEvent(QEvent *event)
     QWidget::changeEvent(event);
 }
 
+void MainWindow::showEvent(QShowEvent *event)
+{
+    // Opened again while the application was still installing updates: its module was closed.
+    showLocation();
+    QWidget::showEvent(event);
+}
+
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     if (!m_modulePage->confirmLeave()) {

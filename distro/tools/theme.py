@@ -257,11 +257,13 @@ def tasks() -> None:
         "focus-hover": (active, pill(16, "Highlight", 1)),
         "attention": ([("NeutralText", 0.25, 4, 0)], pill(16, "NeutralText", 1)),
         "attention-hover": ([("NeutralText", 0.35, 4, 0)], pill(16, "NeutralText", 1)),
-        "progress": ([("PositiveText", 0.3, 4, 0)], ""),
     }  # fmt: skip
     for name, (layers, bottom) in states.items():
         sheet.frame(f"{name}-", layers, corner=12, bottom=bottom)
         sheet.margins(f"{name}-", 8, 8, 8, 8)
+    # Tan ancho como lo que lleve hecho, así que las esquinas tienen que caber en muy poco.
+    line = '<rect class="ColorScheme-PositiveText" fill="currentColor" width="16" height="3"/>'
+    sheet.frame("progress-", [("PositiveText", 0.12, 2, 0)], corner=3, bottom=line)
     for side in ("top", "bottom", "left", "right"):
         sheet.place(f"group-expander-{side}", 6, 6, "")
     sheet.save("widgets/tasks")

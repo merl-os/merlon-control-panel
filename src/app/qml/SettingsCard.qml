@@ -11,6 +11,8 @@ T.AbstractButton {
     property string description
     /** Name of our own icon; without one, icon.name is used. */
     property string glyph
+    /** What it does: by default, go to another page. */
+    property string actionGlyph: "chevron_right"
 
     implicitHeight: Math.max(68, row.implicitHeight + 24)
     hoverEnabled: true
@@ -60,7 +62,7 @@ T.AbstractButton {
             implicitWidth: 16
             implicitHeight: 16
             opacity: 0.8
-            name: "chevron_right"
+            name: root.actionGlyph
         }
     }
 }

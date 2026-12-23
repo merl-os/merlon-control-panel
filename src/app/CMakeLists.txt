@@ -12,6 +12,7 @@ qt_add_qml_module(plasmacenter_ui
     NO_PLUGIN
     QML_FILES
         qml/DeviceCard.qml
+        qml/ExpandingCard.qml
         qml/Glyph.qml
         qml/ModuleHeader.qml
         qml/ModuleNavigation.qml
@@ -22,6 +23,9 @@ qt_add_qml_module(plasmacenter_ui
         qml/SidebarItem.qml
         qml/SpecsCard.qml
         qml/StatusTile.qml
+        qml/UpdateItem.qml
+        qml/UpdatePanel.qml
+        qml/VersionsCard.qml
     RESOURCES
         ${icons}
 )

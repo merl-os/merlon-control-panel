@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -35,6 +35,7 @@ BuildRequires:  cmake(KF6IconThemes)
 BuildRequires:  cmake(KF6KCMUtils)
 BuildRequires:  cmake(KF6Kirigami)
 BuildRequires:  cmake(Qt6Core)
+BuildRequires:  cmake(Qt6DBus)
 BuildRequires:  cmake(Qt6Quick)
 BuildRequires:  cmake(Qt6QuickWidgets)
 # For the tests.
@@ -56,16 +57,21 @@ Summary:        Desktop theme with a centered taskbar and a Start menu
 License:        %{project_license} AND MIT
 Requires:       breeze-cursor-theme
 Requires:       breeze-icon-theme
+Requires:       kf6-bluez-qt
 Requires:       kf6-kirigami-addons
 Requires:       plasma-breeze
 Requires:       plasma-desktop
+Requires:       plasma-nm
+Requires:       plasma-pa
+Requires:       plasma5support
+Requires:       powerdevil
 Requires:       plasma-workspace
 Recommends:     %{name}%{?_isa} = %{version}-%{release}
 
 %description desktop
 Global themes, light and dark, for KDE Plasma: color schemes, icons, Plasma
-style, window decoration, wallpapers, taskbar and Start menu. The icons are from
-Fluent System Icons, under the MIT license.
+style, window decoration, wallpapers, taskbar, Start menu, notifications and
+quick settings. The icons are from Fluent System Icons, under the MIT license.
 
 %package -n selawik-fonts
 Summary:        Open replacement for the Segoe UI typeface
@@ -112,7 +118,10 @@ cp distro/icons/LICENSE fluentui-system-icons.txt
 %cmake_install
 DESTDIR=%{buildroot} cmake --install %{_vpath_builddir} --component distro
 %find_lang %{name}
-%find_lang plasma_applet_org.plasmacenter.startmenu
+for widget in notifications quicksettings startmenu; do
+  %find_lang plasma_applet_org.plasmacenter.${widget}
+done
+cat plasma_applet_*.lang > desktop.lang
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
@@ -125,7 +134,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %license %{_datadir}/licenses/%{name}/LICENSE
 %license %{_datadir}/licenses/%{name}/fluentui-system-icons.txt
 
-%files desktop -f plasma_applet_org.plasmacenter.startmenu.lang
+%files desktop -f desktop.lang
 %license LICENSE
 %license fluentui-system-icons.txt
 %{_datadir}/color-schemes/PlasmaCenter*.colors
@@ -136,6 +145,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/plasma/layout-templates/org.plasmacenter.taskbar/
 %{_datadir}/plasma/look-and-feel/org.plasmacenter.dark/
 %{_datadir}/plasma/look-and-feel/org.plasmacenter.light/
+%{_datadir}/plasma/plasmoids/org.plasmacenter.notifications/
+%{_datadir}/plasma/plasmoids/org.plasmacenter.quicksettings/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.startmenu/
 %{_datadir}/wallpapers/PlasmaCenter/
 %{_libdir}/qt6/plugins/org.kde.kdecoration3/org.plasmacenter.decoration.so
@@ -163,5 +174,10 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Wed Dec 23 2026 PlasmaCenter - 0.1.0-2
+- System and application updates in the settings application
+- Widgets for the notifications and the quick settings in the taskbar
+- Title bar buttons in their place when the theme is applied with windows open
+
 * Wed Dec 23 2026 PlasmaCenter - 0.1.0-1
 - First package

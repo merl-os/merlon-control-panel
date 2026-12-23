@@ -12,7 +12,7 @@ include(KDECompilerSettings NO_POLICY_SCOPE)
 include(ECMAddTests)
 include(FeatureSummary)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Widgets Qml Quick QuickControls2 QuickWidgets Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Gui Network Widgets Qml Quick QuickControls2 QuickWidgets Test)
 # 6.16: KAbstractConfigModule::supportsInstantApply
 find_package(KF6 6.18 REQUIRED COMPONENTS Config CoreAddons Crash DBusAddons I18n IconThemes KCMUtils Kirigami)
 qt_policy(SET QTP0001 NEW)

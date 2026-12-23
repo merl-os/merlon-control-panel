@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Category": "System Information",
+        "Description": "Network, sound and battery in a single button, with the most used settings",
+        "Description[es]": "Red, sonido y batería en un solo botón, con los ajustes más usados",
+        "EnabledByDefault": true,
+        "Icon": "configure",
+        "Id": "org.plasmacenter.quicksettings",
+        "License": "GPL-3.0-or-later",
+        "Name": "Quick Settings",
+        "Name[es]": "Ajustes rápidos",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

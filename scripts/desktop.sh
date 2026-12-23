@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Abre el escritorio de la distribución en la sesión desechable de sandbox.sh y lo captura:
-# escritorio, ventanas, menú Inicio y paneles de la barra de tareas.
+# escritorio, ventanas, menú Inicio, notificaciones y ajustes rápidos.
 #
 #   scripts/dev.sh distro && scripts/desktop.sh <carpeta>
 set -euo pipefail
@@ -16,11 +16,14 @@ if [[ "${1:-}" != "--inside" ]]; then
   session dark dark &
   session search light 'search.text = "con";' &
   session apps dark 'showingAll = true;' &
+  session switch dark &
+  session panels-light light &
+  session panels-dark dark &
   wait
   ls "${OUT}"/*.png
   # Avisos de nuestros QML. Los de Plasma no cuentan.
   ! grep -hE 'org\.plasmacenter.*(Error|Warning|TypeError|not |Unable|[Ff]ailed)|org\.plasmacenter[^ ]*\.qml:[0-9]+' "${OUT}"/*.log | sort | uniq -c | grep . || exit 1
-  [[ "$(ls "${OUT}"/*.png | wc -l)" == 12 ]] || { echo "FALLO: faltan capturas" && exit 1; }
+  [[ "$(ls "${OUT}"/*.png | wc -l)" == 19 ]] || { echo "FALLO: faltan capturas" && exit 1; }
   exit 0
 fi
 
@@ -38,6 +41,16 @@ echo hola >"${HOME}/Documentos/Informe.txt"
 # Sin el Centro de bienvenida, que tapa el escritorio.
 kwriteconfig6 --file plasma-welcomerc --group General --key LastSeenVersion "$(plasmashell --version | grep -oE '[0-9.]+$')"
 kbuildsycoca6 >/dev/null 2>&1 || true
+if [[ "${name}" == switch ]]; then
+  # Poner el tema con una ventana ya abierta: su barra de título debe salir como en las demás.
+  plasma-apply-lookandfeel -a org.kde.breezedark.desktop
+  dolphin "${HOME}" >/dev/null 2>&1 &
+  sleep 3
+  plasma-apply-lookandfeel -a org.plasmacenter.dark
+  sleep 3
+  shot windows
+  exit 0
+fi
 if [[ -n "${STARTMENU:-}" ]]; then
   # Copia del menú que se abre ya buscando, o con la lista completa: aquí no hay quien teclee.
   mkdir -p "${HOME}/.local/share/plasma/plasmoids"
@@ -48,6 +61,29 @@ fi
 plasmashell --no-respawn >"/tmp/out/${name}-shell.log" 2>&1 &
 wait_for script 'print(panels().length)'
 sleep 3
+if [[ "${name}" == panels-* ]]; then
+  widget() { grep -B3 "plugin=org.plasmacenter.$1\$" "${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc" | grep -oE 'Applets\]\[[0-9]+' | grep -oE '[0-9]+$'; }
+  press() { gdbus call --session --dest org.kde.kglobalaccel --object-path /component/plasmashell --method org.kde.kglobalaccel.Component.invokeShortcut "activate widget $(widget "$1")" >/dev/null; }
+  # Sin identificar, un programa no deja sus avisos en la lista.
+  notify() { notify-send -h string:desktop-entry:"$1" -a "$2" -i "$3" "${@:4}"; }
+  notify org.kde.dolphin Dolphin folder "Copia terminada" "Se han copiado 128 archivos en Documentos."
+  notify org.kde.discover Discover system-software-update "Actualizaciones instaladas" "Reinicie el equipo para terminar." -A "a=Reiniciar" -A "b=Más tarde" >/dev/null &
+  sleep 1
+  # El de abajo ya estaba en pantalla: tiene que apartarse para que quepa este, más urgente.
+  notify org.kde.plasmashell Energía battery-caution "Batería baja" "Conecte el cargador." -u critical
+  sleep 1.5
+  shot notifications
+  press notifications
+  sleep 2
+  shot center
+  # Solo se puede abrir desde aquí lo que tiene un atajo.
+  script 'panels()[0].widgets().find(w => w.type === "org.plasmacenter.quicksettings").globalShortcut = "Meta+F9";' >/dev/null
+  sleep 1
+  press quicksettings
+  sleep 2
+  shot quicksettings
+  exit 0
+fi
 shot desktop
 
 gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.activateLauncherMenu >/dev/null

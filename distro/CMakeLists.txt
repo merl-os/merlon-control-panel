@@ -2,6 +2,10 @@
 #   DESTDIR=<folder> cmake --install build --prefix /usr --component distro
 install(DIRECTORY rootfs/usr/ DESTINATION . COMPONENT distro EXCLUDE_FROM_ALL)
 install(DIRECTORY rootfs/etc/ DESTINATION /etc COMPONENT distro EXCLUDE_FROM_ALL)
+# Pieces that several widgets use: a package cannot take them from another one.
+foreach(widget notifications quicksettings)
+    install(DIRECTORY widgets/ DESTINATION ${KDE_INSTALL_DATADIR}/plasma/plasmoids/org.plasmacenter.${widget}/contents/ui COMPONENT distro EXCLUDE_FROM_ALL)
+endforeach()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 file(GLOB icon_sources CONFIGURE_DEPENDS icons/fluent/*.svg icons/own/*/*.svg)

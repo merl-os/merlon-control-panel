@@ -16,13 +16,18 @@ tasks.writeConfig("launchers", ["preferred://filemanager", "preferred://browser"
 tasks.writeConfig("iconSpacing", 0);
 
 panel.addWidget("org.kde.plasma.panelspacer");
-panel.addWidget("org.kde.plasma.systemtray");
 
-// Time over date, small.
-const clock = panel.addWidget("org.kde.plasma.digitalclock");
-clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("dateDisplayFormat", 2);
-clock.writeConfig("dateFormat", "shortDate");
-clock.writeConfig("autoFontAndSize", false);
-clock.writeConfig("fontSize", 9);
-clock.writeConfig("fontWeight", 400);
+// The tray only has what other applications put there: our own widgets do the rest.
+const replaced = ["battery", "bluetooth", "brightness", "networkmanagement", "notifications", "volume"].map(name => "org.kde.plasma." + name);
+const tray = panel.addWidget("org.kde.plasma.systemtray");
+tray.currentConfigGroup = ["General"];
+// Those that it knows and are not among the extra ones are those that the user took out.
+const known = String(tray.readConfig("knownItems", "")).split(",").filter(id => id.length > 0);
+const extra = String(tray.readConfig("extraItems", "")).split(",").filter(id => id.length > 0);
+tray.writeConfig("knownItems", known.concat(replaced.filter(id => !known.includes(id))));
+tray.writeConfig("extraItems", extra.filter(id => !replaced.includes(id)));
+tray.reloadConfig();
+
+// Without the shortcut of Windows, Meta+A, that Plasma already uses for the activities.
+panel.addWidget("org.plasmacenter.quicksettings");
+panel.addWidget("org.plasmacenter.notifications").globalShortcut = "Meta+N";

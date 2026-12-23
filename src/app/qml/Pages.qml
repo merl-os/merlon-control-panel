@@ -11,6 +11,7 @@ Rectangle {
     readonly property bool searching: Navigator.query.length > 0
     readonly property bool home: !searching && Navigator.section.length === 0
     readonly property bool about: !searching && Navigator.section === "about" && Navigator.module.length === 0
+    readonly property bool updates: !searching && Navigator.section === "update" && Navigator.module.length === 0
     readonly property var entries: {
         Catalog.revision; // ask again when it changes
         return searching ? Catalog.search(Navigator.query) : home ? Catalog.recommended() : Catalog.entriesIn(Navigator.section);
@@ -88,11 +89,22 @@ Rectangle {
                     }
                 }
             }
+            Loader {
+                Layout.fillWidth: true
+                active: root.updates
+                visible: active
+                sourceComponent: UpdatePanel {}
+            }
             Text {
-                Layout.topMargin: root.about ? 20 : 0
+                Layout.topMargin: root.home ? 0 : 20
                 Layout.bottomMargin: 6
-                visible: root.home || root.about
-                text: root.about ? i18nc("@title:group", "Detailed information") : i18nc("@title:group", "Recommended settings")
+                visible: root.home || root.about || root.updates
+                text: {
+                    if (root.updates) {
+                        return i18nc("@title:group", "More options");
+                    }
+                    return root.about ? i18nc("@title:group", "Detailed information") : i18nc("@title:group", "Recommended settings");
+                }
                 font.family: Kirigami.Theme.defaultFont.family
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 font.weight: Font.DemiBold
@@ -112,6 +124,19 @@ Rectangle {
                     icon.name: modelData.icon ?? ""
                     onClicked: modelData.isSection ? Navigator.openSection(modelData.id) : Navigator.openModule(modelData.id)
                 }
+            }
+            VersionsCard {
+                Layout.fillWidth: true
+                visible: root.updates && Updates.versions.length > 0
+            }
+            SettingsCard {
+                Layout.fillWidth: true
+                visible: root.updates && !Updates.includesSystem
+                text: i18nc("@title", "System packages")
+                description: i18nc("@info", "On this system they are updated from Discover")
+                glyph: "laptop"
+                actionGlyph: "window_multiple"
+                onClicked: Updates.openStore()
             }
             Text {
                 Layout.topMargin: 40

@@ -24,14 +24,17 @@ private Q_SLOTS:
 
     void aSectionWithASingleModuleOpensIt()
     {
-        const ModuleCatalog catalog({fakeModule(u"kcm_updates"_s, u"Updates"_s), fakeModule(u"kcm_cpu"_s, u"CPU"_s)});
+        const ModuleCatalog catalog(
+            {fakeModule(u"kcm_access"_s, u"Accessibility"_s), fakeModule(u"kcm_updates"_s, u"Updates"_s), fakeModule(u"kcm_cpu"_s, u"CPU"_s)});
         Navigator navigator(&catalog);
-        navigator.openSection(u"update"_s);
-        QCOMPARE(navigator.module(), u"kcm_updates"_s);
-        // But not if what it has is another section.
-        navigator.openSection(u"system"_s);
-        QCOMPARE(navigator.section(), u"system"_s);
-        QVERIFY(navigator.module().isEmpty());
+        navigator.openSection(u"accessibility"_s);
+        QCOMPARE(navigator.module(), u"kcm_access"_s);
+        // But not if what it has is another section, or if there is more than modules in it.
+        for (const QString &id : {u"system"_s, u"update"_s}) {
+            navigator.openSection(id);
+            QCOMPARE(navigator.section(), id);
+            QVERIFY(navigator.module().isEmpty());
+        }
     }
 
     void backLeavesTheSubpagesFirst()

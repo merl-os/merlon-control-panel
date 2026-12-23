@@ -11,6 +11,11 @@ RowLayout {
     property bool shortcuts: false
 
     spacing: 20
+    Component.onCompleted: {
+        if (shortcuts) {
+            Updates.load();
+        }
+    }
 
     Rectangle {
         id: screen
@@ -76,10 +81,24 @@ RowLayout {
         onClicked: Navigator.openSection("network")
     }
     StatusTile {
-        visible: root.shortcuts && root.width > 640 && Catalog.module("kcm_updates").id !== undefined
+        visible: root.shortcuts && root.width > 640
         glyph: "color/arrow_sync"
         text: Catalog.section("update").name
-        status: i18nc("@info", "Updates and frequency")
+        status: {
+            if (Updates.state === Updates.Installing) {
+                return i18nc("@info:status", "Installing updates…");
+            }
+            if (Updates.state === Updates.Checking) {
+                return i18nc("@info:status", "Looking for updates…");
+            }
+            if (Updates.restartPending) {
+                return i18nc("@info:status", "Restart needed");
+            }
+            if (Updates.items.length > 0) {
+                return i18nc("@info:status", "Updates available");
+            }
+            return Updates.lastCheck ? i18nc("@info %1 is a date or a time ago", "Last checked: %1", Updates.lastCheck) : i18nc("@info", "Updates and frequency");
+        }
         onClicked: Navigator.openSection("update")
     }
 }

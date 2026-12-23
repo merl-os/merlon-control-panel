@@ -20,7 +20,8 @@ Plasma desechable, sin tocar tu configuración. `scripts/dev.sh` sin argumentos 
 de órdenes. La carpeta también se puede abrir como devcontainer en el editor.
 
 [`distro/`](distro/README.md) guarda lo que hará que la futura distribución de Linux se parezca a
-Windows 11: tema claro y oscuro, iconos, menú Inicio, barra de tareas, ventanas, fondos y fuentes.
+Windows 11: tema claro y oscuro, iconos, menú Inicio, barra de tareas,
+notificaciones, ajustes rápidos, ventanas, fondos y fuentes.
 `scripts/dev.sh rpm` lo empaqueta todo, con la aplicación, en RPM.
 
 ## Instalación
@@ -44,6 +45,9 @@ Para todo el sistema, y con el tema de escritorio, están los [paquetes RPM](dis
   también existen allí; la búsqueda sigue encontrando los nombres de Plasma.
 - Tarjetas, interruptores y controles de Windows 11 también dentro de los módulos, con tema
   claro y oscuro.
+- Actualizaciones del sistema (rpm-ostree) y de las aplicaciones (Flatpak) en una sola página, como
+  Windows Update: buscar, instalar, reiniciar y qué versión hay instalada. El firmware se ofrece
+  como opcional y se instala desde Discover.
 - Los cambios se guardan al instante en los módulos que lo admiten; en el resto aparece
   «Aplicar».
 

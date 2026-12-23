@@ -59,7 +59,8 @@ no dependen entre sí.
     marca como `[unclassified]`. Esa tabla lleva también el icono de cada módulo (un fichero de
     `src/app/icons`), y `s_names`, los que se llaman como en Windows y no como en Plasma.
     Una sección con `parent` no sale en la barra: es una tarjeta al final de su sección madre
-    (`about` en Sistema, `files` en Aplicaciones).
+    (`about` en Sistema, `files` en Aplicaciones). Las de `ownContent` llevan una página nuestra
+    además de sus módulos (`update`).
   - `ModuleCatalog`: descubre los KCM en varias carpetas de plugins (Preferencias del sistema,
     Centro de información, Dolphin…), descarta los que no son para escritorio o para la
     plataforma actual, y busca. `HardwareWatcher` (en `src/app`) le dice después cuáles sobran
@@ -67,6 +68,9 @@ no dependen entre sí.
   - `Navigator`: única fuente de verdad de la página visible (sección, módulo, historial,
     búsqueda). QML y ventana solo reaccionan a él. Su *leave guard* puede cancelar la salida
     de un módulo con cambios sin guardar.
+  - `Updates`: la página «Actualización de software». Reúne varios `UpdateSource`, que llaman a los
+    programas del sistema (`rpm-ostree`, `flatpak`, `fwupdmgr`) y leen su salida; `updatestest` los
+    cambia por programas falsos en `PATH`. **Nunca probar `install()` en el host**: actualiza de verdad.
 - `src/skin` (`plasmacenter_skin`): el aspecto de Windows 11 dentro de los módulos.
 - `src/app`: `MainWindow` es QtWidgets y contiene varias `QQuickWidget` (barra lateral y
   páginas) que comparten motor QML. No es QML puro porque parte de los KCM, como el de redes,
@@ -128,8 +132,16 @@ no lo usa ni lo instala `dev.sh install`. Todo tiene que poder instalarse con lo
   `icons/make.py`: no se editan a mano.
 - KPackage no sigue enlaces que salgan del paquete: lo común a los dos temas globales va en una
   plantilla de panel (`layout-templates/org.plasmacenter.taskbar`).
-- El menú Inicio es un plasmoide con sus propios textos, traducidos en
-  `po/es/plasma_applet_org.plasmacenter.startmenu.po`.
+- El menú Inicio, los ajustes rápidos y las notificaciones son plasmoides con sus propios textos,
+  traducidos en `po/es/plasma_applet_<id>.po`. Las piezas de QML comunes a los dos últimos están en
+  `distro/widgets` y se copian al instalar. En ellos:
+  - `Toasts.qml` (los avisos flotantes) es un singleton y no tiene el dominio de traducción del
+    plasmoide: lo que se use ahí necesita `i18ndc()`.
+  - KWin no mueve una ventana de aviso hasta que se vuelve a pintar; de ahí el `update()` tras
+    colocarlas.
+  - En un `Component` aparte, `prop: prop` se refiere a sí misma aunque haya un `id` con ese nombre.
+  - Un aviso sin `desktop-entry` (el de `notify-send` a secas) no queda en la lista: es un ajuste de
+    Plasma, no un fallo.
 - La decoración es de KDecoration3, pero su grupo en `kwinrc` se sigue llamando
   `org.kde.kdecoration2`.
 - Nada de marcas ni dibujos de Microsoft que no sean libres.

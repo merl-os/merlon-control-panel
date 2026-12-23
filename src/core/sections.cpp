@@ -17,7 +17,12 @@ const std::array s_sections{
     Section{"time-language", "clock", kli18nc("@title settings section", "Time & language")},
     Section{"accessibility", "accessibility", kli18nc("@title settings section", "Accessibility")},
     Section{"privacy", "shield", kli18nc("@title settings section", "Privacy & security")},
-    Section{"update", "arrow_sync", kli18nc("@title settings section", "Software update")},
+    Section{"update",
+            "arrow_sync",
+            kli18nc("@title settings section", "Software update"),
+            nullptr,
+            kli18nc("@info settings section", "Updates for the system and the apps, installed versions"),
+            true},
 
     Section{"files",
             "folder",
@@ -158,7 +163,7 @@ constexpr std::array s_modules{
     Placed{"kcm_push_notifications", "privacy", "alert_on"},
     Placed{"kcm_feedback", "privacy", "person_feedback"},
 
-    Placed{"kcm_updates", "update", "arrow_sync"},
+    Placed{"kcm_updates", "update", "options"},
 };
 
 // Plasma category (X-KDE-System-Settings-Parent-Category) -> section, for modules
@@ -213,7 +218,7 @@ const std::array s_names{
     Sections::Naming{"kcm_plasmalogin", kli18nc("@title settings page", "Sign-in screen"), kli18nc("@info", "Appearance, automatic sign-in")},
     Sections::Naming{"kcm_clock", kli18nc("@title settings page", "Date & time"), kli18nc("@info", "Time zones, automatic clock settings")},
     Sections::Naming{"kcm_regionandlang", kli18nc("@title settings page", "Language & region"), kli18nc("@info", "Display language, regional formats")},
-    Sections::Naming{"kcm_updates", kli18nc("@title settings page", "Software update"), kli18nc("@info", "When to look for updates and install them")},
+    Sections::Naming{"kcm_updates", kli18nc("@title settings page", "Update options"), kli18nc("@info", "When to look for updates and install them")},
 };
 
 constexpr std::array s_recommended{
@@ -223,7 +228,7 @@ constexpr std::array s_recommended{
     "kcm_pulseaudio",
     "kcm_wallpaper",
     "kcm_componentchooser",
-    "kcm_updates",
+    "update",
 };
 }
 
@@ -275,7 +280,7 @@ const Sections::Naming *Sections::naming(QStringView moduleId)
     return it == s_names.end() ? nullptr : &*it;
 }
 
-std::span<const char *const> Sections::recommendedModules()
+std::span<const char *const> Sections::recommended()
 {
     return s_recommended;
 }
