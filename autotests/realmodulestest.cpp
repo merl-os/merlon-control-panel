@@ -242,6 +242,24 @@ private Q_SLOTS:
         dialog()->close();
     }
 
+    void searchResultsSayWhereTheyAre()
+    {
+        QQuickWidget view(&m_engine, nullptr);
+        view.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        view.loadFromModule("org.plasmacenter.ui", "Pages");
+        view.resize(900, 700);
+        view.show();
+        m_singletons.navigator.setQuery(m_singletons.catalog.find(u"kcm_trash"_s)->name);
+        const auto isPath = [](const QQuickItem *item) {
+            return item->inherits("QQuickText") && item->property("text").toString().contains(u" › "_s);
+        };
+        QTRY_VERIFY(findItem(view.rootObject(), isPath));
+        QTest::qWait(300);
+        view.grab().save(u"search.png"_s);
+        m_singletons.navigator.setQuery({});
+        QTRY_VERIFY(!findItem(view.rootObject(), isPath));
+    }
+
     void subpagesShowTheirTitleAndGoBack()
     {
         const auto module = std::ranges::find(m_modules, u"kcm_regionandlang"_s, &Module::id);
