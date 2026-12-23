@@ -127,7 +127,8 @@ void drawChevron(const QStyleOption *option, QPainter *painter, const QRectF &re
     const qreal direction = up ? -1 : 1;
     painter->setPen(QPen(withAlpha(ink(option->palette), enabled ? 0.75 : 0.3), 1.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     painter->setBrush(Qt::NoBrush);
-    painter->drawPolyline(QPolygonF{center + QPointF(-size, -size / 2 * direction), center + QPointF(0, size / 2 * direction), center + QPointF(size, -size / 2 * direction)});
+    painter->drawPolyline(
+        QPolygonF{center + QPointF(-size, -size / 2 * direction), center + QPointF(0, size / 2 * direction), center + QPointF(size, -size / 2 * direction)});
 }
 
 QRectF centeredSquare(const QRect &rect, qreal size)
@@ -292,7 +293,11 @@ void SkinStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opti
     }
     case PE_FrameGroupBox: {
         const PainterScope scope(painter);
-        drawFrame(painter, option->rect, s_cardRadius, withAlpha(ink(option->palette), isDark(option->palette) ? 0.045 : 0.02), withAlpha(ink(option->palette), 0.08));
+        drawFrame(painter,
+                  option->rect,
+                  s_cardRadius,
+                  withAlpha(ink(option->palette), isDark(option->palette) ? 0.045 : 0.02),
+                  withAlpha(ink(option->palette), 0.08));
         return;
     }
     case PE_FrameTabWidget:
@@ -339,7 +344,11 @@ void SkinStyle::drawControl(ControlElement element, const QStyleOption *option, 
         if (const auto view = qobject_cast<const QAbstractScrollArea *>(widget); view && view->frameShape() == QFrame::StyledPanel) {
             const PainterScope scope(painter);
             const bool dark = isDark(option->palette);
-            drawFrame(painter, option->rect, s_cardRadius, dark ? withAlpha(Qt::white, 0.045) : withAlpha(Qt::white, 0.7), withAlpha(ink(option->palette), 0.08));
+            drawFrame(painter,
+                      option->rect,
+                      s_cardRadius,
+                      dark ? withAlpha(Qt::white, 0.045) : withAlpha(Qt::white, 0.7),
+                      withAlpha(ink(option->palette), 0.08));
             return;
         }
         break;
@@ -373,7 +382,8 @@ void SkinStyle::drawComplexControl(ComplexControl control, const QStyleOptionCom
             if (spin->frame && (spin->subControls & SC_SpinBoxFrame)) {
                 drawField(option, painter);
             }
-            for (const auto &[part, step] : {std::pair(SC_SpinBoxUp, QAbstractSpinBox::StepUpEnabled), std::pair(SC_SpinBoxDown, QAbstractSpinBox::StepDownEnabled)}) {
+            for (const auto &[part, step] :
+                 {std::pair(SC_SpinBoxUp, QAbstractSpinBox::StepUpEnabled), std::pair(SC_SpinBoxDown, QAbstractSpinBox::StepDownEnabled)}) {
                 if (!(spin->subControls & part)) {
                     continue;
                 }

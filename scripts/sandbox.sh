@@ -5,6 +5,7 @@
 #
 #   scripts/sandbox.sh <carpeta de salida> <orden...>
 #
+# SANDBOX_COLORS=BreezeLight cambia el esquema de colores del usuario por otro instalado.
 # Dentro, el repositorio está en /tmp/app (solo lectura) y la carpeta de salida en /tmp/out.
 set -euo pipefail
 
@@ -28,6 +29,7 @@ if [[ "${1:-}" != "--inside" ]]; then
     "${theme[@]}" --ro-bind "${ROOT}" /tmp/app --bind "${OUT}" /tmp/out \
     --unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session \
     --clearenv --setenv PATH /usr/bin --setenv LANG "${LANG:-C.UTF-8}" \
+    --setenv SANDBOX_COLORS "${SANDBOX_COLORS:-}" --setenv JOBS "${JOBS:-}" \
     --setenv HOME /var/home/sandbox --setenv XDG_RUNTIME_DIR "/run/user/${UID}" \
     --chdir /tmp/out /tmp/app/scripts/sandbox.sh --inside "$@"
 fi
@@ -40,8 +42,13 @@ export KDE_DEBUG=1
 chmod 700 "${XDG_RUNTIME_DIR}"
 mkdir -p "${HOME}/.config"
 [[ -d /tmp/theme ]] && cp -r /tmp/theme/. "${HOME}/.config/"
+if [[ -n "${SANDBOX_COLORS}" ]]; then
+  rm -rf "${HOME}/.config/kdedefaults" "${HOME}/.config/kdeglobals"
+  { cat "/usr/share/color-schemes/${SANDBOX_COLORS}.colors" && printf '\n[Icons]\nTheme=breeze\n'; } >"${HOME}/.config/kdeglobals"
+fi
 
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
+export PLASMACENTER_SANDBOX=1 # las pruebas con módulos reales solo se atreven aquí
 export QT_FORCE_STDERR_LOGGING=1 QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1
 export WAYLAND_DISPLAY=wayland-sandbox QT_QPA_PLATFORM=wayland
 DBUS_SESSION_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address --address="unix:path=${XDG_RUNTIME_DIR}/bus")"

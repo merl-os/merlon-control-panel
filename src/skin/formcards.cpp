@@ -84,7 +84,10 @@ void FormCards::arrange()
     m_form->setVerticalSpacing(s_padding * 2 + s_gap);
     m_form->setHorizontalSpacing(16);
     const QMargins margins = m_form->contentsMargins();
-    m_form->setContentsMargins(std::max(margins.left(), s_padding + 2), std::max(margins.top(), s_padding), std::max(margins.right(), s_padding + 2), std::max(margins.bottom(), s_padding));
+    m_form->setContentsMargins(std::max(margins.left(), s_padding + 2),
+                               std::max(margins.top(), s_padding),
+                               std::max(margins.right(), s_padding + 2),
+                               std::max(margins.bottom(), s_padding));
 
     for (int row = 0; row < m_form->rowCount(); ++row) {
         const QLayoutItem *label = m_form->itemAt(row, QFormLayout::LabelRole);

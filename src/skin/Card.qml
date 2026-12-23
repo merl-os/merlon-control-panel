@@ -7,9 +7,11 @@ Rectangle {
     property bool pressed: false
 
     readonly property color ink: Kirigami.Theme.textColor
+    readonly property bool dark: ink.hslLightness > 0.5
 
     radius: 6
-    color: Qt.alpha(ink, pressed ? 0.03 : hovered ? 0.09 : 0.055)
+    // Lighter than the page in both themes.
+    color: dark ? Qt.alpha(ink, pressed ? 0.03 : hovered ? 0.09 : 0.055) : Qt.alpha("white", pressed ? 0.35 : hovered ? 0.5 : 0.7)
     border.width: 1
     border.color: Qt.alpha(ink, 0.08)
 

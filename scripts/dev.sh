@@ -26,7 +26,9 @@ build_image() {
 build() {
   in_container bash -c '
     [[ -f build/build.ninja ]] || cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-    ninja -C build'
+    ninja -C build
+    # sandbox.sh lo usa en el host, que puede no tenerlo.
+    [[ -e build/tools/dbus-daemon ]] || install -D /usr/bin/dbus-daemon build/tools/dbus-daemon'
 }
 
 cmd="${1:-help}"

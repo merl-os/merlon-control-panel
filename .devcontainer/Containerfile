@@ -14,9 +14,5 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         appstream desktop-file-utils \
     && dnf clean all
 
-# Aparte, para no repetir lo de arriba al cambiarlas. La sesión de pruebas (sandbox.sh)
-# las usa en el host copiadas en build/tools.
-RUN dnf install -y --setopt=install_weak_deps=False valgrind && dnf clean all
-
 WORKDIR /workspace
 CMD ["/bin/bash"]
