@@ -1,5 +1,5 @@
-Iconos de [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons) 1.1.348, de
-Microsoft, con licencia MIT (`LICENSE`): los de 20 px, `regular` aquí y `color` en su carpeta.
+Icons from Microsoft's [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons) 1.1.348, under the MIT licence
+(`LICENSE`): the 20 px ones, `regular` here and `color` in their folder.
 
-Son nuestros `mouse.svg`, `disc.svg`, `taskbar.svg` y `spacing.svg`, que no existen en la colección. `color/bluetooth.svg` y
-`color/accessibility.svg` son los de la colección, coloreados por nosotros.
+`mouse.svg`, `disc.svg`, `taskbar.svg` and `spacing.svg` are our own, as the collection does not have them. `color/bluetooth.svg` and
+`color/accessibility.svg` are those of the collection, coloured by us.

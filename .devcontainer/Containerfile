@@ -1,6 +1,6 @@
-# Entorno de desarrollo de plasmacenter.
-# La versión de Fedora debe coincidir con la del host: se compila aquí, pero el
-# binario se ejecuta en el host contra sus propias librerías Qt/KF6.
+# Development environment of plasmacenter.
+# The Fedora version must match that of the host: it is built here, but the
+# binary runs on the host against its own Qt/KF6 libraries.
 FROM registry.fedoraproject.org/fedora:45
 
 RUN dnf install -y --setopt=install_weak_deps=False \
@@ -14,8 +14,8 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         appstream desktop-file-utils \
     && dnf clean all
 
-# Para la distribución: la decoración de ventanas, los RPM y una fuente que Fedora ya empaqueta
-# y que scripts/distro.sh prueba.
+# For the distribution: the window decoration, the RPMs, and a font that Fedora already packages
+# and scripts/distro.sh tests.
 RUN dnf install -y --setopt=install_weak_deps=False \
         cascadia-mono-fonts kdecoration-devel rpm-build rpmlint fontpackages-filesystem \
     && dnf clean all

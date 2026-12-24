@@ -1,12 +1,12 @@
-# Paquetes de la distribución. Se crean con: scripts/dev.sh rpm
+# Packages of the distribution. Built with scripts/dev.sh rpm
 #
-#   plasmacenter            la aplicación de ajustes
-#   plasmacenter-desktop    tema: colores, iconos, estilo, ventanas, menú Inicio y fondos
-#   selawik-fonts           fuente de la interfaz, con su propia licencia
-#   plasmacenter-defaults   lo anterior como valores de serie de todas las cuentas
+#   plasmacenter            the settings app
+#   plasmacenter-desktop    theme: colours, icons, style, windows, Start menu and wallpapers
+#   selawik-fonts           font of the interface, with its own licence
+#   plasmacenter-defaults   the above as the default values of every account
 
 %global project_license GPL-3.0-or-later
-# %%{version} cambia al declarar el paquete de la fuente, que lleva la suya.
+# %%{version} changes when the font package is declared, as it has its own.
 %global app_version 0.1.0
 
 Name:           plasmacenter
@@ -108,7 +108,7 @@ backgrounds of the lock and login screens. What each user chooses prevails.
 
 %prep
 %autosetup
-# Dos licencias en un paquete no pueden llamarse igual.
+# Two licences in one package cannot have the same name.
 cp distro/icons/LICENSE fluentui-system-icons.txt
 
 %build

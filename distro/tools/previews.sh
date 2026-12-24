@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Rehace las vistas previas de los temas globales con las capturas de scripts/desktop.sh.
+# Makes the previews of the global themes again from the screenshots of scripts/desktop.sh.
 #
-#   scripts/desktop.sh <carpeta> && distro/tools/previews.sh <carpeta>
+#   scripts/desktop.sh <folder> && distro/tools/previews.sh <folder>
 set -euo pipefail
 
 themes="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/rootfs/usr/share/plasma/look-and-feel"

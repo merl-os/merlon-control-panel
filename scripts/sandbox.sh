@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Ejecuta una orden en una sesión de Plasma desechable: KWin virtual, D-Bus privado, sin red
-# ni bus del sistema, y con un $HOME en memoria que solo lleva una copia del tema del usuario.
-# Nada de lo que se haga dentro llega a la configuración ni al equipo reales.
+# Runs a command in a throwaway Plasma session: virtual KWin, private D-Bus, no network or system
+# bus, and an in-memory $HOME that only holds a copy of the user's theme.
+# Nothing done inside reaches the real settings or the real computer.
 #
-#   scripts/sandbox.sh <carpeta de salida> <orden...>
+#   scripts/sandbox.sh <output folder> <command...>
 #
-# SANDBOX_COLORS=BreezeLight cambia el esquema de colores del usuario por otro instalado.
-# SANDBOX_SCALE=1.7 cambia la escala de la pantalla.
-# SANDBOX_DISTRO=1 pone la distribución (lo que deja scripts/dev.sh distro) sobre el sistema,
-# sin nada de la configuración del usuario. SANDBOX_THEME=dark, con su tema oscuro.
-# SANDBOX_ROOT=<carpeta>, con otra copia de la distribución, como la que hace rpmtest.sh.
-# Dentro, el repositorio está en /tmp/app (solo lectura) y la carpeta de salida en /tmp/out.
+# SANDBOX_COLORS=BreezeLight replaces the user's colour scheme with another installed one.
+# SANDBOX_SCALE=1.7 changes the screen scale.
+# SANDBOX_DISTRO=1 puts the distribution (what scripts/dev.sh distro leaves) on top of the system,
+# without any of the user's settings. SANDBOX_THEME=dark, with its dark theme.
+# SANDBOX_ROOT=<folder>, with another copy of the distribution, such as the one made by rpmtest.sh.
+# Inside, the repository is at /tmp/app (read only) and the output folder at /tmp/out.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,7 +22,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   for file in kdeglobals kwinrc plasmarc kcminputrc kxkbrc plasma-localerc kdedefaults; do
     [[ -e "${HOME}/.config/${file}" ]] && theme+=(--ro-bind "${HOME}/.config/${file}" "/tmp/theme/${file}")
   done
-  # Los iconos que el usuario tenga en su carpeta: sin ellos saldrían todos genéricos.
+  # The icons in the user's folder: without them they would all be generic.
   [[ -d "${HOME}/.local/share/icons" ]] && theme+=(--ro-bind "${HOME}/.local/share/icons" /var/home/sandbox/.local/share/icons)
   distro=()
   if [[ -n "${SANDBOX_DISTRO:-}" ]]; then
@@ -33,7 +33,7 @@ if [[ "${1:-}" != "--inside" ]]; then
       --overlay-src /usr/share/fonts --overlay-src "${SANDBOX_ROOT}/usr/share/fonts"
       --overlay-src "${ROOT}/build/tools/fonts" --ro-overlay /usr/share/fonts)
   fi
-  # KWin no arranca sin GPU; las de NVIDIA usan además sus propios nodos.
+  # KWin does not start without a GPU; NVIDIA ones also use nodes of their own.
   gpu=()
   for device in /dev/dri /dev/nvidia*; do
     [[ -e "${device}" ]] && gpu+=(--dev-bind "${device}" "${device}")
@@ -53,7 +53,7 @@ if [[ "${1:-}" != "--inside" ]]; then
 fi
 shift
 
-# Las caídas de aquí dentro no deben llegar al gestor de fallos del escritorio real.
+# Crashes in here must not reach the crash handler of the real desktop.
 ulimit -c 0
 export KDE_DEBUG=1
 
@@ -68,17 +68,17 @@ if [[ -n "${SANDBOX_COLORS}" ]]; then
 fi
 
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
-export PLASMACENTER_SANDBOX=1 # las pruebas con módulos reales solo se atreven aquí
-# OpenGL por programa y no QT_QUICK_BACKEND=software: ese no tiñe los iconos de Kirigami ni
-# tiene los mismos tipos de texto.
+export PLASMACENTER_SANDBOX=1 # the tests with real modules only dare to run here
+# Software OpenGL and not QT_QUICK_BACKEND=software: the latter does not tint Kirigami icons and does
+# not have the same text types.
 export QT_FORCE_STDERR_LOGGING=1 LIBGL_ALWAYS_SOFTWARE=1
 export WAYLAND_DISPLAY=wayland-sandbox QT_QPA_PLATFORM=wayland
 DBUS_SESSION_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address --address="unix:path=${XDG_RUNTIME_DIR}/bus")"
 export DBUS_SESSION_BUS_ADDRESS
 
 if [[ -n "${SANDBOX_DISTRO}" ]]; then
-  # El propio startplasma deja las variables de entorno y los valores del tema global, como en
-  # un inicio de sesión de verdad; en lugar de KWin encuentra algo que solo apunta el entorno.
+  # startplasma itself leaves the environment variables and the values of the global theme, as when
+  # you really sign in; instead of KWin it finds something that only writes down the environment.
   mkdir -p /tmp/fake-bin
   printf '#!/bin/sh\nenv | grep -E "^(XDG_CONFIG_DIRS|QSG_)" >/tmp/session-env\nexit 1\n' >/tmp/fake-bin/kwin_wayland_wrapper
   chmod +x /tmp/fake-bin/kwin_wayland_wrapper
@@ -98,7 +98,7 @@ if [[ ! -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]]; then
   exit 1
 fi
 if [[ "${SANDBOX_SCALE}" != 1 ]]; then
-  # La opción --scale de KWin solo vale para el modo de ventanas.
+  # The --scale option of KWin only works in windowed mode.
   KSCREEN_BACKEND_INPROCESS=1 kscreen-doctor "output.1.scale.${SANDBOX_SCALE}" >/tmp/kscreen.log 2>&1 || cat /tmp/kscreen.log >&2
 fi
 "$@"

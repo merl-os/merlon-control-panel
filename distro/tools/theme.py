@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Genera en distro/rootfs los esquemas de colores y el estilo de Plasma de la distribución.
+"""Generates in distro/rootfs the colour schemes and the Plasma style of the distribution.
 
     distro/tools/theme.py
 
-Los dos salen de este fichero: para cambiar un color o una medida se edita aquí y se repite.
+Both come from this file: to change a colour or a size, edit it here and run it again.
 """
 
 from pathlib import Path
@@ -15,7 +15,7 @@ def rgb(value: str) -> str:
     return ",".join(str(int(value[i : i + 2], 16)) for i in (0, 2, 4))
 
 
-# --- Colores ------------------------------------------------------------------------------
+# --- Colours ------------------------------------------------------------------------------
 
 LIGHT = dict(
     accent="0067C0", on_accent="FFFFFF", text="1B1B1B", dim="5D5D5D", link="003E92", visited="6B3FA0",
@@ -73,7 +73,7 @@ IntensityAmount=0
 IntensityEffect=0
 """,
         group("Colors:Button", c, c["button"], c["button2"]),
-        # Pantallas de bloqueo y de salida: oscuras también con el tema claro.
+        # Lock and logout screens: dark with the light theme too.
         group("Colors:Complementary", DARK, DARK["window"], DARK["window2"]),
         group("Colors:Header", c, c["header"], c["header2"]),
         group("Colors:Header][Inactive", c, c["header_off"], c["header2"]),
@@ -105,14 +105,14 @@ inactiveForeground={rgb(c['dim'])}
     path.write_text("\n".join(parts))
 
 
-# --- Estilo de Plasma ---------------------------------------------------------------------
+# --- Plasma style -------------------------------------------------------------------------
 #
-# Cada superficie es un marco de KSvg: nueve piezas que se estiran, con nombre fijo. Los
-# colores son los del esquema (clases ColorScheme-*), así que vale para claro y oscuro. Lo que
-# no está aquí lo pone el estilo de serie, Brisa.
+# Each surface is a KSvg frame: nine pieces that are stretched, with fixed names. The colours
+# are those of the scheme (ColorScheme-* classes), so it works in light and dark. Whatever is
+# not here is provided by the default style, Breeze.
 
 STYLE = ROOT / "plasma" / "desktoptheme" / "plasmacenter"
-SHADOW = 20  # lo que sobresale la sombra de menús y paneles emergentes
+SHADOW = 20  # how far the shadow of menus and popups reaches
 CSS = """<style id="current-color-scheme" type="text/css">
 .ColorScheme-Text { color:#1b1b1b; }
 .ColorScheme-Background { color:#f3f3f3; }
@@ -124,14 +124,14 @@ CSS = """<style id="current-color-scheme" type="text/css">
 
 
 class Sheet:
-    """Un SVG con las piezas de varios marcos, una debajo de otra."""
+    """An SVG with the pieces of several frames, one below the other."""
 
     def __init__(self) -> None:
         self.items: list[str] = [CSS]
         self.y = 0
 
     def place(self, ident: str, width: float, height: float, body: str) -> None:
-        """Una pieza dibujada desde (0, 0); el rectángulo transparente fija su tamaño."""
+        """A piece drawn from (0, 0); the transparent rectangle sets its size."""
         self.items.append(
             f'<g id="{ident}" transform="translate(0 {self.y})"><rect width="{width:g}" height="{height:g}" fill="#000" fill-opacity="0"/>{body}</g>'
         )
@@ -148,7 +148,7 @@ class Sheet:
             self.hint(f"{prefix}hint-{side}-{kind}", value, 10)
 
     def frame(self, prefix: str, layers: list[tuple], corner: int = 8, bottom: str = "", center: int = 16) -> None:
-        """Marco de esquinas redondas. Cada capa: (clase, opacidad, radio, margen hacia dentro)."""
+        """A frame with rounded corners. Each layer: (class, opacity, radius, inward margin)."""
         n, m = corner, center
         flips = {"topleft": "", "topright": f"translate({n} 0) scale(-1 1)", "bottomleft": f"translate(0 {n}) scale(1 -1)",
                  "bottomright": f"translate({n} {n}) scale(-1 -1)"}  # fmt: skip
@@ -162,7 +162,7 @@ class Sheet:
         self.place(f"{prefix}center", m, m, "".join(paint(c, o, f"M0 0H{m}V{m}H0Z") for c, o, _, _ in layers))
 
     def bordered(self, prefix: str, fill: str, fill_opacity: float, radius: int, line: float) -> None:
-        """Fondo con una línea de un píxel alrededor, un poco más oscura (o clara) que él."""
+        """A background with a one pixel line around it, slightly darker (or lighter) than it."""
         n, m = 8, 16
         flips = {"topleft": "", "topright": f"translate({n} 0) scale(-1 1)", "bottomleft": f"translate(0 {n}) scale(1 -1)",
                  "bottomright": f"translate({n} {n}) scale(-1 -1)"}  # fmt: skip
@@ -178,7 +178,7 @@ class Sheet:
         self.place(f"{prefix}center", m, m, paint(fill, fill_opacity, f"M0 0H{m}V{m}H0Z"))
 
     def shadow(self, radius: int, strength: float, size: int = SHADOW) -> None:
-        """Sombra que se difumina hacia fuera; por debajo de la ventana sigue, por las esquinas."""
+        """A shadow that fades outwards; it goes on below the window, for the corners."""
         n, m = size + radius, 16
         fade = lambda t: strength * (1 - t) ** 2.4  # noqa: E731
         steps = [i / 10 for i in range(11)]
@@ -190,7 +190,7 @@ class Sheet:
         self.items.append(f'<defs><linearGradient id="fade-in" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{size}">{linear}</linearGradient>'
                           f'<linearGradient id="fade-side" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{size}" y2="0">{linear}</linearGradient>'
                           f'<radialGradient id="fade-corner" gradientUnits="userSpaceOnUse" cx="{n}" cy="{n}" r="{n}">{radial}</radialGradient></defs>')  # fmt: skip
-        # Nada por debajo de la ventana, que puede ser translúcida.
+        # Nothing below the window, which may be translucent.
         cut = f"A{radius} {radius} 0 0 0 {size} {n}" if radius else ""
         corner = f'<path d="M0 0H{n}V{size}{cut}V{n}H0Z" fill="url(#fade-corner)"/>'
         for name, flip in {"topleft": "translate(0 0)", "topright": f"translate({n} 0) scale(-1 1)",
@@ -228,7 +228,7 @@ def surface(name: str, radius: int, opacity: float, margin: int, line: float = 0
 def panel(name: str, opacity: float) -> None:
     sheet = Sheet()
     sheet.bordered("", "Background", opacity, 0, 0.10)
-    # Con 52 px de alto quedan 44 para los botones: el icono de 32 y aire alrededor.
+    # At 52 px high it leaves 44 for the buttons: the icon of 32 and some air around it.
     sheet.margins("", 4, 4, 4, 4)
     sheet.margins("thick-", 4, 4, 4, 4)
     sheet.hint("thick-center", 10, 10)
@@ -238,11 +238,11 @@ def panel(name: str, opacity: float) -> None:
 
 
 def tasks() -> None:
-    """Botones de la barra de tareas: recuadro redondeado y, debajo, la rayita de «abierto»."""
+    """Taskbar buttons: a rounded box and, below, the small line for "open"."""
     sheet = Sheet()
     sheet.hint("hint-stretch-borders", 4, 4)
     plain = [("Text", 0, 4, 0)]
-    # Blanco sobre claro y gris claro sobre oscuro: el fondo de las listas vale para los dos.
+    # White on light and light grey on dark: the background of lists works for both.
     over = [("Text", 0.05, 5, 0), ("ViewBackground", 0.55, 4, 1)]
     active = [("Text", 0.07, 5, 0), ("ViewBackground", 0.8, 4, 1)]
 
@@ -260,11 +260,11 @@ def tasks() -> None:
     }  # fmt: skip
     for name, (layers, bottom) in states.items():
         sheet.frame(f"{name}-", layers, corner=12, bottom=bottom)
-        # Plasma solo usa sus tamaños de icono (22, 32, 48…): con estos márgenes sale a 32 en barras de
-        # 48 a 55 px. Un poco arriba, porque la rayita también pesa.
-        # Los lados son la separación entre iconos: 4 px, que se suman al alto de la barra.
+        # Plasma only uses its own icon sizes (22, 32, 48…): with these margins it is 32 in taskbars
+        # from 48 to 55 px. Slightly up, because the small line has some weight too.
+        # The sides are the space between icons: 4 px, added to the height of the taskbar.
         sheet.margins(f"{name}-", 3, 2, 5, 2)
-    # Tan ancho como lo que lleve hecho, así que las esquinas tienen que caber en muy poco.
+    # As wide as the progress so far, so the corners have to fit in very little.
     line = '<rect class="ColorScheme-PositiveText" fill="currentColor" width="16" height="3"/>'
     sheet.frame("progress-", [("PositiveText", 0.12, 2, 0)], corner=3, bottom=line)
     for side in ("top", "bottom", "left", "right"):
@@ -273,10 +273,10 @@ def tasks() -> None:
 
 
 def tabs() -> None:
-    """Pestaña elegida y, con el mismo dibujo, el botón del panel que tiene algo abierto."""
+    """The chosen tab and, with the same drawing, the panel button that has something open."""
     sheet = Sheet()
     sheet.hint("hint-stretch-borders", 4, 4)
-    n, m, r, gap = 8, 16, 4, 4  # el recuadro deja `gap` arriba y abajo, donde el panel tiene su margen
+    n, m, r, gap = 8, 16, 4, 4  # the box leaves `gap` above and below, where the panel has its margin
     show = lambda path: paint("Text", 0.08, path)  # noqa: E731
     for side in ("north-", "south-", "west-", "east-", ""):
         across = side not in ("west-", "east-")
@@ -296,7 +296,7 @@ def tabs() -> None:
 
 
 def highlights() -> None:
-    """Fila señalada o elegida en listas y menús de Plasma."""
+    """A hovered or chosen row in Plasma lists and menus."""
     sheet = Sheet()
     sheet.hint("hint-tile-center")
     for name, opacity in (("normal", 0), ("hover", 0.06), ("selected", 0.09), ("selected+hover", 0.11)):
@@ -306,11 +306,11 @@ def highlights() -> None:
 
 
 def headings() -> None:
-    """Cabecera y pie de los paneles emergentes: sin fondo la primera, algo más oscuro el segundo."""
+    """Header and footer of popups: no background for the first, a bit darker for the second."""
     sheet = Sheet()
     sheet.hint("hint-stretch-borders")
     sheet.frame("header-", [("Text", 0, 0, 0)])
-    # Llega a los bordes de la ventana: las esquinas de abajo son las suyas.
+    # It reaches the edges of the window: the bottom corners are those of the window.
     sheet.frame("footer-", [("Text", 0.04, 7, 0)])
     sheet.items = [i.replace("7 0 0 1", "0 0 0 1") if 'id="footer-top' in i else i for i in sheet.items]
     sheet.margins("", 7, 7, 7, 7)

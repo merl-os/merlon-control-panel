@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dibuja los fondos de pantalla de la distribución (wallpaper.cpp) en distro/rootfs.
+# Draws the wallpapers of the distribution (wallpaper.cpp) in distro/rootfs.
 #   scripts/dev.sh exec distro/tools/wallpaper.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Pasa realmodulestest con los módulos instalados en el equipo, dentro de la sesión desechable
-# de sandbox.sh: abrir un módulo no debe escribir nada y los cambios se guardan al instante.
-# Cada caso va en su propio proceso, con su $HOME y su D-Bus, y deja su registro en la carpeta.
+# Runs realmodulestest with the modules installed on this computer, inside the throwaway session of
+# sandbox.sh: opening a module must not write anything, and changes are saved right away.
+# Each case has its own process, $HOME and D-Bus, and leaves its log in the folder.
 #
-#   scripts/realmodules.sh <carpeta>
+#   scripts/realmodules.sh <folder>
 set -euo pipefail
 
 if [[ "${1:-}" != "--inside" ]]; then
@@ -12,19 +12,19 @@ if [[ "${1:-}" != "--inside" ]]; then
   find "${OUT}" -maxdepth 1 \( -name '*.case.log' -o -name failed.txt \) -delete
   "$(dirname "${BASH_SOURCE[0]}")/sandbox.sh" "${OUT}" /tmp/app/scripts/realmodules.sh --inside
   if [[ -s "${OUT}/failed.txt" ]]; then
-    echo "Casos con fallos:" && cat "${OUT}/failed.txt"
+    echo "Cases with failures:" && cat "${OUT}/failed.txt"
     exit 1
   fi
-  echo "Sin fallos: $(find "${OUT}" -name '*.case.log' | wc -l) casos"
+  echo "No failures: $(find "${OUT}" -name '*.case.log' | wc -l) cases"
   exit 0
 fi
 
 export TEST=/tmp/app/build/bin/realmodulestest
-# El servicio de actividades escribe su configuración la primera vez que arranca. Que lo haga
-# ya, y no mientras se mira qué escribe cada módulo; los casos copian el resultado.
+# The activity service writes its settings the first time it starts. Let it do so now, and not
+# while we look at what each module writes; the cases copy the result.
 /usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
 for _ in {1..60}; do [[ -s "${HOME}/.config/kactivitymanagerdrc" ]] && break; sleep 0.25; done
-[[ -s "${HOME}/.config/kactivitymanagerdrc" ]] || echo "El servicio de actividades no arrancó" >>failed.txt
+[[ -s "${HOME}/.config/kactivitymanagerdrc" ]] || echo "The activity service did not start" >>failed.txt
 run_case() {
   local name="${1//[^[:alnum:]_-]/_}"
   export HOME="${HOME}/${name}"
@@ -32,7 +32,7 @@ run_case() {
   DBUS_SESSION_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address)"
   export DBUS_SESSION_BUS_ADDRESS
   if ! timeout 40 "${TEST}" "$1" >"${name}.case.log" 2>&1; then
-    grep -hE -A1 '^FAIL' "${name}.case.log" >>failed.txt || echo "$1: se cerró sola" >>failed.txt
+    grep -hE -A1 '^FAIL' "${name}.case.log" >>failed.txt || echo "$1: closed by itself" >>failed.txt
   fi
 }
 export -f run_case

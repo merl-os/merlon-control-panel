@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Crea los temas de iconos de la distribución a partir de icons.map y de los SVG de fluent/.
+"""Creates the icon themes of the distribution from icons.map and the SVGs in fluent/.
 
-    make.py <carpeta de salida>            crea <salida>/PlasmaCenter y <salida>/PlasmaCenter-dark
-    make.py --import <carpeta icons/>      copia a fluent/ los que pide icons.map
+    make.py <output folder>              creates <output>/PlasmaCenter and <output>/PlasmaCenter-dark
+    make.py --import <icons/ folder>     copies to fluent/ those that icons.map asks for
 
-La carpeta icons/ es la del paquete de npm @fluentui/svg-icons.
+The icons/ folder is that of the @fluentui/svg-icons npm package.
 """
 
 import re
@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "fluent"
-# Tamaño del icono de KDE -> dibujos de Fluent que mejor le van, por orden.
+# Size of the KDE icon -> Fluent drawings that suit it best, in order.
 SIZES = {16: (16, 20, 24), 22: (20, 24, 16), 32: (32, 28, 24, 20)}
 COLOR_SIZES = {16: (16, 20), 24: (24, 20), 48: (48, 32, 28, 24, 20)}
 TEXT = {"PlasmaCenter": "#1b1b1b", "PlasmaCenter-dark": "#ffffff"}
@@ -59,7 +59,7 @@ def import_from(package: Path) -> None:
                 shutil.copy(path, SOURCES)
     print(f"{len(list(SOURCES.iterdir()))} dibujos copiados")
     if missing:
-        sys.exit("No están en Fluent:\n  " + "\n  ".join(missing))
+        sys.exit("Not in Fluent:\n  " + "\n  ".join(missing))
 
 
 def body(svg: str) -> str:
@@ -67,8 +67,8 @@ def body(svg: str) -> str:
 
 
 def monochrome(path: Path, drawn: int, size: int, text: str) -> str:
-    """Con las clases de KDE, que lo pinta con el color del texto; los demás ven `text`."""
-    # Un dibujo de 20 en un icono de 22 no se estira: lleva margen, para que siga nítido.
+    """With the KDE classes, so that KDE paints it in the text colour; everyone else sees `text`."""
+    # A drawing of 20 in an icon of 22 is not stretched: it gets a margin, so that it stays sharp.
     pad = (size - drawn) / 2 if drawn < size and size - drawn <= 2 else 0
     side = drawn + 2 * pad
     shapes = re.sub(r'\s(?:fill|class)="(?!none)[^"]*"', "", body(path.read_text()))
@@ -177,7 +177,7 @@ def make(theme: Path) -> None:
                          ("start-here", "start-here-plasmacenter"), ("start-here-kde", "start-here-plasmacenter")):  # fmt: skip
         alias(apps, name, target)
 
-    # Los de color de 48 valen para cualquier tamaño: Brisa los tiene de otros y ganarían.
+    # The 48 colour ones work for any size: Breeze has them in other sizes, and those would win.
     seen: dict[str, tuple[int, str, str]] = {}
     for directory, size, kind, mode in entries:
         seen[directory] = (size, kind, mode)
@@ -199,7 +199,7 @@ def make(theme: Path) -> None:
             index += ["Type=Scalable", f"MinSize={smallest}", "MaxSize=512"]
         index.append("")
     (theme / "index.theme").write_text("\n".join(index))
-    # La licencia de Fluent pide que vaya con cada copia.
+    # The Fluent licence asks to go with every copy.
     shutil.copy(HERE / "LICENSE", theme / "LICENSE")
 
 

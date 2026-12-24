@@ -2,174 +2,135 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Qué es
+## What it is
 
-Aplicación de ajustes para KDE Plasma 6 (C++20, Qt 6, KF6) que imita la Configuración de
-Windows 11. Es una interfaz nueva sobre los módulos de Plasma (KCM) ya instalados: los
-ajustes en sí no se reimplementan, pero sí se cambia cómo se dibujan (la «piel»).
+A settings app for KDE Plasma 6 (C++20, Qt 6, KF6) that imitates Windows 11 Settings. It is a new interface on top of the Plasma modules (KCMs)
+that are already installed: the settings themselves are not reimplemented, but the way they are drawn is changed (the “skin”).
 
-## Órdenes
+## Commands
 
-El host es inmutable y no tiene compiladores: **todo se compila en el devcontainer** y no se
-instala nada en el sistema. El binario se ejecuta en el host, porque los KCM, D-Bus y la
-configuración del usuario están ahí.
+The host is immutable and has no compilers: **everything is built in the dev container** and nothing is installed on the system. The binary
+runs on the host, because the KCMs, D-Bus and the user's settings are there.
 
 ```sh
 scripts/dev.sh build
-scripts/dev.sh test                          # compila + ctest
-scripts/dev.sh test -R modulepagetest        # un solo binario de pruebas
-scripts/dev.sh exec env QT_QPA_PLATFORM=offscreen ./build/bin/modulepagetest <función>
-scripts/dev.sh shot /ruta/salida.png [kcm_id|sección]   # captura sin abrir ventana
-scripts/dev.sh run --list-modules            # sección de cada módulo instalado
+scripts/dev.sh test                          # builds + ctest
+scripts/dev.sh test -R modulepagetest        # a single test binary
+scripts/dev.sh exec env QT_QPA_PLATFORM=offscreen ./build/bin/modulepagetest <function>
+scripts/dev.sh shot /path/to/output.png [kcm_id|section]   # a screenshot without opening a window
+scripts/dev.sh run --list-modules            # the section of each installed module
 scripts/dev.sh exec bash -c 'clang-format -i $(find src autotests -name "*.cpp" -o -name "*.h")'
-scripts/dev.sh image                         # rehace la imagen tras tocar el Containerfile
-scripts/gallery.sh <carpeta> [kcm_id|sección…]   # abre y captura páginas (sin argumentos, todas)
-SANDBOX_COLORS=BreezeLight scripts/gallery.sh <carpeta>   # lo mismo con tema claro
-scripts/realmodules.sh <carpeta>             # prueba los módulos instalados de verdad
-scripts/dev.sh distro                        # deja en build/distro-root la aplicación y el tema
-scripts/distro.sh <carpeta>                  # prueba fuentes y temas de build/distro-root
-scripts/desktop.sh <carpeta>                 # captura el escritorio de la distribución
-scripts/dev.sh rpm && scripts/rpmtest.sh <carpeta> --desktop   # paquetes y su comprobación
-scripts/kinoite.sh                           # los instala en la imagen de Kinoite; es lo que pasa la CI
+scripts/dev.sh image                         # rebuilds the image after changing the Containerfile
+scripts/gallery.sh <folder> [kcm_id|section…]    # opens and captures pages (all of them without arguments)
+SANDBOX_COLORS=BreezeLight scripts/gallery.sh <folder>    # the same with a light theme
+scripts/realmodules.sh <folder>              # tests the modules that are really installed
+scripts/dev.sh distro                        # leaves the app and the theme in build/distro-root
+scripts/distro.sh <folder>                   # tests the fonts and themes of build/distro-root
+scripts/desktop.sh <folder>                  # captures the desktop of the distribution
+scripts/dev.sh rpm && scripts/rpmtest.sh <folder> --desktop   # the packages and their checks
+scripts/kinoite.sh                           # installs them on the Kinoite image; this is what CI runs
 ```
 
-Tras un cambio en la piel o en `ModulePage`, pasar `test`, `gallery.sh` completo (deja hojas
-`sheet-NN.png` para revisarlas a ojo) y `realmodules.sh`. Cada uno tarda menos de un minuto y
-no dependen entre sí.
+After a change in the skin or in `ModulePage`, run `test`, the whole of `gallery.sh` (it leaves `sheet-NN.png` sheets to review by eye) and
+`realmodules.sh`. Each takes less than a minute, and they do not depend on each other.
 
-- El contenedor corre sin red; las dependencias nuevas van en `.devcontainer/Containerfile`.
-  Su versión de Fedora debe coincidir con la del host.
-- `gallery.sh` y `realmodules.sh` usan `sandbox.sh`: una sesión de Plasma desechable (KWin
-  virtual, D-Bus propio, `$HOME` en memoria, sin red ni bus del sistema). **Todo lo que cambie
-  ajustes se prueba ahí**, nunca en la sesión del usuario. Los módulos que dependen del bus del
-  sistema (red, usuarios, sonido…) salen vacíos dentro; para verlos con datos está `shot`.
-  Con `SANDBOX_DISTRO=1` lleva encima `build/distro-root` (hay que rehacerlo con `dev.sh distro`
-  tras cada cambio) y `SANDBOX_THEME=dark` elige su tema oscuro.
-- `realmodulestest` se salta solo fuera de `sandbox.sh`, también en `dev.sh test`.
-- `shot` filtra los módulos solo para Wayland, porque usa la plataforma `offscreen`, y
-  `kcm_kscreen` no ve ninguna pantalla.
-- Qt manda los mensajes al journal si stderr no es una terminal. Para verlos en un script
-  hace falta `QT_FORCE_STDERR_LOGGING=1` (`shot` ya lo pone).
+- The container runs without network; new dependencies go in `.devcontainer/Containerfile`. Its Fedora version must match that of the host.
+- `gallery.sh` and `realmodules.sh` use `sandbox.sh`: a throwaway Plasma session (virtual KWin, its own D-Bus, in-memory `$HOME`, no network or
+  system bus). **Anything that changes settings is tested there**, never in the user's session. The modules that depend on the system bus (network,
+  users, sound…) are empty inside; use `shot` to see them with data. With `SANDBOX_DISTRO=1` it has `build/distro-root` on top (rebuild it with
+  `dev.sh distro` after each change), and `SANDBOX_THEME=dark` chooses its dark theme.
+- `realmodulestest` skips itself outside `sandbox.sh`, also in `dev.sh test`.
+- `shot` leaves out the modules that are only for Wayland, because it uses the `offscreen` platform, and `kcm_kscreen` sees no screen.
+- Qt sends its messages to the journal if stderr is not a terminal. To see them in a script you need `QT_FORCE_STDERR_LOGGING=1` (`shot` already sets
+  it).
 
-## Arquitectura
+## Architecture
 
-- `src/core` (`plasmacenter_core`, sin interfaz):
-  - `sections.cpp`: las secciones de la barra lateral y la tabla módulo → sección. **Aquí se
-    recoloca un módulo**; el orden de la tabla es el de la pantalla. Los módulos que no
-    están en ella caen en una sección según su categoría de Plasma, y `--list-modules` los
-    marca como `[unclassified]`. Esa tabla lleva también el icono de cada módulo (un fichero de
-    `src/app/icons`), y `s_names`, los que se llaman como en Windows y no como en Plasma.
-    Una sección con `parent` no sale en la barra: es una tarjeta al final de su sección madre
-    (`about` en Sistema, `files` en Aplicaciones). Las de `ownContent` llevan una página nuestra
-    además de sus módulos (`update`, `taskbar`).
-  - `ModuleCatalog`: descubre los KCM en varias carpetas de plugins (Preferencias del sistema,
-    Centro de información, Dolphin…), descarta los que no son para escritorio o para la
-    plataforma actual, y busca. `HardwareWatcher` (en `src/app`) le dice después cuáles sobran
-    porque no hay hardware; siguen pudiéndose abrir por su id.
-  - `Navigator`: única fuente de verdad de la página visible (sección, módulo, historial,
-    búsqueda). QML y ventana solo reaccionan a él. Su *leave guard* puede cancelar la salida
-    de un módulo con cambios sin guardar.
-  - `Updates`: la página «Actualización de software». Reúne varios `UpdateSource`, que llaman a los
-    programas del sistema (`rpm-ostree`, `flatpak`, `fwupdmgr`) y leen su salida; `updatestest` los
-    cambia por programas falsos en `PATH`. **Nunca probar `install()` en el host**: actualiza de verdad.
-  - `HostName`: el nombre del equipo, que cambia `systemd-hostnamed` (polkit pide la contraseña).
-    `hostnametest` usa uno falso en un D-Bus propio. **Nunca probar `rename()` en el host.**
-- `TaskManager` (en `src/app`): los enlaces con el Administrador de tareas (`../merlon-taskmanager`), que se
-  abre con direcciones `taskmanager:<página>`. Solo se ven si está instalado un `.desktop` que las
-  atienda. Aquí está la tabla módulo → página.
-- `Taskbar` (en `src/app`): la página Personalización → Barra de tareas. No guarda nada: manda un guion a
-  `plasmashell` por D-Bus (`evaluateScript`), que cambia la barra al momento, y lee de él cómo ha
-  quedado. `taskbartest` lo ejecuta contra paneles de mentira en un D-Bus propio.
-- `src/skin` (`plasmacenter_skin`): el aspecto de Windows 11 dentro de los módulos.
-- `src/app`: `MainWindow` es QtWidgets y contiene varias `QQuickWidget` (barra lateral y
-  páginas) que comparten motor QML. No es QML puro porque parte de los KCM, como el de redes,
-  son QtWidgets y no podrían ir incrustados. Los objetos de C++ llegan a QML como singletons
-  de `org.plasmacenter.core` (`singletons.h`). Todo menos `main.cpp` va en la biblioteca
-  `plasmacenter_ui`, para que las pruebas usen la misma interfaz que la aplicación.
+- `src/core` (`plasmacenter_core`, no interface):
+  - `sections.cpp`: the sections of the sidebar and the module → section table. **This is where a module is moved**; the order of the table is that of
+    the screen. Modules that are not in it fall into a section according to their Plasma category, and `--list-modules` marks them as
+    `[unclassified]`. The table also holds the icon of each module (a file in `src/app/icons`), and `s_names` those that are named as in Windows and not
+    as in Plasma. A section with a `parent` is not in the sidebar: it is a card at the end of its parent section (`about` in System, `files` in Apps).
+    Those with `ownContent` have a page of our own besides their modules (`update`, `taskbar`).
+  - `ModuleCatalog`: discovers the KCMs in several plugin folders (System Settings, Info Center, Dolphin…), discards those that are not for the
+    desktop or for the current platform, and searches. `HardwareWatcher` (in `src/app`) later tells it which ones are not needed because there is no
+    hardware for them; they can still be opened by their id.
+  - `Navigator`: the single source of truth about the visible page (section, module, history, search). QML and the window only react to it. Its *leave
+    guard* can cancel leaving a module with unsaved changes.
+  - `Updates`: the “Software update” page. It gathers several `UpdateSource`, which call the programs of the system (`rpm-ostree`, `flatpak`,
+    `fwupdmgr`) and read their output; `updatestest` replaces them with fake programs in `PATH`. **Never try `install()` on the host**: it really
+    updates.
+  - `HostName`: the name of the computer, which is changed by `systemd-hostnamed` (polkit asks for the password). `hostnametest` uses a fake one on its own
+    D-Bus. **Never try `rename()` on the host.**
+- `TaskManager` (in `src/app`): the links to the Task Manager (`../merlon-taskmanager`), which opens with `taskmanager:<page>` addresses. They are only
+  shown if a `.desktop` file that handles them is installed. The module → page table is here.
+- `Taskbar` (in `src/app`): the Personalization → Taskbar page. It stores nothing: it sends a script to `plasmashell` over D-Bus (`evaluateScript`), which
+  changes the taskbar right away, and reads the result from it. `taskbartest` runs it against fake panels on its own D-Bus.
+- `src/skin` (`plasmacenter_skin`): the Windows 11 look inside the modules.
+- `src/app`: `MainWindow` is QtWidgets and holds several `QQuickWidget` (sidebar and pages) that share a QML engine. It is not pure QML because some of the
+  KCMs, such as the network one, are QtWidgets and could not be embedded. The C++ objects reach QML as singletons of `org.plasmacenter.core`
+  (`singletons.h`). Everything but `main.cpp` goes in the `plasmacenter_ui` library, so that the tests use the same interface as the app.
 
-### La piel
+### The skin
 
-- `Skin` es un interceptor de URL del motor QML: cuando un módulo pide ciertos componentes de
-  KDE (la tabla de `skin.cpp`) recibe los de `src/skin/*.qml`, que deben tener **la misma
-  interfaz** que el original. Si aun así un módulo no carga, `ModulePage` lo reabre sin piel y
-  avisa con «opens without the Windows 11 look»; `gallery.sh` lo cuenta como fallo.
-- El fichero sustituido conserva la URL del original. Por eso los nuestros importan
-  `org.plasmacenter.skin` de forma explícita, y llegan al original con la ruta absoluta
-  `qrc:/qt/qml/org/plasmacenter/skin/original/…` (con su `qmldir`).
-- El código del módulo ve los `id` de los componentes de KCMUtils que sustituimos: no usar
-  ahí nombres corrientes como `root`.
-- `SkinStyle` es un `QProxyStyle`: dibuja los controles de los módulos de QtWidgets y también
-  los que el estilo de escritorio de KDE pinta con `QStyle` en los de QML.
-- `FormCards` convierte en tarjetas los `QFormLayout` de los módulos de QtWidgets, también en
-  los diálogos que abren otros módulos (complementos de KRunner, efectos, decoraciones).
-- Los colores de `Kirigami.Theme` solo valen en elementos que estén en la escena: en un `Item`
-  suelto, como los de un singleton, salen negros.
-- Las casillas pálidas de algunas capturas de `gallery.sh` son el color de ventana inactiva de
-  Plasma (hay muchas ventanas a la vez), no un fallo.
-- `PLASMACENTER_NO_SKIN=1` desactiva todo lo anterior, para saber si un fallo es de la piel.
+- `Skin` is a URL interceptor of the QML engine: when a module asks for certain KDE components (the table in `skin.cpp`) it gets those in
+  `src/skin/*.qml`, which must have **the same interface** as the original. If a module still does not load, `ModulePage` opens it again without the skin
+  and warns with “opens without the Windows 11 look”; `gallery.sh` counts it as a failure.
+- The replaced file keeps the URL of the original. That is why ours import `org.plasmacenter.skin` explicitly, and reach the original through the
+  absolute path `qrc:/qt/qml/org/plasmacenter/skin/original/…` (with its `qmldir`).
+- The code of the module sees the `id`s of the KCMUtils components we replace: do not use common names such as `root` there.
+- `SkinStyle` is a `QProxyStyle`: it draws the controls of the QtWidgets modules, and also those that the KDE desktop style paints with `QStyle` in the QML
+  ones.
+- `FormCards` turns the `QFormLayout`s of the QtWidgets modules into cards, also in the dialogs opened by other modules (KRunner plugins, effects,
+  decorations).
+- The `Kirigami.Theme` colours only work in items that are in the scene: in a loose `Item`, such as those of a singleton, they are black.
+- The pale check boxes in some `gallery.sh` screenshots are the inactive window colour of Plasma (there are many windows at once), not a bug.
+- `PLASMACENTER_NO_SKIN=1` turns all of the above off, to find out whether a bug comes from the skin.
 
-### ModulePage: lo delicado
+### ModulePage: the delicate part
 
-Es lo único que escribe en la configuración del usuario; `modulepagetest` cubre estas reglas
-con módulos falsos (`autotests/fakekcm`):
+It is the only thing that writes to the user's settings; `modulepagetest` covers these rules with fake modules (`autotests/fakekcm`):
 
-- Los cambios se aplican al instante, como en Windows, solo si el módulo es QML, lo admite y
-  no necesita autorización. En los demás aparece «Aplicar».
-- Abrir un módulo nunca guarda nada: algunos se marcan como modificados al cargar, así que
-  solo cuentan los cambios posteriores a una interacción del usuario.
-- `supportsInstantApply()` se consulta al `KQuickConfigModule` interior: el `KCModule` que lo
-  envuelve devuelve siempre `true` (visto en KCMUtils 6.33).
-- El tipo de módulo y los fallos de carga se reconocen por la clase que devuelve KCMUtils
-  (`KCModuleQml`, `KCMError`), no por la carpeta del plugin.
-- La ventana cierra el módulo en `closeEvent`, con el bucle de eventos aún vivo. Destruirlo
-  después corrompía la memoria con `kcm_kwindecoration` (fallo intermitente al salir).
-- Cada módulo recibe un `QWidget` contenedor propio y vacío, porque los KCM de QtWidgets
-  instalan su layout directamente en el padre.
-- `ModuleNavigation.qml` une las subpáginas de los módulos QML a nuestra navegación: quita su
-  título y su flecha, y avisa a `Navigator` de cuáles hay abiertas. Depende de la estructura
-  interna del envoltorio de KCMUtils (`pageStack`). Se retrocede siempre con `goBack()`: algunos
-  módulos (usuarios, inicio automático) hacen algo al recibir ese aviso.
+- Changes are applied right away, as in Windows, only if the module is QML, supports it and needs no authorisation. The others show “Apply”.
+- Opening a module never saves anything: some mark themselves as modified when loading, so only the changes after the user has interacted count.
+- `supportsInstantApply()` is asked of the inner `KQuickConfigModule`: the `KCModule` that wraps it always returns `true` (seen in KCMUtils 6.33).
+- The type of module and load failures are recognised by the class KCMUtils returns (`KCModuleQml`, `KCMError`), not by the plugin folder.
+- The window closes the module in `closeEvent`, with the event loop still alive. Destroying it later corrupted memory with `kcm_kwindecoration` (an
+  intermittent crash on exit).
+- Each module gets an empty container `QWidget` of its own, because QtWidgets KCMs install their layout directly on the parent.
+- `ModuleNavigation.qml` joins the subpages of the QML modules to our navigation: it removes their title and arrow, and tells `Navigator` which ones are
+  open. It depends on the internal structure of the KCMUtils wrapper (`pageStack`). Always go back with `goBack()`: some modules (users, autostart) do
+  something when they get that notice.
 
-## Distribución
+## Distribution
 
-`distro/` es el escritorio de la distribución de Linux que llevará esta aplicación; la aplicación
-no lo usa ni lo instala `dev.sh install`. Todo tiene que poder instalarse con los RPM de
-`distro/plasmacenter.spec`: un fichero nuevo en `rootfs` se añade allí a la lista de su paquete, o
-`rpmtest.sh` falla. Carpetas y generadores, en `distro/README.md`. A tener en cuenta:
+`distro/` is the desktop of the Linux distribution that includes this app; the app does not use it and `dev.sh install` does not install it. Everything has
+to be installable with the RPMs of `distro/plasmacenter.spec`: a new file in `rootfs` has to be added there to the list of its package, or `rpmtest.sh`
+fails. For the folders and generators, see `distro/README.md`. Keep in mind:
 
-- Los esquemas de color y el estilo de Plasma los escribe `tools/theme.py`, y los temas de iconos,
-  `icons/make.py`: no se editan a mano.
-- KPackage no sigue enlaces que salgan del paquete: lo común a los dos temas globales va en una
-  plantilla de panel (`layout-templates/org.plasmacenter.taskbar`).
-- El menú Inicio, los ajustes rápidos y las notificaciones son plasmoides con sus propios textos,
-  traducidos en `po/es/plasma_applet_<id>.po`. Las piezas de QML comunes a los dos últimos están en
-  `distro/widgets` y se copian al instalar. En ellos:
-  - `Toasts.qml` (los avisos flotantes) es un singleton y no tiene el dominio de traducción del
-    plasmoide: lo que se use ahí necesita `i18ndc()`.
-  - KWin no mueve una ventana de aviso hasta que se vuelve a pintar; de ahí el `update()` tras
-    colocarlas.
-  - En un `Component` aparte, `prop: prop` se refiere a sí misma aunque haya un `id` con ese nombre.
-  - Un aviso sin `desktop-entry` (el de `notify-send` a secas) no queda en la lista: es un ajuste de
-    Plasma, no un fallo.
-- No usar el `SortFilterProxyModel` de `QtQml.Models` con los modelos de la bandeja: tumba `plasmashell`
-  (Qt 6.12.1) al abrir sus ajustes. Se ordena y se filtra en C++ (`traylist.cpp`, `trayfilter.cpp`).
-- La bandeja (`distro/tray`) es la de Plasma con otra interfaz: su C++ no se puede usar desde un
-  plasmoide de solo QML, así que `plugin.cpp` pide el objeto a la fábrica original con nuestros
-  metadatos y Plasma busca el QML en nuestros recursos. Un programa de Flatpak, como Steam, puede dar
-  la ruta de un icono que solo existe dentro de su caja: `TrayIcons` lo cambia por el de la aplicación.
-- Tamaños de icono y peso visual, en `distro/README.md`. `Kirigami.Icon` redondea hacia abajo.
-- La decoración es de KDecoration3, pero su grupo en `kwinrc` se sigue llamando
-  `org.kde.kdecoration2`.
-- Nada de marcas ni dibujos de Microsoft que no sean libres.
+- The colour schemes and the Plasma style are written by `tools/theme.py`, and the icon themes by `icons/make.py`: do not edit them by hand.
+- KPackage does not follow links that leave the package: what both global themes share goes in a panel template
+  (`layout-templates/org.plasmacenter.taskbar`).
+- The Start menu, the quick settings and the notifications are plasmoids with texts of their own, translated in `po/es/plasma_applet_<id>.po`. The QML
+  pieces shared by the last two are in `distro/widgets` and are copied when installing. In them:
+  - `Toasts.qml` (the floating notifications) is a singleton and does not have the translation domain of the plasmoid: anything used there needs `i18ndc()`.
+  - KWin does not move a notification window until it is painted again; hence the `update()` after placing them.
+  - In a separate `Component`, `prop: prop` refers to itself even if there is an `id` with that name.
+  - A notification without a `desktop-entry` (that of plain `notify-send`) does not stay in the list: that is a Plasma setting, not a bug.
+- Do not use the `SortFilterProxyModel` of `QtQml.Models` with the models of the tray: it brings down `plasmashell` (Qt 6.12.1) when its settings are opened.
+  Sorting and filtering are done in C++ (`traylist.cpp`, `trayfilter.cpp`).
+- The tray (`distro/tray`) is that of Plasma with another interface: its C++ cannot be used from a QML-only plasmoid, so `plugin.cpp` asks the original
+  factory for the object with our metadata, and Plasma looks for the QML in our resources. A Flatpak program, such as Steam, may give the path of an icon that
+  only exists inside its sandbox: `TrayIcons` replaces it with that of the app.
+- For icon sizes and visual weight, see `distro/README.md`. `Kirigami.Icon` rounds down.
+- The decoration uses KDecoration3, but its group in `kwinrc` is still called `org.kde.kdecoration2`.
+- No Microsoft trademarks or artwork that are not free.
 
-**No se incumple la licencia de ninguna fuente**: solo entran las que se pueden redistribuir, sin
-modificar, con su `LICENSE.txt` y sus sumas en `distro/<fuente>.sha256`. Segoe UI no se puede
-incluir.
+**No font licence is broken**: only fonts that can be redistributed are included, unmodified, with their `LICENSE.txt` and their checksums in
+`distro/<font>.sha256`. Segoe UI cannot be included.
 
-## Convenciones
+## Conventions
 
-- Licencia GPL-3.0-or-later. Un fichero con partes de otro proyecto lleva en la cabecera los avisos
-  del original, como los de `src/skin`.
-- Código, comentarios y textos de origen en inglés; documentación y scripts en español.
-- Todo texto visible pasa por `i18nc()` y se traduce en `po/es/plasmacenter.po`, que se
-  mantiene a mano.
+- GPL-3.0-or-later licence. A file with parts from another project keeps the notices of the original in its header, like those in `src/skin`.
+- Everything in the repository is in English: code, comments, documentation, scripts and commit messages.
+- All visible text goes through `i18nc()` and is translated in `po/es/plasmacenter.po`, which is maintained by hand.

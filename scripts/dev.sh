@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compila y prueba dentro del devcontainer (Podman, sin red) y ejecuta en el host.
-# El contenedor solo ve este repositorio: ni $HOME, ni D-Bus, ni Wayland.
+# Builds and tests inside the devcontainer (Podman, no network) and runs on the host.
+# The container only sees this repository: no $HOME, no D-Bus, no Wayland.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,9 +27,9 @@ build() {
   in_container bash -c '
     [[ -f build/build.ninja ]] || cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     ninja -C build
-    # sandbox.sh lo usa en el host, que puede no tenerlo.
+    # sandbox.sh uses it on the host, which may not have it.
     [[ -e build/tools/dbus-daemon ]] || install -D /usr/bin/dbus-daemon build/tools/dbus-daemon
-    # Y distro.sh, las fuentes de la distribución que vienen de paquetes de Fedora.
+    # And distro.sh, the fonts of the distribution that come from Fedora packages.
     [[ -e build/tools/fonts ]] || { mkdir -p build/tools && cp -r /usr/share/fonts/cascadia-mono-fonts build/tools/fonts; }'
 }
 
@@ -42,11 +42,11 @@ case "${cmd}" in
   test)  build && in_container ctest --test-dir build --output-on-failure -j "$(nproc)" "$@" ;;
   run)   build && exec "${BIN}" "$@" ;;
   shot)
-    # shot <fichero.png> [página]: captura la ventana sin abrirla en el escritorio
+    # shot <file.png> [page]: captures the window without opening it on the desktop
     build && QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 \
       exec "${BIN}" --screenshot "$@" ;;
   install|uninstall)
-    # El contenedor no ve $HOME: deja los ficheros en build/stage y se copian desde aquí.
+    # The container cannot see $HOME: it leaves the files in build/stage and they are copied from here.
     prefix="${1:-${HOME}/.local}"
     build
     in_container bash -c 'rm -rf build/stage && cmake --install build --prefix build/stage >/dev/null'
@@ -60,13 +60,13 @@ case "${cmd}" in
     done
     ;;
   distro)
-    # Aplicación y añadidos de la distribución tal como quedan en el sistema: sandbox.sh y el RPM.
+    # The app and the additions of the distribution as they end up in the system: sandbox.sh and the RPM.
     build
     in_container bash -c 'rm -rf build/distro-root && export DESTDIR=/workspace/build/distro-root &&
       cmake --install build --prefix /usr >/dev/null && cmake --install build --prefix /usr --component distro >/dev/null' ;;
   rpm)
-    # Compila aparte, desde una copia de los ficheros del repositorio (también los que aún no
-    # están en un commit), y pasa las pruebas. Los paquetes quedan en build/rpm/RPMS.
+    # Builds separately, from a copy of the files of the repository (also those that are not in a
+    # commit yet), and runs the tests. The packages end up in build/rpm/RPMS.
     version="$(sed -n 's/^project(plasmacenter VERSION \([0-9.]*\).*/\1/p' "${ROOT}/CMakeLists.txt")"
     top="${ROOT}/build/rpm"
     rm -rf "${top}" && mkdir -p "${top}/SOURCES"
@@ -78,18 +78,18 @@ case "${cmd}" in
   exec)  in_container "$@" ;;
   *)
     cat <<EOF
-Uso: scripts/dev.sh <orden>
-  image                   Construye la imagen del devcontainer (necesita red)
-  build                   Compila en el contenedor
-  test [args de ctest]    Compila y pasa las pruebas; una sola: test -R navigator
-  run [kcm_id|sección]    Compila y abre la aplicación en el host
-  run --list-modules      Muestra en qué sección cae cada módulo instalado
-  shot <png> [página]     Captura la ventana sin mostrarla
-  install [prefijo]       Instala la aplicación solo para este usuario (~/.local)
-  uninstall [prefijo]     Quita lo que puso install
-  distro                  Deja en build/distro-root lo que lleva la distribución
-  rpm                     Crea los paquetes de la distribución en build/rpm
-  shell | exec <cmd...>   Terminal u orden dentro del contenedor
+Usage: scripts/dev.sh <command>
+  image                   Build the devcontainer image (needs the network)
+  build                   Build in the container
+  test [ctest args]       Build and run the tests; a single one: test -R navigator
+  run [kcm_id|section]    Build and open the app on the host
+  run --list-modules      Show which section each installed module falls into
+  shot <png> [page]       Capture the window without showing it
+  install [prefix]        Install the app for this user only (~/.local)
+  uninstall [prefix]      Remove what install put there
+  distro                  Leave in build/distro-root what the distribution has
+  rpm                     Build the packages of the distribution in build/rpm
+  shell | exec <cmd...>   A terminal or a command inside the container
 EOF
     ;;
 esac
