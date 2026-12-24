@@ -34,13 +34,13 @@ T.AbstractButton {
 
         RowLayout {
             Layout.minimumHeight: 44
-            spacing: 18
+            spacing: 16
 
             Glyph {
                 // Those of the apps are a bit larger, around the same center.
-                Layout.leftMargin: ours ? 18 : 14
-                Layout.rightMargin: ours ? 0 : -4
-                implicitWidth: ours ? 20 : 28
+                Layout.leftMargin: ours ? 16 : 14
+                Layout.rightMargin: ours ? 0 : -2
+                implicitWidth: ours ? 24 : 28
                 implicitHeight: implicitWidth
                 name: root.glyph
                 fallbackIcon: root.icon.name
@@ -76,9 +76,9 @@ T.AbstractButton {
                 opacity: 0.7
             }
             Glyph {
-                Layout.rightMargin: 16
-                implicitWidth: 16
-                implicitHeight: 16
+                Layout.rightMargin: 14
+                implicitWidth: 20
+                implicitHeight: 20
                 visible: root.checkable
                 opacity: 0.8
                 name: "chevron_down"

@@ -45,9 +45,10 @@ Rectangle {
             contentItem: Item {
                 Glyph {
                     anchors.centerIn: parent
-                    implicitWidth: 18
-                    implicitHeight: 18
+                    implicitWidth: 20
+                    implicitHeight: 20
                     name: "arrow_left"
+                    color: root.Kirigami.Theme.textColor // disabled, it would fade twice
                     opacity: back.enabled ? 1 : 0.35
                 }
             }
@@ -148,9 +149,10 @@ Rectangle {
 
                 Glyph {
                     anchors.centerIn: parent
-                    implicitWidth: 16
-                    implicitHeight: 16
+                    implicitWidth: 20
+                    implicitHeight: 20
                     opacity: 0.8
+                    color: root.Kirigami.Theme.textColor // also with nothing to clear
                     name: parent.enabled ? "dismiss" : "search"
                 }
                 HoverHandler {

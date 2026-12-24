@@ -29,10 +29,10 @@ T.AbstractButton {
 
     contentItem: RowLayout {
         id: row
-        spacing: 18
+        spacing: 16
 
         Glyph {
-            Layout.leftMargin: 18
+            Layout.leftMargin: 16
             name: root.glyph
             fallbackIcon: root.icon.name
         }
@@ -58,9 +58,9 @@ T.AbstractButton {
             }
         }
         Glyph {
-            Layout.rightMargin: 16
-            implicitWidth: 16
-            implicitHeight: 16
+            Layout.rightMargin: 14
+            implicitWidth: 20
+            implicitHeight: 20
             opacity: 0.8
             name: root.actionGlyph
         }

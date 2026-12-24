@@ -10,7 +10,7 @@ T.AbstractButton {
     property bool current: false
     required property string glyph
 
-    implicitHeight: 36
+    implicitHeight: 40
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.PageTab
@@ -27,7 +27,7 @@ T.AbstractButton {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 3
-            height: root.current ? 16 : 0
+            height: root.current ? 18 : 0
             radius: 1.5
             color: Kirigami.Theme.highlightColor
 
@@ -38,7 +38,7 @@ T.AbstractButton {
     }
 
     contentItem: RowLayout {
-        spacing: 14
+        spacing: 12
 
         Glyph {
             Layout.leftMargin: 12

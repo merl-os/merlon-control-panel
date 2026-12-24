@@ -28,6 +28,17 @@ ecm_add_test(taskmanagertest.cpp
     LINK_LIBRARIES plasmacenter_ui Qt6::Test
 )
 
+ecm_add_test(taskbartest.cpp
+    TEST_NAME taskbartest
+    LINK_LIBRARIES plasmacenter_ui Qt6::Test
+)
+
+ecm_add_test(traytest.cpp
+    TEST_NAME traytest
+    LINK_LIBRARIES plasmacenter_tray Qt6::Test
+)
+set_tests_properties(traytest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # With the modules installed on the system. Skipped outside scripts/sandbox.sh.
 ecm_add_test(realmodulestest.cpp
     TEST_NAME realmodulestest

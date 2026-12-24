@@ -4,6 +4,7 @@
 #include "modulecatalog.h"
 #include "navigator.h"
 #include "systeminfo.h"
+#include "taskbar.h"
 #include "taskmanager.h"
 #include "updates.h"
 
@@ -20,6 +21,7 @@ struct Singletons {
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Updates", &updates);
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "HostName", &hostName);
         qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "TaskManager", &taskManager);
+        qmlRegisterSingletonInstance("org.plasmacenter.core", 1, 0, "Taskbar", &taskbar);
     }
 
     ModuleCatalog catalog;
@@ -28,4 +30,5 @@ struct Singletons {
     Updates updates;
     HostName hostName;
     TaskManager taskManager;
+    Taskbar taskbar;
 };

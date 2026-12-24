@@ -1,0 +1,166 @@
+#include "taskbar.h"
+
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QJsonDocument>
+
+using namespace Qt::StringLiterals;
+
+namespace
+{
+/**
+ * Plasma only has icons of some sizes, and the taskbar uses the largest that fits: 22, 32 or 48.
+ * These heights leave the same room around each one.
+ */
+int heightFor(Taskbar::Size size)
+{
+    switch (size) {
+    case Taskbar::Small:
+        return 38;
+    case Taskbar::Large:
+        return 68;
+    default:
+        return 52;
+    }
+}
+
+constexpr int s_spacing = 1;
+constexpr int s_systemIconSize = 20;
+
+/** Every bar with applications, in case there is one on each screen. %1 is what to do with them. */
+const auto s_script = uR"((function() {
+const bars = panels().filter(p => p.widgets("org.kde.plasma.icontasks").length > 0);
+const inside = (...types) => [].concat(...bars.map(p => p.widgets().filter(w => types.includes(w.type))));
+const tasks = inside("org.kde.plasma.icontasks");
+const trays = inside("org.plasmacenter.tray", "org.kde.plasma.systemtray");
+const own = inside("org.plasmacenter.tray", "org.plasmacenter.quicksettings", "org.plasmacenter.notifications");
+const read = (list, key, fallback) => {
+    if (list.length === 0) {
+        return fallback;
+    }
+    list[0].currentConfigGroup = ["General"];
+    return list[0].readConfig(key, fallback);
+};
+const write = (list, key, value) => list.forEach(w => {
+    w.currentConfigGroup = ["General"];
+    w.writeConfig(key, value);
+    w.reloadConfig();
+});
+%1
+print(JSON.stringify({
+    bars: bars.length,
+    height: bars.length > 0 ? bars[0].height : 0,
+    spacing: Number(read(tasks, "iconSpacing", 1)),
+    own: own.length,
+    trays: trays.length,
+    systemIconSize: Number(read(own, "iconSize", 20)),
+    showsAll: String(read(trays, "showAllItems", false)) === "true"
+}));
+})())"_s;
+}
+
+Taskbar::Taskbar(const QDBusConnection &bus, QObject *parent)
+    : QObject(parent)
+    , m_bus(bus)
+{
+}
+
+bool Taskbar::isAvailable() const
+{
+    return m_state["bars"_L1].toInt() > 0;
+}
+
+Taskbar::Size Taskbar::size() const
+{
+    // Any other height that the user has given it is that of the icons that fit.
+    const int height = m_state["height"_L1].toInt(heightFor(Medium));
+    return height < 40 ? Small : height < 56 ? Medium : Large;
+}
+
+void Taskbar::setSize(Size size)
+{
+    run(u"bars.forEach(p => p.height = %1);"_s.arg(heightFor(size)));
+}
+
+int Taskbar::spacing() const
+{
+    return m_state["spacing"_L1].toInt(s_spacing);
+}
+
+void Taskbar::setSpacing(int spacing)
+{
+    run(u"write(tasks, 'iconSpacing', %1);"_s.arg(std::clamp(spacing, 0, 3)));
+}
+
+int Taskbar::systemIconSize() const
+{
+    return m_state["systemIconSize"_L1].toInt(s_systemIconSize);
+}
+
+void Taskbar::setSystemIconSize(int size)
+{
+    run(u"write(own, 'iconSize', %1);"_s.arg(std::clamp(size, 16, 32)));
+}
+
+bool Taskbar::hasOwnIcons() const
+{
+    return m_state["own"_L1].toInt() > 0;
+}
+
+bool Taskbar::hasTray() const
+{
+    return m_state["trays"_L1].toInt() > 0;
+}
+
+bool Taskbar::showsAll() const
+{
+    return m_state["showsAll"_L1].toBool();
+}
+
+void Taskbar::setShowsAll(bool all)
+{
+    run(u"write(trays, 'showAllItems', %1);"_s.arg(all ? "true"_L1 : "false"_L1));
+}
+
+bool Taskbar::isDefault() const
+{
+    return !isAvailable()
+        || (m_state["height"_L1].toInt() == heightFor(Medium) && spacing() == s_spacing && systemIconSize() == s_systemIconSize && !showsAll());
+}
+
+void Taskbar::refresh()
+{
+    run({});
+}
+
+void Taskbar::reset()
+{
+    run(u"bars.forEach(p => p.height = %1); write(tasks, 'iconSpacing', %2); write(own, 'iconSize', %3); write(trays, 'showAllItems', false);"_s.arg(heightFor(Medium))
+            .arg(s_spacing)
+            .arg(s_systemIconSize));
+}
+
+void Taskbar::chooseIcons()
+{
+    run(u"if (trays.length > 0) { trays[0].showConfigurationInterface(); }"_s);
+}
+
+void Taskbar::run(const QString &change)
+{
+    auto message = QDBusMessage::createMethodCall(u"org.kde.plasmashell"_s, u"/PlasmaShell"_s, u"org.kde.PlasmaShell"_s, u"evaluateScript"_s);
+    // Without it, asking would start another desktop where there is none.
+    message.setAutoStartService(false);
+    message << s_script.arg(change);
+    auto watcher = new QDBusPendingCallWatcher(m_bus.asyncCall(message), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        const QDBusPendingReply<QString> reply = *watcher;
+        if (reply.isError()) {
+            qWarning() << "Plasma did not answer about the taskbar:" << reply.error().message();
+        }
+        m_state = reply.isError() ? QJsonObject() : QJsonDocument::fromJson(reply.value().toUtf8()).object();
+        // Also when nothing has changed: a control may be showing what could not be done.
+        Q_EMIT changed();
+    });
+}

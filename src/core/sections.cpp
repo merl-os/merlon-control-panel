@@ -24,6 +24,13 @@ const std::array s_sections{
             kli18nc("@info settings section", "Updates for the system and the apps, installed versions"),
             true},
 
+    Section{"taskbar",
+            "taskbar",
+            kli18nc("@title settings section", "Taskbar"),
+            "personalization",
+            kli18nc("@info settings section", "Size of the icons, space between them, which ones are in sight"),
+            true,
+            kli18nc("@info words to search for the Taskbar page", "panel, height, system tray, notification area, hidden icons, dock")},
     Section{"files",
             "folder",
             kli18nc("@title settings section", "File manager"),

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Abre el escritorio de la distribución en la sesión desechable de sandbox.sh y lo captura:
-# escritorio, ventanas, menú Inicio, notificaciones y ajustes rápidos.
+# escritorio, ventanas, menú Inicio, notificaciones, ajustes rápidos y bandeja.
 #
 #   scripts/dev.sh distro && scripts/desktop.sh <carpeta>
 set -euo pipefail
@@ -16,6 +16,8 @@ if [[ "${1:-}" != "--inside" ]]; then
   session dark dark &
   session search light 'search.text = "con";' &
   session apps dark 'showingAll = true;' &
+  # Más de cuatro sesiones a la vez pueden tumbar el controlador gráfico.
+  wait
   session switch dark &
   session panels-light light &
   session panels-dark dark &
@@ -23,7 +25,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   ls "${OUT}"/*.png
   # Avisos de nuestros QML. Los de Plasma no cuentan.
   ! grep -hE 'org\.plasmacenter.*(Error|Warning|TypeError|not |Unable|[Ff]ailed)|org\.plasmacenter[^ ]*\.qml:[0-9]+' "${OUT}"/*.log | sort | uniq -c | grep . || exit 1
-  [[ "$(ls "${OUT}"/*.png | wc -l)" == 19 ]] || { echo "FALLO: faltan capturas" && exit 1; }
+  [[ "$(ls "${OUT}"/*.png | wc -l)" == 23 ]] || { echo "FALLO: faltan capturas" && exit 1; }
   exit 0
 fi
 
@@ -62,7 +64,7 @@ plasmashell --no-respawn >"/tmp/out/${name}-shell.log" 2>&1 &
 wait_for script 'print(panels().length)'
 sleep 3
 if [[ "${name}" == panels-* ]]; then
-  widget() { grep -B3 "plugin=org.plasmacenter.$1\$" "${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc" | grep -oE 'Applets\]\[[0-9]+' | grep -oE '[0-9]+$'; }
+  widget() { script "print(panels()[0].widgets().find(w => w.type === 'org.plasmacenter.$1').id)" | grep -oE '[0-9]+'; }
   press() { gdbus call --session --dest org.kde.kglobalaccel --object-path /component/plasmashell --method org.kde.kglobalaccel.Component.invokeShortcut "activate widget $(widget "$1")" >/dev/null; }
   # Sin identificar, un programa no deja sus avisos en la lista.
   notify() { notify-send -h string:desktop-entry:"$1" -a "$2" -i "$3" "${@:4}"; }
@@ -82,6 +84,19 @@ if [[ "${name}" == panels-* ]]; then
   press quicksettings
   sleep 2
   shot quicksettings
+  press quicksettings
+  # Lo que hay detrás de la flecha y, luego, todo a la vista.
+  python3 -I /tmp/app/distro/tools/trayitems.py &
+  tray='const t = panels()[0].widgets().find(w => w.type === "org.plasmacenter.tray"); t.currentConfigGroup = ["General"];'
+  script "${tray} t.globalShortcut = 'Meta+F8';" >/dev/null
+  sleep 2.5
+  press tray
+  sleep 1.5
+  shot tray
+  script "${tray} t.writeConfig('showAllItems', true); t.reloadConfig();" >/dev/null
+  press tray
+  sleep 1.5
+  shot tray-all
   exit 0
 fi
 shot desktop

@@ -130,8 +130,9 @@ PlasmoidItem {
             Kirigami.Icon {
                 Layout.alignment: Qt.AlignCenter
                 visible: Toasts.inhibited || root.unread === 0
-                implicitWidth: 16
-                implicitHeight: 16
+                implicitWidth: Plasmoid.configuration.iconSize
+                implicitHeight: Plasmoid.configuration.iconSize
+                roundToIconSize: false
                 source: Toasts.inhibited ? "notifications-disabled-symbolic" : "notification-inactive-symbolic"
                 isMask: true
                 color: Kirigami.Theme.textColor
@@ -139,9 +140,9 @@ PlasmoidItem {
             Rectangle {
                 Layout.alignment: Qt.AlignCenter
                 visible: !Toasts.inhibited && root.unread > 0
-                implicitWidth: Math.max(16, count.implicitWidth + 8)
-                implicitHeight: 16
-                radius: 8
+                implicitWidth: Math.max(implicitHeight, count.implicitWidth + 10)
+                implicitHeight: Plasmoid.configuration.iconSize
+                radius: height / 2
                 color: Kirigami.Theme.highlightColor
 
                 PlasmaComponents.Label {
@@ -149,7 +150,7 @@ PlasmoidItem {
                     anchors.centerIn: parent
                     text: root.unread > 99 ? "99+" : root.unread
                     textFormat: Text.PlainText
-                    font.pixelSize: 10
+                    font.pixelSize: Math.round(Plasmoid.configuration.iconSize * 0.55)
                     color: Kirigami.Theme.highlightedTextColor
                 }
             }

@@ -108,7 +108,7 @@ Item {
             rightMargin: root.sideMargin
         }
         implicitHeight: 36
-        leftPadding: 40
+        leftPadding: 44
         rightPadding: 16
         focus: true
         placeholderText: i18nc("@info:placeholder", "Search for apps, settings, and documents")
@@ -126,8 +126,9 @@ Item {
                     leftMargin: 14
                     verticalCenter: parent.verticalCenter
                 }
-                width: 16
-                height: 16
+                width: 20
+                height: 20
+                roundToIconSize: false
                 source: "search-symbolic"
                 color: Kirigami.Theme.textColor
                 isMask: true
@@ -443,6 +444,7 @@ Item {
             contentItem: Kirigami.Icon {
                 implicitWidth: 20
                 implicitHeight: 20
+                roundToIconSize: false
                 source: "system-shutdown-symbolic"
             }
 

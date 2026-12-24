@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Category": "Windows and Tasks",
+        "Description": "Icons of the applications in the background: the ones you choose, and the rest a click away",
+        "Description[es]": "Iconos de las aplicaciones en segundo plano: los que elija y, a un clic, los demás",
+        "EnabledByDefault": true,
+        "Icon": "preferences-desktop-notification",
+        "License": "GPL-3.0-or-later",
+        "Name": "Taskbar Icons",
+        "Name[es]": "Iconos de la barra",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-ContainmentType": "CustomEmbedded"
+}

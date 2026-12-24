@@ -1,8 +1,8 @@
-// Taskbar of 48 pixels, with its buttons in the middle of the screen.
+// Taskbar of 52 pixels, with its buttons in the middle of the screen.
 
 const panel = new Panel;
 panel.location = "bottom";
-panel.height = 48;
+panel.height = 52; // with 48, icons of 32 nearly touch the line under them
 panel.floating = false;
 panel.floatingApplets = true; // what opens from it leaves a gap
 
@@ -13,13 +13,13 @@ panel.addWidget("org.plasmacenter.startmenu").globalShortcut = "Alt+F1";
 const tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", ["preferred://filemanager", "preferred://browser", "applications:org.kde.discover.desktop", "applications:plasmacenter.desktop"]);
-tasks.writeConfig("iconSpacing", 0);
+tasks.writeConfig("iconSpacing", 1); // the side margins of the theme, once
 
 panel.addWidget("org.kde.plasma.panelspacer");
 
-// The tray only has what other applications put there: our own widgets do the rest.
+// The icons of the applications, and what is of Plasma and our own widgets do not show.
 const replaced = ["battery", "bluetooth", "brightness", "networkmanagement", "notifications", "volume"].map(name => "org.kde.plasma." + name);
-const tray = panel.addWidget("org.kde.plasma.systemtray");
+const tray = panel.addWidget("org.plasmacenter.tray");
 tray.currentConfigGroup = ["General"];
 // Those that it knows and are not among the extra ones are those that the user took out.
 const known = String(tray.readConfig("knownItems", "")).split(",").filter(id => id.length > 0);

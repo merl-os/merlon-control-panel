@@ -70,8 +70,9 @@ T.AbstractButton {
             spacing: 12
 
             Kirigami.Icon {
-                implicitWidth: 16
-                implicitHeight: 16
+                implicitWidth: 20
+                implicitHeight: 20
+                roundToIconSize: false
                 source: root.model.ConnectionIcon.endsWith("-symbolic") ? root.model.ConnectionIcon : root.model.ConnectionIcon + "-symbolic"
                 fallback: "network-wired-symbolic"
                 isMask: true

@@ -126,8 +126,10 @@ PlasmoidItem {
                 Kirigami.Icon {
                     required property string modelData
 
-                    implicitWidth: 16
-                    implicitHeight: 16
+                    // As the icons of the tray. The drawing fills four fifths.
+                    implicitWidth: Plasmoid.configuration.iconSize
+                    implicitHeight: Plasmoid.configuration.iconSize
+                    roundToIconSize: false
                     source: root.symbolic(modelData)
                     isMask: true
                     color: Kirigami.Theme.textColor

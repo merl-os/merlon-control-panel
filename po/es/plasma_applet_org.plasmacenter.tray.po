@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@action:inmenu of the taskbar"
+msgid "Show All Icons"
+msgstr "Mostrar todos los iconos"
+
+msgctxt "@info:tooltip"
+msgid "Show hidden icons"
+msgstr "Mostrar iconos ocultos"
+
+msgctxt "@action:button"
+msgid "Show hidden icons"
+msgstr "Mostrar iconos ocultos"
+
+msgctxt "@title:window"
+msgid "Hidden Icons"
+msgstr "Iconos ocultos"
+
+msgctxt "@title:group icons of the taskbar"
+msgid "Applications"
+msgstr "Aplicaciones"
+
+msgctxt "@title:group icons of the taskbar"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "@action:button"
+msgid "Go Back"
+msgstr "Volver"
+
+msgctxt "@action:button"
+msgid "More Actions"
+msgstr "Más acciones"
+
+msgctxt "@action:button"
+msgid "Choose the Icons of the Taskbar"
+msgstr "Elegir los iconos de la barra"
+
+msgctxt "@action:button"
+msgid "Keep Open"
+msgstr "Mantener abierto"
+
+msgctxt "@action:inmenu"
+msgid "Quit %1"
+msgstr "Cerrar %1"
+
+msgctxt "@title:tab"
+msgid "Icons"
+msgstr "Iconos"
+
+msgctxt "@option:check"
+msgid "Show all the icons in use on the taskbar"
+msgstr "Mostrar en la barra todos los iconos en uso"
+
+msgctxt "@info"
+msgid "Only those with nothing to say stay behind the arrow."
+msgstr "Detrás de la flecha solo quedan los que no tienen nada que decir."
+
+msgctxt "@info"
+msgid "Choose the ones that you want to see. The rest are behind the arrow, and come out when they need you."
+msgstr "Elija los que quiera ver. Los demás quedan detrás de la flecha y salen cuando le necesiten."

@@ -73,7 +73,8 @@ PlasmoidItem {
         }
         Kirigami.Icon {
             anchors.centerIn: parent
-            width: Math.min(24, parent.width, parent.height)
+            // As the applications next to it: the largest size of icon that fits, with some room.
+            width: Math.min(parent.width, parent.height) - 8
             height: width
             source: Plasmoid.icon
             scale: button.pressed ? 0.85 : 1

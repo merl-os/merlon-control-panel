@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <!-- The names are those of the tray of Plasma: its plugin reads some of them. -->
+  <group name="General">
+    <entry name="extraItems" type="StringList">
+      <label>Widgets of Plasma that go in here</label>
+    </entry>
+    <entry name="knownItems" type="StringList" hidden="true">
+      <label>Those that have already been offered: one that is here and not in extraItems was taken out</label>
+    </entry>
+    <entry name="disabledStatusNotifiers" type="StringList">
+      <label>Applications whose icon is never shown</label>
+    </entry>
+    <entry name="shownItems" type="StringList">
+      <label>Icons that the user wants on the taskbar</label>
+    </entry>
+    <entry name="hiddenItems" type="StringList">
+      <label>Icons that the user took out of the taskbar</label>
+    </entry>
+    <entry name="showAllItems" type="Bool">
+      <label>Every icon in use is on the taskbar</label>
+      <default>false</default>
+    </entry>
+    <entry name="iconSize" type="Int">
+      <label>Place for each icon on the taskbar, of which the drawing fills four fifths</label>
+      <default>20</default>
+      <min>16</min>
+      <max>32</max>
+    </entry>
+    <entry name="pin" type="Bool">
+      <label>The popup stays open when another window is activated</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

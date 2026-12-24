@@ -6,8 +6,8 @@ Rectangle {
 
     property color ink
 
-    implicitWidth: 16
-    implicitHeight: 16
+    implicitWidth: 20
+    implicitHeight: 20
     radius: width / 2
     color: "transparent"
     border.color: ink

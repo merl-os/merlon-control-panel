@@ -55,8 +55,9 @@ T.AbstractButton {
             id: icon
             x: (root.hasPage ? parent.width / 4 : parent.width / 2) - width / 2
             y: 24 - height / 2
-            width: 16
-            height: 16
+            width: 20
+            height: 20
+            roundToIconSize: false
             source: root.icon.name
             isMask: true
             color: root.ink
@@ -77,8 +78,8 @@ T.AbstractButton {
 
             Kirigami.Icon {
                 anchors.centerIn: parent
-                width: 12
-                height: 12
+                width: 16
+                height: 16
                 source: "arrow-right-symbolic"
                 isMask: true
                 color: root.ink

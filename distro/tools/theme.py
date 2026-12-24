@@ -228,7 +228,7 @@ def surface(name: str, radius: int, opacity: float, margin: int, line: float = 0
 def panel(name: str, opacity: float) -> None:
     sheet = Sheet()
     sheet.bordered("", "Background", opacity, 0, 0.10)
-    # Con 48 px de alto quedan 40 para los botones, como en Windows 11.
+    # Con 52 px de alto quedan 44 para los botones: el icono de 32 y aire alrededor.
     sheet.margins("", 4, 4, 4, 4)
     sheet.margins("thick-", 4, 4, 4, 4)
     sheet.hint("thick-center", 10, 10)
@@ -260,7 +260,10 @@ def tasks() -> None:
     }  # fmt: skip
     for name, (layers, bottom) in states.items():
         sheet.frame(f"{name}-", layers, corner=12, bottom=bottom)
-        sheet.margins(f"{name}-", 8, 8, 8, 8)
+        # Plasma solo usa sus tamaños de icono (22, 32, 48…): con estos márgenes sale a 32 en barras de
+        # 48 a 55 px. Un poco arriba, porque la rayita también pesa.
+        # Los lados son la separación entre iconos: 4 px, que se suman al alto de la barra.
+        sheet.margins(f"{name}-", 3, 2, 5, 2)
     # Tan ancho como lo que lleve hecho, así que las esquinas tienen que caber en muy poco.
     line = '<rect class="ColorScheme-PositiveText" fill="currentColor" width="16" height="3"/>'
     sheet.frame("progress-", [("PositiveText", 0.12, 2, 0)], corner=3, bottom=line)

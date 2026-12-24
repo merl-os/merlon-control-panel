@@ -51,8 +51,8 @@ Rectangle {
                 id: glyph
                 x: 11
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: 16
-                implicitHeight: 16
+                implicitWidth: 20
+                implicitHeight: 20
                 name: "pulse"
             }
             Text {

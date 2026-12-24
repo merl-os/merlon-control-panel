@@ -12,6 +12,7 @@ Rectangle {
     readonly property bool home: !searching && Navigator.section.length === 0
     readonly property bool about: !searching && Navigator.section === "about" && Navigator.module.length === 0
     readonly property bool updates: !searching && Navigator.section === "update" && Navigator.module.length === 0
+    readonly property bool taskbar: !searching && Navigator.section === "taskbar"
     readonly property var entries: {
         Catalog.revision; // ask again when it changes
         return searching ? Catalog.search(Navigator.query) : home ? Catalog.recommended() : Catalog.entriesIn(Navigator.section);
@@ -94,6 +95,12 @@ Rectangle {
                 active: root.updates
                 visible: active
                 sourceComponent: UpdatePanel {}
+            }
+            Loader {
+                Layout.fillWidth: true
+                active: root.taskbar
+                visible: active
+                sourceComponent: TaskbarPanel {}
             }
             Text {
                 Layout.topMargin: root.home ? 0 : 20

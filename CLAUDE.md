@@ -60,7 +60,7 @@ no dependen entre sí.
     `src/app/icons`), y `s_names`, los que se llaman como en Windows y no como en Plasma.
     Una sección con `parent` no sale en la barra: es una tarjeta al final de su sección madre
     (`about` en Sistema, `files` en Aplicaciones). Las de `ownContent` llevan una página nuestra
-    además de sus módulos (`update`).
+    además de sus módulos (`update`, `taskbar`).
   - `ModuleCatalog`: descubre los KCM en varias carpetas de plugins (Preferencias del sistema,
     Centro de información, Dolphin…), descarta los que no son para escritorio o para la
     plataforma actual, y busca. `HardwareWatcher` (en `src/app`) le dice después cuáles sobran
@@ -76,6 +76,9 @@ no dependen entre sí.
 - `TaskManager` (en `src/app`): los enlaces con el Administrador de tareas (`../taskmanager`), que se
   abre con direcciones `taskmanager:<página>`. Solo se ven si está instalado un `.desktop` que las
   atienda. Aquí está la tabla módulo → página.
+- `Taskbar` (en `src/app`): la página Personalización → Barra de tareas. No guarda nada: manda un guion a
+  `plasmashell` por D-Bus (`evaluateScript`), que cambia la barra al momento, y lee de él cómo ha
+  quedado. `taskbartest` lo ejecuta contra paneles de mentira en un D-Bus propio.
 - `src/skin` (`plasmacenter_skin`): el aspecto de Windows 11 dentro de los módulos.
 - `src/app`: `MainWindow` es QtWidgets y contiene varias `QQuickWidget` (barra lateral y
   páginas) que comparten motor QML. No es QML puro porque parte de los KCM, como el de redes,
@@ -147,6 +150,13 @@ no lo usa ni lo instala `dev.sh install`. Todo tiene que poder instalarse con lo
   - En un `Component` aparte, `prop: prop` se refiere a sí misma aunque haya un `id` con ese nombre.
   - Un aviso sin `desktop-entry` (el de `notify-send` a secas) no queda en la lista: es un ajuste de
     Plasma, no un fallo.
+- No usar el `SortFilterProxyModel` de `QtQml.Models` con los modelos de la bandeja: tumba `plasmashell`
+  (Qt 6.12.1) al abrir sus ajustes. Se ordena y se filtra en C++ (`traylist.cpp`, `trayfilter.cpp`).
+- La bandeja (`distro/tray`) es la de Plasma con otra interfaz: su C++ no se puede usar desde un
+  plasmoide de solo QML, así que `plugin.cpp` pide el objeto a la fábrica original con nuestros
+  metadatos y Plasma busca el QML en nuestros recursos. Un programa de Flatpak, como Steam, puede dar
+  la ruta de un icono que solo existe dentro de su caja: `TrayIcons` lo cambia por el de la aplicación.
+- Tamaños de icono y peso visual, en `distro/README.md`. `Kirigami.Icon` redondea hacia abajo.
 - La decoración es de KDecoration3, pero su grupo en `kwinrc` se sigue llamando
   `org.kde.kdecoration2`.
 - Nada de marcas ni dibujos de Microsoft que no sean libres.

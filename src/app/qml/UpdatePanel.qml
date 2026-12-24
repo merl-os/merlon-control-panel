@@ -54,8 +54,8 @@ ColumnLayout {
 
                 Glyph {
                     anchors.centerIn: parent
-                    implicitWidth: 14
-                    implicitHeight: 14
+                    implicitWidth: 18
+                    implicitHeight: 18
                     name: badge.good ? "checkmark" : Updates.error.length > 0 ? "dismiss" : Updates.restartPending && !root.pending ? "power" : "arrow_download"
                     color: "white"
                 }

@@ -4,6 +4,7 @@ qt_add_library(plasmacenter_ui STATIC
     mainwindow.cpp
     modulepage.cpp
     systeminfo.cpp
+    taskbar.cpp
     taskmanager.cpp
 )
 file(GLOB icons RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS icons/*.svg icons/color/*.svg)
@@ -12,6 +13,7 @@ qt_add_qml_module(plasmacenter_ui
     VERSION 1.0
     NO_PLUGIN
     QML_FILES
+        qml/ChoiceRow.qml
         qml/DeviceCard.qml
         qml/ExpandingCard.qml
         qml/Glyph.qml
@@ -20,11 +22,13 @@ qt_add_qml_module(plasmacenter_ui
         qml/PageTitle.qml
         qml/Pages.qml
         qml/RenameDialog.qml
+        qml/SettingRow.qml
         qml/SettingsCard.qml
         qml/Sidebar.qml
         qml/SidebarItem.qml
         qml/SpecsCard.qml
         qml/StatusTile.qml
+        qml/TaskbarPanel.qml
         qml/UpdateItem.qml
         qml/UpdatePanel.qml
         qml/VersionsCard.qml

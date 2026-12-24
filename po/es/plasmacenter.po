@@ -630,3 +630,91 @@ msgstr "Administrador de tareas"
 msgctxt "@info"
 msgid "What is running, and how much of the processor, the memory, the disks and the graphics it is using"
 msgstr "Lo que se está ejecutando y cuánto usa del procesador, la memoria, los discos y los gráficos"
+
+msgctxt "@title settings section"
+msgid "Taskbar"
+msgstr "Barra de tareas"
+
+msgctxt "@info settings section"
+msgid "Size of the icons, space between them, which ones are in sight"
+msgstr "Tamaño de los iconos, separación, cuáles están a la vista"
+
+msgctxt "@info words to search for the Taskbar page"
+msgid "panel, height, system tray, notification area, hidden icons, dock"
+msgstr "panel, alto, bandeja del sistema, área de notificación, iconos ocultos, dock"
+
+msgctxt "@info"
+msgid "There is no taskbar with the icons of the applications on this desktop."
+msgstr "En este escritorio no hay una barra de tareas con los iconos de las aplicaciones."
+
+msgctxt "@label:listbox"
+msgid "Size of the taskbar"
+msgstr "Tamaño de la barra"
+
+msgctxt "@info"
+msgid "The icons of the applications, and the height of the bar with them"
+msgstr "Los iconos de las aplicaciones y, con ellos, el alto de la barra"
+
+msgctxt "@item:inlistbox size"
+msgid "Small"
+msgstr "Pequeño"
+
+msgctxt "@item:inlistbox size"
+msgid "Medium"
+msgstr "Mediano"
+
+msgctxt "@item:inlistbox size"
+msgid "Large"
+msgstr "Grande"
+
+msgctxt "@label:listbox"
+msgid "Space between the icons"
+msgstr "Separación entre los iconos"
+
+msgctxt "@info"
+msgid "Less leaves room for more applications"
+msgstr "Con menos caben más aplicaciones"
+
+msgctxt "@item:inlistbox space between icons"
+msgid "Compact"
+msgstr "Compacta"
+
+msgctxt "@item:inlistbox space between icons"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "@item:inlistbox space between icons"
+msgid "Wide"
+msgstr "Amplia"
+
+msgctxt "@title:group"
+msgid "Next to the clock"
+msgstr "Junto al reloj"
+
+msgctxt "@label:listbox"
+msgid "Size of the icons"
+msgstr "Tamaño de los iconos"
+
+msgctxt "@info"
+msgid "Those of the applications in the background, the network, the sound and the notifications"
+msgstr "Los de las aplicaciones en segundo plano, la red, el sonido y las notificaciones"
+
+msgctxt "@option:check"
+msgid "Show all the icons"
+msgstr "Mostrar todos los iconos"
+
+msgctxt "@info"
+msgid "Otherwise, the ones that you do not choose are behind an arrow, and come out when they need you"
+msgstr "Si no, los que no elija quedan detrás de una flecha y salen cuando le necesiten"
+
+msgctxt "@action:button"
+msgid "Choose the icons in sight"
+msgstr "Elegir los iconos a la vista"
+
+msgctxt "@info"
+msgid "One by one, those of the applications and those of the system"
+msgstr "Uno a uno, los de las aplicaciones y los del sistema"
+
+msgctxt "@action:button"
+msgid "Restore defaults"
+msgstr "Restablecer"

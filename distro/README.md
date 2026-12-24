@@ -13,7 +13,7 @@ scripts/rpmtest.sh <carpeta> --desktop   # los comprueba sin instalar nada en es
 | Paquete | Contenido |
 | --- | --- |
 | `plasmacenter` | La aplicación de ajustes |
-| `plasmacenter-desktop` | Temas globales claro y oscuro: colores, iconos, estilo de Plasma, decoración de ventanas, barra de tareas, menú Inicio, notificaciones, ajustes rápidos, fondos y pantalla de bienvenida |
+| `plasmacenter-desktop` | Temas globales claro y oscuro: colores, iconos, estilo de Plasma, decoración de ventanas, barra de tareas, bandeja, menú Inicio, notificaciones, ajustes rápidos, fondos y pantalla de bienvenida |
 | `selawik-fonts` | La fuente de la interfaz, con su licencia |
 | `plasmacenter-defaults` | Convierte lo anterior en lo que ve cualquier cuenta nueva. Trae los demás y las fuentes de Fedora |
 
@@ -30,7 +30,8 @@ RUN dnf install -y $(find /tmp/rpms -name '*.rpm' ! -name '*-debug*') && rm -rf 
 
 En una Kinoite ya instalada, `rpm-ostree install` con los mismos ficheros. Los paquetes no van
 firmados y se compilan para la Fedora del devcontainer (45): la decoración usa una interfaz de
-KDE que puede cambiar entre versiones de Plasma, y hay que recompilar con cada una.
+KDE que puede cambiar entre versiones de Plasma, y hay que recompilar con cada una. La bandeja usa
+piezas internas de la de Plasma; si un día faltan, sale la de serie.
 
 ## De dónde sale cada cosa
 
@@ -39,6 +40,7 @@ KDE que puede cambiar entre versiones de Plasma, y hay que recompilar con cada u
 | `rootfs/` | Ficheros que se copian tal cual a `/usr` y `/etc` |
 | `widgets/` | Piezas de QML que usan varios plasmoides; se copian en cada uno al instalar |
 | `decoration/` | Decoración de ventanas (C++, KDecoration3) |
+| `tray/` | Bandeja de la barra (C++ y QML sobre la de Plasma) |
 | `icons/` | `icons.map` dice qué dibujo lleva cada nombre de KDE; `make.py` genera los dos temas al compilar |
 | `tools/theme.py` | Genera los esquemas de color y el estilo de Plasma de `rootfs`. **No se editan a mano** |
 | `tools/wallpaper.sh` | Genera los fondos (`scripts/dev.sh exec distro/tools/wallpaper.sh`) |
@@ -56,13 +58,17 @@ en una sesión desechable y sin tocar el sistema:
 
 - `scripts/distro.sh <carpeta>`: fuentes, suavizado, licencias y piezas de los temas.
 - `scripts/desktop.sh <carpeta>`: captura el escritorio, el menú, las ventanas, las
-  notificaciones y los ajustes rápidos en claro y oscuro.
+  notificaciones, los ajustes rápidos y la bandeja en claro y oscuro. `tools/trayitems.py` pone las
+  aplicaciones falsas que salen en ella.
 
 ## Barra de tareas
 
 A la derecha van tres piezas, como en Windows 11:
 
-- La bandeja de Plasma, solo con los iconos de otras aplicaciones y lo que no está en las otras dos.
+- `org.plasmacenter.tray`: los iconos de otras aplicaciones y lo que no está en las otras dos. A la
+  vista solo quedan los que elija el usuario, los que piden atención, y la cámara y el teclado cuando
+  hacen falta. El resto está detrás de la flecha, con su nombre. En sus ajustes, o con el botón
+  derecho en la flecha, «Mostrar todos los iconos» los saca todos.
 - `org.plasmacenter.quicksettings`: red, sonido y batería en un botón. La rueda cambia el volumen
   y el botón central silencia.
 - `org.plasmacenter.notifications`: reloj, avisos y calendario (`Meta+N`). Sustituye al de Plasma y
@@ -70,7 +76,41 @@ A la derecha van tres piezas, como en Windows 11:
 
 La plantilla `org.plasmacenter.taskbar` quita de la bandeja los de Plasma que sustituyen. Un panel
 que ya existe no cambia al actualizar el paquete: hay que volver a aplicar el tema marcando también
-la disposición del escritorio.
+la disposición del escritorio. Si solo falta la bandeja, `scripts/usetray.sh` la cambia sin mover
+nada más, y con `--undo` vuelve la de Plasma.
+
+### Tamaño de los iconos
+
+Deben verse sin esfuerzo a cualquier escala, y pesar lo mismo unos que otros. En píxeles lógicos:
+
+| Dónde | Caja | Dibujo |
+| --- | --- | --- |
+| Aplicaciones de la barra y botón Inicio | 32 | unos 27 |
+| Bandeja, ajustes rápidos y campana | 20 | unos 16 |
+| Fila de la aplicación de ajustes, con dos líneas de texto | 24 | unos 20 |
+| Flechas y botones junto a un texto | 20 | unos 16 |
+
+- `Kirigami.Icon` baja al tamaño de icono anterior (16, 22, 32…): una caja de 20 se dibuja a 16. Donde
+  no se quiera, `roundToIconSize: false`.
+- Cada aplicación dibuja el icono de su bandeja a su manera: unos llenan el lienzo y otros dejan la
+  mitad vacía. `trayicons.cpp` mide lo que hay dibujado y ajusta la escala: más pequeño lo macizo, más
+  grande lo que apenas ocupa.
+- En la barra, el icono sube 1 px, porque la raya de debajo también pesa. Mide 52 px de alto, con 56 de
+  un icono al siguiente: con 48, los que llenan su lienzo casi tocaban la raya y se veían apretados. A
+  partir de 56 de alto, Plasma pasa a iconos de 48.
+- Comprobarlo a varias escalas: `SANDBOX_SCALE` a 1, 1.25, 1.7 y 2.
+
+Eso es lo de serie. Se cambia en Personalización → Barra de tareas:
+
+| Ajuste | Valores | Qué guarda |
+| --- | --- | --- |
+| Tamaño de la barra | 38, **52** o 68 de alto | El alto del panel: Plasma pone los iconos a 22, 32 o 48 |
+| Separación | 0, **1** o 3 | `iconSpacing` del gestor de tareas |
+| Iconos junto al reloj | 16, **20** o 24 | `iconSize` de la bandeja, los ajustes rápidos y las notificaciones |
+| Mostrar todos | **no** o sí | `showAllItems` de la bandeja |
+
+Un widget nuevo con iconos junto al reloj debe tener también `iconSize` en su `main.xml`, y estar en la
+lista `own` de `src/app/taskbar.cpp`.
 
 ## Marcas y licencias
 

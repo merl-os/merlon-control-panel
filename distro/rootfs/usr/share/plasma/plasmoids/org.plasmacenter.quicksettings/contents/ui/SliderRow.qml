@@ -29,8 +29,9 @@ RowLayout {
 
         Kirigami.Icon {
             anchors.centerIn: parent
-            width: 16
-            height: 16
+            width: 20
+            height: 20
+            roundToIconSize: false
             source: button.icon.name
             isMask: true
             color: Kirigami.Theme.textColor

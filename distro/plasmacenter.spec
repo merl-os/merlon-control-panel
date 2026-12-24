@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        3%{?dist}
+Release:        6%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -119,7 +119,7 @@ cp distro/icons/LICENSE fluentui-system-icons.txt
 %cmake_install
 DESTDIR=%{buildroot} cmake --install %{_vpath_builddir} --component distro
 %find_lang %{name}
-for widget in notifications quicksettings startmenu; do
+for widget in notifications quicksettings startmenu tray; do
   %find_lang plasma_applet_org.plasmacenter.${widget}
 done
 cat plasma_applet_*.lang > desktop.lang
@@ -151,6 +151,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/plasma/plasmoids/org.plasmacenter.startmenu/
 %{_datadir}/wallpapers/PlasmaCenter/
 %{_libdir}/qt6/plugins/org.kde.kdecoration3/org.plasmacenter.decoration.so
+%{_libdir}/qt6/plugins/plasma/applets/org.plasmacenter.tray.so
 
 %files -n selawik-fonts
 %license %{_datadir}/fonts/selawik/LICENSE.txt
@@ -175,6 +176,17 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Thu Dec 24 2026 PlasmaCenter - 0.1.0-6
+- Page for the taskbar in Personalization: size, space between the icons, and which ones are in sight
+
+* Thu Dec 24 2026 PlasmaCenter - 0.1.0-5
+- More room around the icons of the taskbar
+
+* Thu Dec 24 2026 PlasmaCenter - 0.1.0-4
+- Icons of the applications in the taskbar in order: the chosen ones in sight and the rest behind an arrow
+- Icons that a Flatpak application gives only inside its sandbox, like the one of Steam, are found
+- Larger icons in the taskbar, in its panels and in the settings application
+
 * Wed Dec 23 2026 PlasmaCenter - 0.1.0-3
 - The name of the computer can be changed from Home, System and About
 - Applications from Fedora's Flatpak repository are no longer offered as updates once they are up to date

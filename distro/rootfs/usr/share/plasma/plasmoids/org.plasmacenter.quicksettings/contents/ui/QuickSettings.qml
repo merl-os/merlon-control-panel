@@ -213,8 +213,9 @@ Item {
 
             Kirigami.Icon {
                 visible: root.widget.battery.hasInternalBatteries
-                implicitWidth: 16
-                implicitHeight: 16
+                implicitWidth: 20
+                implicitHeight: 20
+                roundToIconSize: false
                 source: root.widget.symbolic(root.widget.batteryIcon)
                 isMask: true
                 color: Kirigami.Theme.textColor
