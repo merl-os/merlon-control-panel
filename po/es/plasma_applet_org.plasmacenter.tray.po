@@ -60,9 +60,9 @@ msgid "Show all the icons in use on the taskbar"
 msgstr "Mostrar en la barra todos los iconos en uso"
 
 msgctxt "@info"
-msgid "Only those with nothing to say stay behind the arrow."
-msgstr "Detrás de la flecha solo quedan los que no tienen nada que decir."
+msgid "Only the applications with nothing to say stay behind the arrow."
+msgstr "Detrás de la flecha solo quedan las aplicaciones que no tienen nada que decir."
 
 msgctxt "@info"
-msgid "Choose the ones that you want to see. The rest are behind the arrow, and come out when they need you."
-msgstr "Elija los que quiera ver. Los demás quedan detrás de la flecha y salen cuando le necesiten."
+msgid "Choose the ones that you want to see. The rest are behind the arrow, those of the system only while they are in use, and come out when they need you."
+msgstr "Elija los que quiera ver. Los demás quedan detrás de la flecha, los del sistema solo mientras se usan, y salen cuando le necesiten."

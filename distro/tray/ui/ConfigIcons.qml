@@ -53,7 +53,7 @@ KCMUtils.ScrollViewKCM {
             Layout.leftMargin: Kirigami.Units.largeSpacing
             Layout.rightMargin: Kirigami.Units.largeSpacing
             Layout.bottomMargin: Kirigami.Units.smallSpacing
-            text: root.cfg_showAllItems ? i18nc("@info", "Only those with nothing to say stay behind the arrow.") : i18nc("@info", "Choose the ones that you want to see. The rest are behind the arrow, and come out when they need you.")
+            text: root.cfg_showAllItems ? i18nc("@info", "Only the applications with nothing to say stay behind the arrow.") : i18nc("@info", "Choose the ones that you want to see. The rest are behind the arrow, those of the system only while they are in use, and come out when they need you.")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             opacity: 0.75

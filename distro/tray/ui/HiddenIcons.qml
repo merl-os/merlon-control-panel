@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
@@ -17,6 +18,8 @@ PlasmaComponents.ScrollView {
 
     implicitWidth: columns * cellWidth
     contentWidth: availableWidth
+    // The columns always fit, but it showed up when a group appeared later than the popup.
+    QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
     background: null
 
     component Section: ColumnLayout {
