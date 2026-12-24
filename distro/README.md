@@ -28,9 +28,11 @@ COPY build/rpm/RPMS/ /tmp/rpms/
 RUN dnf install -y $(find /tmp/rpms -name '*.rpm' ! -name '*-debug*') && rm -rf /tmp/rpms
 ```
 
-On an installed Kinoite, use `rpm-ostree install` with the same files. The packages are not signed and are built for the Fedora of the dev container (45): the
-decoration uses a KDE interface that may change between versions of Plasma, and has to be rebuilt for each one. The tray uses internal pieces of that of Plasma;
-if they are ever missing, the default one is shown.
+On an installed Kinoite, use `rpm-ostree install` with the same files. That does not work for updating, because it does not replace a local package with another:
+the old ones have to be removed in the same command, with `rpm-ostree uninstall plasmacenter plasmacenter-desktop plasmacenter-defaults selawik-fonts` and an
+`--install=<file>` for each of the new ones. The packages are not signed and are built for the Fedora of the dev container (45): the decoration uses a KDE
+interface that may change between versions of Plasma, and has to be rebuilt for each one. The tray uses internal pieces of that of Plasma; if they are ever
+missing, the default one is shown.
 
 ## Where everything comes from
 
@@ -53,20 +55,21 @@ to `icons/fluent`. Those that Fluent does not have are in `icons/own`, and all o
 
 `scripts/dev.sh distro` leaves in `build/distro-root` the same as the packages install. With that, in a throwaway session and without touching the system:
 
-- `scripts/distro.sh <folder>`: fonts, smoothing, licences and pieces of the themes.
 - `scripts/desktop.sh <folder>`: captures the desktop, the menu, the windows, the notifications, the quick settings and the tray in light and dark.
-  `tools/trayitems.py` provides the fake apps shown in it.
+  `tools/trayitems.py` provides the fake apps shown in it, and `tools/fakedevices.py` and `tools/fakesound.sh`, the Bluetooth, the power modes and the sound with
+  which the buttons of the quick settings are pressed.
 
 ## Taskbar
 
 There are three pieces on the right, as in Windows 11:
 
 - `org.plasmacenter.tray`: the icons of other apps and what is not in the other two. Only those chosen by the user stay in sight, plus those that ask for
-  attention, and the camera and the keyboard when they are needed. The rest are behind the arrow, with their name. In its settings, or by right-clicking the
-  arrow, “Show all icons” brings them all out.
-- `org.plasmacenter.quicksettings`: network, sound and battery in one button. The wheel changes the volume and the middle button mutes.
-- `org.plasmacenter.notifications`: clock, notifications and calendar (`Meta+N`). It replaces that of Plasma and uses the same settings; with both in the
-  panel, each notification would be shown twice.
+  attention, and the camera and the keyboard when they are needed. The rest are behind the arrow, with their name: the apps always, and the widgets of Plasma only
+  while they have something to say (a print job, a USB drive). In its settings, or by right-clicking the arrow, “Show all icons” brings them all out.
+- `org.plasmacenter.quicksettings`: network, sound and battery in one button. The wheel changes the volume and the middle button mutes. Inside, pressing a button
+  always does what it says; the arrow of those that have one (network, Bluetooth and volume) shows what to choose from without leaving the panel, and the settings
+  are reached with the right button or from that list. That of the volume has the outputs, the microphones and their gain. The night light comes on for the whole
+  day; if the settings make it follow the sun, it is only suspended.
 
 The `org.plasmacenter.taskbar` template removes from the tray those of Plasma that they replace. A panel that already exists does not change when the package is
 updated: apply the theme again, ticking the desktop layout too. If only the tray is missing, `scripts/usetray.sh` changes it without moving anything else, and

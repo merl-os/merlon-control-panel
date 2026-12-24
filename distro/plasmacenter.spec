@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        6%{?dist}
+Release:        8%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -57,6 +57,7 @@ Settings that are installed.
 Summary:        Desktop theme with a centered taskbar and a Start menu
 License:        %{project_license} AND MIT
 Requires:       breeze-cursor-theme
+Requires:       bluedevil
 Requires:       breeze-icon-theme
 Requires:       kf6-bluez-qt
 Requires:       kf6-kirigami-addons
@@ -176,6 +177,13 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Thu Dec 24 2026 PlasmaCenter - 0.1.0-8
+- Quick settings: choose the speakers and the microphone, and its gain, next to the volume
+
+* Thu Dec 24 2026 PlasmaCenter - 0.1.0-7
+- Tray: the widgets of the system are behind the arrow only while they are in use
+- Quick settings: list of Bluetooth devices, and night light and energy saver that do what they say
+
 * Thu Dec 24 2026 PlasmaCenter - 0.1.0-6
 - Page for the taskbar in Personalization: size, space between the icons, and which ones are in sight
 

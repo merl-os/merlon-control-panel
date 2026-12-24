@@ -3,7 +3,10 @@ import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
-/** Switch with its name below; with a page, half of it opens the rest of its settings. */
+/**
+ * Switch with its name below; with a page, half of it opens what there is to choose from. The settings
+ * never open from a plain click, only from the right button.
+ */
 T.AbstractButton {
     id: root
 
@@ -13,6 +16,7 @@ T.AbstractButton {
     readonly property color ink: checked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
 
     signal pageRequested
+    signal settingsRequested
 
     implicitWidth: 96
     implicitHeight: 48 + 6 + label.implicitHeight
@@ -27,6 +31,11 @@ T.AbstractButton {
         if (hasPage) {
             pageRequested();
         }
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: root.settingsRequested()
     }
 
     background: Item {
