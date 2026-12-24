@@ -142,3 +142,103 @@ msgstr "Ajustes de red…"
 msgctxt "@action:inmenu"
 msgid "Sound Settings…"
 msgstr "Ajustes de sonido…"
+
+msgctxt "@title"
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgctxt "@info"
+msgid "There are no paired devices yet"
+msgstr "Aún no hay dispositivos emparejados"
+
+msgctxt "@info:status"
+msgid "Switching Bluetooth on…"
+msgstr "Activando Bluetooth…"
+
+msgctxt "@info:status"
+msgid "Bluetooth is off"
+msgstr "Bluetooth está desactivado"
+
+msgctxt "@action:button"
+msgid "Switch on"
+msgstr "Activar"
+
+msgctxt "@action:button"
+msgid "Add device"
+msgstr "Agregar dispositivo"
+
+msgctxt "@action:button"
+msgid "More Bluetooth settings"
+msgstr "Más ajustes de Bluetooth"
+
+msgctxt "@info:status device"
+msgid "Connecting…"
+msgstr "Conectando…"
+
+msgctxt "@info:status device"
+msgid "Disconnecting…"
+msgstr "Desconectando…"
+
+msgctxt "@info:status device"
+msgid "Connected, battery at %1%"
+msgstr "Conectado, batería al %1 %"
+
+msgctxt "@info:status device"
+msgid "Connected"
+msgstr "Conectado"
+
+msgctxt "@info:status device"
+msgid "Could not connect. Is it on and nearby?"
+msgstr "No se ha podido conectar. ¿Está encendido y cerca?"
+
+msgctxt "@info:status device"
+msgid "Paired"
+msgstr "Emparejado"
+
+msgctxt "@action:button device"
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgctxt "@action:button device"
+msgid "Connect"
+msgstr "Conectar"
+
+msgctxt "@title"
+msgid "Sound"
+msgstr "Sonido"
+
+msgctxt "@title:group where the sound comes out"
+msgid "Output"
+msgstr "Salida"
+
+msgctxt "@title:group microphones"
+msgid "Input"
+msgstr "Entrada"
+
+msgctxt "@info"
+msgid "There is no microphone connected"
+msgstr "No hay ningún micrófono conectado"
+
+msgctxt "@label:slider"
+msgid "Microphone gain"
+msgstr "Ganancia del micrófono"
+
+msgctxt "@info:status microphone"
+msgid "Muted"
+msgstr "Silenciado"
+
+msgctxt "@info level of the microphone"
+msgid "%1%"
+msgstr "%1 %"
+
+msgctxt "@action:button"
+msgid "Unmute the microphone"
+msgstr "Activar el micrófono"
+
+msgctxt "@action:button"
+msgid "Mute the microphone"
+msgstr "Silenciar el micrófono"
+
+msgctxt "@action:button"
+msgid "More sound settings"
+msgstr "Más ajustes de sonido"

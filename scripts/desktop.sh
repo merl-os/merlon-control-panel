@@ -1,31 +1,36 @@
 #!/usr/bin/env bash
 # Opens the desktop of the distribution in the throwaway session of sandbox.sh and captures it: desktop,
-# windows, Start menu, notifications, quick settings and tray.
+# windows, Start menu, notifications, quick settings and tray. In the quick settings it also presses the
+# buttons, with fake devices, and checks what they do.
 #
 #   scripts/dev.sh distro && scripts/desktop.sh <folder>
 set -euo pipefail
 
 if [[ "${1:-}" != "--inside" ]]; then
   mkdir -p "$1"
-  session() { # session <name> <theme> [state of the menu]
-    SANDBOX_DISTRO=1 SANDBOX_THEME="$2" SANDBOX_WIDTH=1600 timeout 60 \
-      "$(dirname "${BASH_SOURCE[0]}")/sandbox.sh" "${OUT}" /tmp/app/scripts/desktop.sh --inside "$1" "${3:-}" >"${OUT}/$1.log" 2>&1
+  session() { # session <name> <theme> [state of the menu]: in the background, when there is room
+    # More than four sessions at once can bring down the graphics driver, and one that is closing still counts.
+    while (($(jobs -rp | wc -l) >= 3)); do wait -n || true; done
+    SANDBOX_DISTRO=1 SANDBOX_THEME="$2" SANDBOX_WIDTH=1600 timeout 90 \
+      "$(dirname "${BASH_SOURCE[0]}")/sandbox.sh" "${OUT}" /tmp/app/scripts/desktop.sh --inside "$1" "${3:-}" >"${OUT}/$1.log" 2>&1 &
   }
   OUT="$1"
-  session light light &
-  session dark dark &
-  session search light 'search.text = "con";' &
-  session apps dark 'showingAll = true;' &
-  # More than four sessions at once can bring down the graphics driver.
-  wait
-  session switch dark &
-  session panels-light light &
-  session panels-dark dark &
+  # The longest ones, first.
+  session devices dark
+  session sound dark
+  session panels-light light
+  session panels-dark dark
+  session light light
+  session dark dark
+  session search light 'search.text = "con";'
+  session apps dark 'showingAll = true;'
+  session switch dark
   wait
   ls "${OUT}"/*.png
+  ! grep -h '^FAIL' "${OUT}"/*.log || exit 1
   # Warnings from our QML. Those of Plasma do not count.
   ! grep -hE 'org\.plasmacenter.*(Error|Warning|TypeError|not |Unable|[Ff]ailed)|org\.plasmacenter[^ ]*\.qml:[0-9]+' "${OUT}"/*.log | sort | uniq -c | grep . || exit 1
-  [[ "$(ls "${OUT}"/*.png | wc -l)" == 23 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
+  [[ "$(ls "${OUT}"/*.png | wc -l)" == 29 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
   exit 0
 fi
 
@@ -58,6 +63,33 @@ if [[ -n "${STARTMENU:-}" ]]; then
   mkdir -p "${HOME}/.local/share/plasma/plasmoids"
   cp -r /usr/share/plasma/plasmoids/org.plasmacenter.startmenu "${HOME}/.local/share/plasma/plasmoids/"
   sed -i "s/^        search.forceActiveFocus();/&\n        ${STARTMENU}/" "${HOME}/.local/share/plasma/plasmoids/org.plasmacenter.startmenu/contents/ui/StartMenu.qml"
+fi
+if [[ "${name}" == devices || "${name}" == sound ]]; then
+  # A copy of the quick settings that presses what a file tells it to: there is no mouse here.
+  mkdir -p "${HOME}/.local/share/plasma/plasmoids"
+  cp -r /usr/share/plasma/plasmoids/org.plasmacenter.quicksettings "${HOME}/.local/share/plasma/plasmoids/"
+  sed -i -e '0,/^import QtQuick$/s//&\nimport org.kde.plasma.plasma5support as Tester/' -e '/^    PlasmaNM.Handler {$/i\
+    Tester.DataSource {\
+        engine: "executable"\
+        interval: 1000\
+        connectedSources: ["cat /tmp/press 2>/dev/null \&\& rm /tmp/press"]\
+        property string last\
+        onNewData: (source, data) => {\
+            if (data.stdout \&\& data.stdout !== last) {\
+                last = data.stdout;\
+                eval(last);\
+            }\
+        }\
+    }' "${HOME}/.local/share/plasma/plasmoids/org.plasmacenter.quicksettings/contents/ui/QuickSettings.qml"
+fi
+if [[ "${name}" == devices ]]; then
+  DBUS_SYSTEM_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address --address=unix:path=/tmp/system-bus)"
+  export DBUS_SYSTEM_BUS_ADDRESS
+  python3 -I /tmp/app/distro/tools/fakedevices.py >/tmp/fakedevices.log 2>&1 &
+  wait_for grep -q ready /tmp/fakedevices.log || cat /tmp/fakedevices.log >&2
+elif [[ "${name}" == sound ]]; then
+  /tmp/app/distro/tools/fakesound.sh >/tmp/fakesound.log 2>&1 &
+  wait_for grep -q ready /tmp/fakesound.log || cat /tmp/fakesound.log >&2
 fi
 /usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
 plasmashell --no-respawn >"/tmp/out/${name}-shell.log" 2>&1 &
@@ -97,6 +129,88 @@ if [[ "${name}" == panels-* ]]; then
   press tray
   sleep 1.5
   shot tray-all
+  exit 0
+fi
+if [[ "${name}" == devices || "${name}" == sound ]]; then
+  # Plasma looks at the file once a second and, on a busy computer, it can miss one or give it twice.
+  # That is why each press has a number, so that it is done only once, and confirms that it has been
+  # done; if not, it is repeated.
+  taps=0
+  tap() {
+    taps=$((taps + 1))
+    for _ in 1 2 3; do
+      echo "$1; root.settings.connectSource('touch /tmp/tapped${taps}')" >/tmp/press.new && mv /tmp/press.new /tmp/press
+      for _ in {1..60}; do [[ -e "/tmp/tapped${taps}" ]] && return; sleep 0.05; done
+    done
+    echo "FAIL   cannot be pressed: $1"
+  }
+  value() { gdbus call "$1" --dest "$2" --object-path "$3" --method org.freedesktop.DBus.Properties.Get "$4" "$5" 2>&1; }
+  night() { value --session org.kde.KWin.NightLight /org/kde/KWin/NightLight org.kde.KWin.NightLight "$1"; }
+  powered() { value --system org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered; }
+  mouse() { value --system org.bluez /org/bluez/hci0/dev_00_00_00_00_00_03 org.bluez.Device1 Connected; }
+  profile() { gdbus call --session --dest org.kde.Solid.PowerManagement --object-path /org/kde/Solid/PowerManagement/Actions/PowerProfile --method org.kde.Solid.PowerManagement.Actions.PowerProfile.currentProfile; }
+  # expect <what> <value> <command that gives it...>: waits up to three seconds for it.
+  expect() {
+    for _ in {1..15}; do [[ "$("${@:3}")" == *"$2"* ]] && echo "ok     $1" && return; sleep 0.2; done
+    echo "FAIL   $1: $("${@:3}")"
+  }
+  script 'panels()[0].widgets().find(w => w.type === "org.plasmacenter.quicksettings").globalShortcut = "Meta+F9";' >/dev/null
+  sleep 1
+  quick="$(script "print(panels()[0].widgets().find(w => w.type === 'org.plasmacenter.quicksettings').id)" | grep -oE '[0-9]+')"
+  gdbus call --session --dest org.kde.kglobalaccel --object-path /component/plasmashell --method org.kde.kglobalaccel.Component.invokeShortcut "activate widget ${quick}" >/dev/null
+  sleep 2
+fi
+if [[ "${name}" == sound ]]; then
+  tap 'root.page = soundPage'
+  row='((name, item) => { const find = i => i.device && i.text === name ? i : [...i.children].reduce((found, child) => found ?? find(child), null); return find(item); })'
+  tap "for (const name of ['Headphones', 'Microphone']) ${row}(name, root).click()"
+  expect "the output is chosen" headphones pactl get-default-sink
+  expect "and the microphone" microphone pactl get-default-source
+  # Also what another program changes.
+  pactl set-source-volume microphone 62%
+  sleep 1
+  shot page
+  : >/tmp/gain
+  tap 'root.settings.connectSource(`echo gain ${pageLoader.item.gain} >/tmp/gain`)'
+  expect "its gain is shown" "gain 62" cat /tmp/gain
+  tap 'pageLoader.item.setGain(35)'
+  expect "and changed" "35%" pactl get-source-volume microphone
+  tap 'pageLoader.item.toggleMicrophone()'
+  expect "and it is muted" yes env LC_ALL=C pactl get-source-mute microphone
+  exit 0
+fi
+if [[ "${name}" == devices ]]; then
+  shot tiles-before
+  tap 'energyTile.click()'
+  expect "with the energy saver in use, its button turns it off" "'balanced'" profile
+  tap 'energyTile.click()'
+  expect "and on again" "'power-saver'" profile
+  tap 'nightTile.click()'
+  expect "the night light comes on without setting it up" true night running
+  sleep 0.5
+  shot tiles-after
+  tap 'nightTile.click()'
+  expect "and goes off" false night enabled
+  tap 'bluetoothTile.pageRequested()'
+  sleep 1
+  shot bluetooth-off
+  tap 'root.page = null'
+  tap 'bluetoothTile.click()'
+  expect "the button turns Bluetooth on" true powered
+  tap 'if (root.page === devicesPage) nightTile.click()'
+  expect "and shows the devices" true night enabled
+  sleep 1
+  shot bluetooth
+  # The mouse connects; the keyboard does not answer.
+  row='((name, item) => { const find = i => i.model?.DeviceFullName === name ? i : [...i.children].reduce((found, child) => found ?? find(child), null); return find(item); })'
+  tap "for (const name of ['Mouse', 'Keyboard']) ${row}(name, root).toggle()"
+  expect "the mouse is connected" true mouse
+  tap "${row}('Keyboard', root).checked = true"
+  sleep 1
+  shot bluetooth-connected
+  tap 'root.page = null'
+  tap 'bluetoothTile.click()'
+  expect "and the button turns it off" false powered
   exit 0
 fi
 shot desktop

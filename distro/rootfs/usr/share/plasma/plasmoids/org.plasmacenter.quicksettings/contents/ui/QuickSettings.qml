@@ -8,26 +8,31 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.plasma.private.batterymonitor as BatteryMonitor
 import org.kde.plasma.private.brightnesscontrolplugin as Brightness
-import org.kde.plasma.workspace.dbus as DBus
 
-/** What opens from the button: switches, sliders and, instead of them, the list of networks. */
+/**
+ * What opens from the button: switches, sliders and, instead of them, the networks, the
+ * Bluetooth devices or those of sound.
+ */
 Item {
     id: root
 
     required property var widget
     required property SettingsLauncher settings
-    property bool showsNetworks: false
+    /** What is shown instead of the switches, if anything. */
+    property Component page: null
+    /** Bluetooth has just been switched on, and is not ready yet. */
+    property bool bluetoothStarting: false
 
     Layout.minimumWidth: 360
     Layout.preferredWidth: 360
     Layout.maximumWidth: 360
-    Layout.minimumHeight: showsNetworks ? 420 : column.implicitHeight + 32
+    Layout.minimumHeight: page ? Math.max(420, Math.min(620, (pageLoader.item?.wantedHeight ?? 0) + 16)) : column.implicitHeight + 32
     Layout.preferredHeight: Layout.minimumHeight
     Layout.maximumHeight: Layout.minimumHeight
     focus: true
     Keys.onEscapePressed: {
-        if (showsNetworks) {
-            showsNetworks = false;
+        if (page) {
+            page = null;
         } else {
             widget.expanded = false;
         }
@@ -38,11 +43,24 @@ Item {
         widget.expanded = false;
     }
 
+    function setBluetooth(on: bool): void {
+        BluezQt.Manager.bluetoothBlocked = !on;
+        for (const adapter of BluezQt.Manager.adapters) {
+            adapter.powered = on;
+        }
+        bluetoothStarting = on;
+    }
+
     Connections {
         target: root.widget
         function onExpandedChanged(): void {
-            root.showsNetworks = false;
+            root.page = null;
         }
+    }
+    Timer {
+        running: root.bluetoothStarting
+        interval: 6000
+        onTriggered: root.bluetoothStarting = false
     }
 
     PlasmaNM.Handler {
@@ -63,12 +81,8 @@ Item {
     Brightness.ScreenBrightnessControl {
         id: screens
     }
-    DBus.Properties {
+    NightLight {
         id: nightLight
-        busType: DBus.BusType.Session
-        service: "org.kde.KWin.NightLight"
-        path: "/org/kde/KWin/NightLight"
-        iface: "org.kde.KWin.NightLight"
     }
 
     ColumnLayout {
@@ -77,7 +91,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 16
-        visible: !root.showsNetworks
+        visible: !root.page
         spacing: 16
 
         GridLayout {
@@ -88,6 +102,7 @@ Item {
             uniformCellWidths: true
 
             QuickTile {
+                id: networkTile
                 Layout.fillWidth: true
                 readonly property bool wifi: devices.wirelessDeviceAvailable
 
@@ -100,14 +115,17 @@ Item {
                     if (wifi) {
                         connector.enableWireless(!enabledConnections.wirelessEnabled);
                     } else {
-                        root.showsNetworks = true;
+                        root.page = networksPage;
                     }
                 }
-                onPageRequested: root.showsNetworks = true
+                onPageRequested: root.page = networksPage
+                onSettingsRequested: root.openSettings("kcm_networkmanagement")
             }
             QuickTile {
+                id: bluetoothTile
                 Layout.fillWidth: true
-                visible: BluezQt.Manager.adapters.length > 0
+                // Some adapters disappear while they are blocked.
+                visible: BluezQt.Manager.bluetoothBlocked || BluezQt.Manager.adapters.length > 0
                 text: {
                     const connected = BluezQt.Manager.connectedDevices;
                     return connected.length === 1 ? connected[0].name : i18nc("@option:check", "Bluetooth");
@@ -117,12 +135,14 @@ Item {
                 hasPage: true
                 onClicked: {
                     const on = !BluezQt.Manager.bluetoothOperational;
-                    BluezQt.Manager.bluetoothBlocked = !on;
-                    for (const adapter of BluezQt.Manager.adapters) {
-                        adapter.powered = on;
+                    root.setBluetooth(on);
+                    // Whoever switches it on wants to connect something.
+                    if (on) {
+                        root.page = devicesPage;
                     }
                 }
-                onPageRequested: root.openSettings("kcm_bluetooth")
+                onPageRequested: root.page = devicesPage
+                onSettingsRequested: root.openSettings("kcm_bluetooth")
             }
             QuickTile {
                 Layout.fillWidth: true
@@ -137,25 +157,25 @@ Item {
                 }
             }
             QuickTile {
+                id: energyTile
                 Layout.fillWidth: true
                 visible: profiles.profiles.includes("power-saver")
                 text: i18nc("@option:check", "Energy saver")
                 icon.name: "battery-profile-powersave-symbolic"
-                checked: profiles.configuredProfile === "power-saver"
+                // Not the configured one, which is empty until someone chooses it in the settings.
+                checked: profiles.activeProfile === "power-saver"
                 onClicked: profiles.setProfile(checked ? "balanced" : "power-saver")
+                onSettingsRequested: root.openSettings("kcm_powerdevilprofilesconfig")
             }
             QuickTile {
+                id: nightTile
                 Layout.fillWidth: true
-                readonly property bool configured: nightLight.properties.enabled ?? false
-
-                visible: nightLight.properties.available ?? false
+                visible: nightLight.available
                 text: i18nc("@option:check", "Night light")
                 icon.name: "redshift-status-on-symbolic"
-                checked: configured && !(nightLight.properties.inhibited ?? false)
-                hasPage: true
-                // Until it has been set up there is nothing to switch.
-                onClicked: configured ? Brightness.NightLightInhibitor.toggleInhibition() : root.openSettings("kcm_nightlight")
-                onPageRequested: root.openSettings("kcm_nightlight")
+                checked: nightLight.on
+                onClicked: nightLight.toggle()
+                onSettingsRequested: root.openSettings("kcm_nightlight")
             }
             QuickTile {
                 id: darkMode
@@ -202,7 +222,7 @@ Item {
                 root.widget.sink.volume = Math.round(value / 100 * root.widget.fullVolume);
             }
             onIconClicked: root.widget.sink.muted = !root.widget.sink.muted
-            onPageRequested: root.openSettings("kcm_pulseaudio")
+            onPageRequested: root.page = soundPage
         }
 
         RowLayout {
@@ -241,15 +261,36 @@ Item {
         }
     }
 
-    Loader {
-        anchors.fill: parent
-        anchors.margins: 8
-        active: root.showsNetworks
-        sourceComponent: Networks {
+    Component {
+        id: networksPage
+        Networks {
             handler: connector
             wifi: devices.wirelessDeviceAvailable
-            onClosed: root.showsNetworks = false
+            onClosed: root.page = null
             onSettingsRequested: root.openSettings("kcm_networkmanagement")
         }
+    }
+    Component {
+        id: devicesPage
+        Devices {
+            starting: root.bluetoothStarting
+            onClosed: root.page = null
+            onSwitchOnRequested: root.setBluetooth(true)
+            onPairingStarted: root.widget.expanded = false
+            onSettingsRequested: root.openSettings("kcm_bluetooth")
+        }
+    }
+    Component {
+        id: soundPage
+        Sound {
+            onClosed: root.page = null
+            onSettingsRequested: root.openSettings("kcm_pulseaudio")
+        }
+    }
+    Loader {
+        id: pageLoader
+        anchors.fill: parent
+        anchors.margins: 8
+        sourceComponent: root.page
     }
 }
