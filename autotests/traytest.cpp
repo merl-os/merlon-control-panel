@@ -15,6 +15,8 @@ private Q_SLOTS:
     void place_data();
     void place();
     void groups();
+    void idleWidget_data();
+    void idleWidget();
     void list();
     void stillWhileOpen();
     void sameWeight_data();
@@ -133,6 +135,43 @@ void TrayTest::groups()
     QCOMPARE(filter.count(), 0);
     filter.setProperty("group", TrayFilter::System);
     QCOMPARE(filter.count(), 1);
+}
+
+void TrayTest::idleWidget_data()
+{
+    QTest::addColumn<int>("status");
+    QTest::addColumn<QStringList>("shown");
+    QTest::addColumn<bool>("showAll");
+    QTest::addColumn<int>("onTaskbar");
+    QTest::addColumn<int>("inPopup");
+
+    const QStringList none, chosen{QStringLiteral("org.kde.plasma.printmanager")};
+    QTest::newRow("idle") << int(Passive) << none << false << 0 << 0;
+    QTest::newRow("idle, with all of them in sight") << int(Passive) << none << true << 0 << 0;
+    QTest::newRow("idle, but chosen") << int(Passive) << chosen << false << 1 << 0;
+    QTest::newRow("in use") << int(Active) << none << false << 0 << 1;
+    QTest::newRow("needs the user") << int(NeedsAttention) << none << false << 1 << 0;
+}
+
+/** Behind the arrow there are applications, and the widgets of Plasma only while they are of use. */
+void TrayTest::idleWidget()
+{
+    QFETCH(int, status);
+    QFETCH(QStringList, shown);
+    QFETCH(bool, showAll);
+    QFETCH(int, onTaskbar);
+    QFETCH(int, inPopup);
+
+    const auto source = model(QStringLiteral("org.kde.plasma.printmanager"), QStringLiteral("Plasmoid"), status, status);
+    TrayFilter taskbar, popup;
+    popup.setProperty("place", TrayFilter::Popup);
+    for (TrayFilter *filter : {&taskbar, &popup}) {
+        filter->setSourceModel(source.get());
+        filter->setProperty("shownItems", shown);
+        filter->setProperty("showAll", showAll);
+    }
+    QCOMPARE(taskbar.count(), onTaskbar);
+    QCOMPARE(popup.count(), inPopup);
 }
 
 /** Each kind together, or the window to choose them would repeat its headers. */

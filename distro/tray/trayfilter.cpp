@@ -80,6 +80,11 @@ bool TrayFilter::filterAcceptsRow(int row, const QModelIndex &parent) const
     // the time, unless it was the user who asked for it.
     const bool pinned = m_shown.contains(id) || (isPinned(id, m_shown, m_hidden) && status != Passive);
     const bool onTaskbar = pinned || urgent || (m_showAll && status != Passive);
+    // Behind the arrow there are applications. A widget of Plasma only joins them while it has
+    // something to say, like a printer at work: the rest of the time, it is one more to look past.
+    if (!onTaskbar && ofPlasma && status == Passive) {
+        return false;
+    }
     return onTaskbar == (m_place == Taskbar);
 }
 
