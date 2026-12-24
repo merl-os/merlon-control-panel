@@ -8,6 +8,7 @@ con paquetes RPM, que sirven igual para Fedora, para Kinoite y para una imagen p
 ```sh
 scripts/dev.sh rpm                       # los crea en build/rpm/RPMS y pasa las pruebas
 scripts/rpmtest.sh <carpeta> --desktop   # los comprueba sin instalar nada en este equipo
+scripts/kinoite.sh                       # los instala en la imagen de Kinoite; es lo que pasa la CI
 ```
 
 | Paquete | Contenido |

@@ -30,6 +30,7 @@ scripts/dev.sh distro                        # deja en build/distro-root la apli
 scripts/distro.sh <carpeta>                  # prueba fuentes y temas de build/distro-root
 scripts/desktop.sh <carpeta>                 # captura el escritorio de la distribución
 scripts/dev.sh rpm && scripts/rpmtest.sh <carpeta> --desktop   # paquetes y su comprobación
+scripts/kinoite.sh                           # los instala en la imagen de Kinoite; es lo que pasa la CI
 ```
 
 Tras un cambio en la piel o en `ModulePage`, pasar `test`, `gallery.sh` completo (deja hojas
