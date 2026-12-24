@@ -110,6 +110,15 @@ Rectangle {
                 font.weight: Font.DemiBold
                 color: Kirigami.Theme.textColor
             }
+            SettingsCard {
+                Layout.fillWidth: true
+                visible: root.about && TaskManager.home.toString().length > 0
+                text: i18nc("@title another application", "Task Manager")
+                description: i18nc("@info", "What is running, and how much of the processor, the memory, the disks and the graphics it is using")
+                glyph: "pulse"
+                actionGlyph: "window_multiple"
+                onClicked: Qt.openUrlExternally(TaskManager.home)
+            }
             Repeater {
                 model: root.entries
 

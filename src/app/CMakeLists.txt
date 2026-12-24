@@ -4,6 +4,7 @@ qt_add_library(plasmacenter_ui STATIC
     mainwindow.cpp
     modulepage.cpp
     systeminfo.cpp
+    taskmanager.cpp
 )
 file(GLOB icons RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS icons/*.svg icons/color/*.svg)
 qt_add_qml_module(plasmacenter_ui

@@ -23,6 +23,11 @@ ecm_add_test(hostnametest.cpp
 )
 set_tests_properties(hostnametest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 
+ecm_add_test(taskmanagertest.cpp
+    TEST_NAME taskmanagertest
+    LINK_LIBRARIES plasmacenter_ui Qt6::Test
+)
+
 # With the modules installed on the system. Skipped outside scripts/sandbox.sh.
 ecm_add_test(realmodulestest.cpp
     TEST_NAME realmodulestest

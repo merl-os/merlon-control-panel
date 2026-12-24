@@ -618,3 +618,15 @@ msgstr "No se ha podido cambiar el nombre: %1"
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr "Cancelar"
+
+msgctxt "@title another application"
+msgid "Task Manager"
+msgstr "Administrador de tareas"
+
+msgctxt "@action:button another application"
+msgid "Task Manager"
+msgstr "Administrador de tareas"
+
+msgctxt "@info"
+msgid "What is running, and how much of the processor, the memory, the disks and the graphics it is using"
+msgstr "Lo que se está ejecutando y cuánto usa del procesador, la memoria, los discos y los gráficos"
