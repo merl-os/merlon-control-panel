@@ -73,7 +73,7 @@ no dependen entre sí.
     cambia por programas falsos en `PATH`. **Nunca probar `install()` en el host**: actualiza de verdad.
   - `HostName`: el nombre del equipo, que cambia `systemd-hostnamed` (polkit pide la contraseña).
     `hostnametest` usa uno falso en un D-Bus propio. **Nunca probar `rename()` en el host.**
-- `TaskManager` (en `src/app`): los enlaces con el Administrador de tareas (`../taskmanager`), que se
+- `TaskManager` (en `src/app`): los enlaces con el Administrador de tareas (`../merlon-taskmanager`), que se
   abre con direcciones `taskmanager:<página>`. Solo se ven si está instalado un `.desktop` que las
   atienda. Aquí está la tabla módulo → página.
 - `Taskbar` (en `src/app`): la página Personalización → Barra de tareas. No guarda nada: manda un guion a
