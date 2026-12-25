@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Fake Bluetooth and power modes, to try the quick settings in scripts/desktop.sh.
+"""Fake Bluetooth, power modes and logind, to try the quick settings and the screen of Ctrl+Alt+Del in
+scripts/desktop.sh.
 
-It plays BlueZ on the system bus and PowerDevil on the session one, which are throwaway ones in
-sandbox.sh. It does not start anywhere else: it would take the place of the real ones.
+It plays BlueZ and logind on the system bus and PowerDevil on the session one, which are throwaway ones
+in sandbox.sh. It does not start anywhere else: it would take the place of the real ones.
 """
 
 import os
@@ -118,6 +119,41 @@ class Bluez(dbus.service.Object):
         return {path: thing.interfaces for path, thing in self.things.items()}
 
 
+class Logind(Thing):
+    """Only says what the computer can do: it has nothing to turn it off with."""
+
+    NAME = "org.freedesktop.login1.Manager"
+
+    def __init__(self, bus):
+        super().__init__(bus, "/org/freedesktop/login1", {self.NAME: {
+            "RebootToFirmwareSetup": False, "RebootToBootLoaderMenu": dbus.UInt64(2**64 - 1), "RebootToBootLoaderEntry": "",
+        }})
+
+    @dbus.service.method(NAME, out_signature="s")
+    def CanPowerOff(self):
+        return "yes"
+
+    @dbus.service.method(NAME, out_signature="s")
+    def CanReboot(self):
+        return "yes"
+
+    @dbus.service.method(NAME, out_signature="s")
+    def CanSuspend(self):
+        return "yes"
+
+    @dbus.service.method(NAME, out_signature="s")
+    def CanHibernate(self):
+        return "na"
+
+    @dbus.service.method(NAME, out_signature="s")
+    def CanHybridSleep(self):
+        return "na"
+
+    @dbus.service.method(NAME, out_signature="s")
+    def CanSuspendThenHibernate(self):
+        return "na"
+
+
 class PowerDevil(dbus.service.Object):
     @dbus.service.method("org.kde.Solid.PowerManagement", in_signature="s", out_signature="b")
     def isActionSupported(self, action):
@@ -166,10 +202,11 @@ class Profiles(dbus.service.Object):
 
 dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
 system, session = dbus.SystemBus(), dbus.SessionBus()
-objects = [Bluez(system), PowerDevil(session, "/org/kde/Solid/PowerManagement"), Profiles(session, "/org/kde/Solid/PowerManagement/Actions/PowerProfile")]
+objects = [Bluez(system), Logind(system), PowerDevil(session, "/org/kde/Solid/PowerManagement"), Profiles(session, "/org/kde/Solid/PowerManagement/Actions/PowerProfile")]
 names = [
     dbus.service.BusName("org.bluez", system),
     dbus.service.BusName("org.freedesktop.UPower.PowerProfiles", system),
+    dbus.service.BusName("org.freedesktop.login1", system),
     dbus.service.BusName("org.kde.Solid.PowerManagement", session),
 ]
 print("ready", flush=True)

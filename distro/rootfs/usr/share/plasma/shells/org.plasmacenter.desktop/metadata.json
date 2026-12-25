@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "PlasmaCenter"
+            }
+        ],
+        "Description": "The logout screen, with the Task Manager; everything else is that of Plasma",
+        "Description[es]": "La pantalla de cierre de sesión, con el Administrador de tareas; lo demás es lo de Plasma",
+        "Id": "org.plasmacenter.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "PlasmaCenter",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

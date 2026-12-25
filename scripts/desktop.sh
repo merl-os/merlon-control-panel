@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Opens the desktop of the distribution in the throwaway session of sandbox.sh and captures it: desktop,
-# windows, Start menu, notifications, quick settings and tray. In the quick settings it also presses the
-# buttons, with fake devices, and checks what they do.
+# windows, Start menu, notifications, quick settings, tray and the screen of Ctrl+Alt+Del. In the quick
+# settings and in that screen it also presses the buttons, with fake devices, and checks what they do.
 #
 #   scripts/dev.sh distro && scripts/desktop.sh <folder>
 set -euo pipefail
@@ -18,6 +18,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   # The longest ones, first.
   session devices dark
   session sound dark
+  session logout dark
   session panels-light light
   session panels-dark dark
   session light light
@@ -30,7 +31,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   ! grep -h '^FAIL' "${OUT}"/*.log || exit 1
   # Warnings from our QML. Those of Plasma do not count.
   ! grep -hE 'org\.plasmacenter.*(Error|Warning|TypeError|not |Unable|[Ff]ailed)|org\.plasmacenter[^ ]*\.qml:[0-9]+' "${OUT}"/*.log | sort | uniq -c | grep . || exit 1
-  [[ "$(ls "${OUT}"/*.png | wc -l)" == 29 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
+  [[ "$(ls "${OUT}"/*.png | wc -l)" == 30 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
   exit 0
 fi
 
@@ -41,6 +42,11 @@ export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
 shot() { timeout 12 spectacle -b -n -f -o "/tmp/out/${name}-$1.png" 2>/dev/null; }
 script() { gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript "$1"; }
 wait_for() { for _ in {1..60}; do "$@" >/dev/null 2>&1 && return; sleep 0.25; done; }
+# expect <what> <value> <command that gives it...>: waits up to three seconds for it.
+expect() {
+  for _ in {1..15}; do [[ "$("${@:3}")" == *"$2"* ]] && echo "ok     $1" && return; sleep 0.2; done
+  echo "FAIL   $1: $("${@:3}")"
+}
 
 mkdir -p "${HOME}"/{Documents,Pictures,Music,Downloads,Desktop}
 printf 'XDG_%s_DIR="$HOME/%s"\n' DESKTOP Desktop DOCUMENTS Documents PICTURES Pictures MUSIC Music DOWNLOAD Downloads >"${HOME}/.config/user-dirs.dirs"
@@ -82,7 +88,7 @@ if [[ "${name}" == devices || "${name}" == sound ]]; then
         }\
     }' "${HOME}/.local/share/plasma/plasmoids/org.plasmacenter.quicksettings/contents/ui/QuickSettings.qml"
 fi
-if [[ "${name}" == devices ]]; then
+if [[ "${name}" == devices || "${name}" == logout ]]; then
   DBUS_SYSTEM_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address --address=unix:path=/tmp/system-bus)"
   export DBUS_SYSTEM_BUS_ADDRESS
   python3 -I /tmp/app/distro/tools/fakedevices.py >/tmp/fakedevices.log 2>&1 &
@@ -90,6 +96,49 @@ if [[ "${name}" == devices ]]; then
 elif [[ "${name}" == sound ]]; then
   /tmp/app/distro/tools/fakesound.sh >/tmp/fakesound.log 2>&1 &
   wait_for grep -q ready /tmp/fakesound.log || cat /tmp/fakesound.log >&2
+fi
+if [[ "${name}" == logout ]]; then
+  # What opens it has to see the fake devices too.
+  dbus-update-activation-environment DBUS_SYSTEM_BUS_ADDRESS
+  # A copy of our screen that, once open, does what a file tells it to.
+  mkdir -p "${HOME}/.local/share/plasma/shells" "${HOME}/.local/share/applications"
+  cp -r /usr/share/plasma/shells/org.plasmacenter.desktop "${HOME}/.local/share/plasma/shells/"
+  sed -i '/^    id: screen$/a\
+    Plasma5Support.DataSource {\
+        engine: "executable"\
+        connectedSources: ["sleep 1; cat /tmp/press"]\
+        onNewData: (source, data) => {\
+            disconnectSource(source);\
+            eval(data.stdout);\
+        }\
+    }' "${HOME}/.local/share/plasma/shells/org.plasmacenter.desktop/contents/logout/Logout.qml"
+  ask() { # ask <method> <what to do>: opens it as Plasma does
+    rm -f /tmp/seen
+    echo "$2" >/tmp/press
+    gdbus call --session --dest org.kde.LogoutPrompt --object-path /LogoutPrompt --method "org.kde.LogoutPrompt.$1" >/dev/null
+  }
+  seen() { cat /tmp/seen 2>&1; }
+  screens() { echo "$(pgrep -cf '^/usr/libexec/ksmserver-logout-greeter') open"; }
+  look='connectSource(`echo ${find(screen, "taskManagerButton") ? "there" : "missing"} >/tmp/seen`)'
+  close() { pkill -f '^/usr/libexec/ksmserver-logout-greeter' && expect "${1:-it is closed}" "0 open" screens; }
+
+  ask promptAll "${look}"
+  expect "without the Task Manager installed, its button is not there" missing seen
+  close
+  printf '[Desktop Entry]\nType=Application\nName=Task Manager\nExec=touch /tmp/opened\nX-KDE-Shortcuts=Ctrl+Shift+Esc\n' >"${HOME}/.local/share/applications/taskmanager.desktop"
+  kbuildsycoca6 >/dev/null 2>&1
+  ask promptReboot "${look}"
+  expect "nor when confirming a restart" missing seen
+  close
+  ask promptAll "${look}"
+  expect "with it installed, it is" there seen
+  sleep 0.5
+  shot screen
+  close
+  ask promptAll 'find(screen, "taskManagerButton").click()'
+  expect "it opens the Task Manager" opened ls /tmp
+  expect "and closes the screen" "0 open" screens
+  exit 0
 fi
 /usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
 plasmashell --no-respawn >"/tmp/out/${name}-shell.log" 2>&1 &
@@ -149,11 +198,6 @@ if [[ "${name}" == devices || "${name}" == sound ]]; then
   powered() { value --system org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered; }
   mouse() { value --system org.bluez /org/bluez/hci0/dev_00_00_00_00_00_03 org.bluez.Device1 Connected; }
   profile() { gdbus call --session --dest org.kde.Solid.PowerManagement --object-path /org/kde/Solid/PowerManagement/Actions/PowerProfile --method org.kde.Solid.PowerManagement.Actions.PowerProfile.currentProfile; }
-  # expect <what> <value> <command that gives it...>: waits up to three seconds for it.
-  expect() {
-    for _ in {1..15}; do [[ "$("${@:3}")" == *"$2"* ]] && echo "ok     $1" && return; sleep 0.2; done
-    echo "FAIL   $1: $("${@:3}")"
-  }
   script 'panels()[0].widgets().find(w => w.type === "org.plasmacenter.quicksettings").globalShortcut = "Meta+F9";' >/dev/null
   sleep 1
   quick="$(script "print(panels()[0].widgets().find(w => w.type === 'org.plasmacenter.quicksettings').id)" | grep -oE '[0-9]+')"
