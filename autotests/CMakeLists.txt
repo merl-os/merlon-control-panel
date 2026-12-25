@@ -45,3 +45,8 @@ ecm_add_test(realmodulestest.cpp
     LINK_LIBRARIES plasmacenter_ui Qt6::Test
 )
 set_tests_properties(realmodulestest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+    add_test(NAME translations COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/translations.py)
+endif()

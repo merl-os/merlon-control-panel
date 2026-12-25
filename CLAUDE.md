@@ -135,4 +135,5 @@ fails. For the folders and generators, see `distro/README.md`. Keep in mind:
 
 - GPL-3.0-or-later licence. A file with parts from another project keeps the notices of the original in its header, like those in `src/skin`.
 - Everything in the repository is in English: code, comments, documentation, scripts and commit messages.
-- All visible text goes through `i18nc()` and is translated in `po/es/plasmacenter.po`, which is maintained by hand.
+- All visible text goes through `i18nc()` and is translated in `po/es/plasmacenter.po`, which is maintained by hand; the plasmoids have a
+  catalogue of their own in `po/es`. `autotests/translations.py` tells if anything is missing or left over in any language of `po`.
