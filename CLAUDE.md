@@ -122,6 +122,8 @@ fails. For the folders and generators, see `distro/README.md`. Keep in mind:
 - The tray (`distro/tray`) is that of Plasma with another interface: its C++ cannot be used from a QML-only plasmoid, so `plugin.cpp` asks the original
   factory for the object with our metadata, and Plasma looks for the QML in our resources. A Flatpak program, such as Steam, may give the path of an icon that
   only exists inside its sandbox: `TrayIcons` replaces it with that of the app.
+- The screen of Ctrl+Alt+Del is that of Plasma with one more button (`shells/org.plasmacenter.desktop`, texts in `po/es/plasma_shell_<id>.po`). That shell
+  package has nothing else: only the program that shows the screen may use it (`plasma-workspace/env/logout-screen.sh`), or the user's panels disappear.
 - For icon sizes and visual weight, see `distro/README.md`. `Kirigami.Icon` rounds down.
 - The decoration uses KDecoration3, but its group in `kwinrc` is still called `org.kde.kdecoration2`.
 - No Microsoft trademarks or artwork that are not free.

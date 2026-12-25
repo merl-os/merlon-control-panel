@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -123,7 +123,8 @@ DESTDIR=%{buildroot} cmake --install %{_vpath_builddir} --component distro
 for widget in notifications quicksettings startmenu tray; do
   %find_lang plasma_applet_org.plasmacenter.${widget}
 done
-cat plasma_applet_*.lang > desktop.lang
+%find_lang plasma_shell_org.plasmacenter.desktop
+cat plasma_applet_*.lang plasma_shell_*.lang > desktop.lang
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
@@ -150,6 +151,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/plasma/plasmoids/org.plasmacenter.notifications/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.quicksettings/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.startmenu/
+%{_datadir}/plasma/shells/org.plasmacenter.desktop/
 %{_datadir}/wallpapers/PlasmaCenter/
 %{_libdir}/qt6/plugins/org.kde.kdecoration3/org.plasmacenter.decoration.so
 %{_libdir}/qt6/plugins/plasma/applets/org.plasmacenter.tray.so
@@ -167,6 +169,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %config(noreplace) %{_sysconfdir}/xdg/kicker-extra-favoritesrc
 %config(noreplace) %{_sysconfdir}/xdg/kscreenlockerrc
 %config(noreplace) %{_sysconfdir}/xdg/kwinrc
+%config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/logout-screen.sh
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/text-rendering.sh
 %{_prefix}/lib/plasmalogin/plasmalogin.conf.d/50-plasmacenter.conf
 
@@ -177,6 +180,9 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Fri Dec 25 2026 PlasmaCenter - 0.1.0-9
+- Screen of Ctrl+Alt+Del: button for the Task Manager, if it is installed
+
 * Thu Dec 24 2026 PlasmaCenter - 0.1.0-8
 - Quick settings: choose the speakers and the microphone, and its gain, next to the volume
 

@@ -57,7 +57,7 @@ to `icons/fluent`. Those that Fluent does not have are in `icons/own`, and all o
 
 - `scripts/desktop.sh <folder>`: captures the desktop, the menu, the windows, the notifications, the quick settings and the tray in light and dark.
   `tools/trayitems.py` provides the fake apps shown in it, and `tools/fakedevices.py` and `tools/fakesound.sh`, the Bluetooth, the power modes and the sound with
-  which the buttons of the quick settings are pressed.
+  which the buttons of the quick settings are pressed. The screen of Ctrl+Alt+Del is tried there too.
 
 ## Taskbar
 
@@ -103,6 +103,17 @@ Those are the defaults. They can be changed in Personalization → Taskbar:
 | Show all | **no** or yes | `showAllItems` of the tray |
 
 A new widget with icons next to the clock must also have `iconSize` in its `main.xml`, and be in the `own` list of `src/app/taskbar.cpp`.
+
+## Ctrl+Alt+Del
+
+It is the screen of Plasma with one more button, the Task Manager, as in Windows. It is only there if a `taskmanager.desktop` is installed, and not when the
+screen just asks to confirm a restart or a shutdown.
+
+- Plasma takes that screen from its shell package, which belongs to another RPM. `shells/org.plasmacenter.desktop` is a shell with nothing else: it loads that of
+  Plasma and puts the button in. Whatever it does not have, Plasma takes from its own.
+- `logout-screen.sh` makes only the program that shows the screen use it, with a D-Bus service that lasts as long as the session. **Do not set
+  `PLASMA_DEFAULT_SHELL` for the whole session**: the panels are stored under the name of the shell, and the user would find new ones.
+- It is in `plasmacenter-defaults`, and takes effect when you sign in again.
 
 ## Trademarks and licences
 
