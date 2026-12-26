@@ -1,6 +1,6 @@
 {
     "KPlugin": {
-        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Authors": [{ "Name": "Merlon" }],
         "Description": "Low title bar with wide buttons and rounded corners",
         "Description[es]": "Barra de título baja, con botones anchos y esquinas redondeadas",
         "EnabledByDefault": true,

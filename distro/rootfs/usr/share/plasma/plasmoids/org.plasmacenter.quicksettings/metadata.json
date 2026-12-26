@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Authors": [{ "Name": "Merlon" }],
         "Category": "System Information",
         "Description": "Network, sound and battery in a single button, with the most used settings",
         "Description[es]": "Red, sonido y batería en un solo botón, con los ajustes más usados",

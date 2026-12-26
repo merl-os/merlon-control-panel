@@ -7,6 +7,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A settings app for KDE Plasma 6 (C++20, Qt 6, KF6) that imitates Windows 11 Settings. It is a new interface on top of the Plasma modules (KCMs)
 that are already installed: the settings themselves are not reimplemented, but the way they are drawn is changed (the “skin”).
 
+### Names
+
+What the user sees is **Settings** (the app) and **Merlon** (the desktop). `plasmacenter` stays in ids, files, packages and configuration, so that nothing
+already installed breaks. The global themes, colours and Plasma style of `distro` are “Merlon Breeze”, because Breeze draws the applications in them; plain
+“Merlon” is the theme of `../merlon-theme`, which uses the icons and the decoration from here.
+
+The decoration keeps the name PlasmaCenter: KWin has no other id for it, writes it in `kwinrc` (`theme=`), and with another name its settings page would not
+find the one in use.
+
 ## Commands
 
 The host is immutable and has no compilers: **everything is built in the dev container** and nothing is installed on the system. The binary

@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Authors": [{ "Name": "Merlon" }],
         "Category": "Application Launchers",
         "Description": "Menu with a search field, pinned applications and recent files",
         "Description[es]": "Menú con búsqueda, aplicaciones ancladas y archivos recientes",

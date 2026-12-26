@@ -328,13 +328,14 @@ def style() -> None:
     headings()
     (STYLE / "metadata.json").write_text("""{
     "KPlugin": {
-        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Authors": [{ "Name": "Merlon" }],
         "Description": "Plain surfaces, rounded corners and a taskbar with indicators",
         "Description[es]": "Superficies lisas, esquinas redondeadas y barra de tareas con indicadores",
         "EnabledByDefault": true,
         "Id": "plasmacenter",
         "License": "GPL-3.0-or-later",
-        "Name": "PlasmaCenter",
+        "Name": "Merlon Breeze",
+        "Name[es]": "Merlon Brisa",
         "Version": "0.1.0"
     },
     "X-Plasma-API": "5.0"
@@ -360,6 +361,6 @@ defaultHeight=2160
 """)
 
 
-scheme("PlasmaCenterLight", "PlasmaCenter Light", "PlasmaCenter claro", LIGHT)
-scheme("PlasmaCenterDark", "PlasmaCenter Dark", "PlasmaCenter oscuro", DARK)
+scheme("PlasmaCenterLight", "Merlon Breeze Light", "Merlon Brisa claro", LIGHT)
+scheme("PlasmaCenterDark", "Merlon Breeze Dark", "Merlon Brisa oscuro", DARK)
 style()

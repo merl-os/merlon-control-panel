@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -88,7 +88,7 @@ Sans-serif typeface that is metric compatible with Segoe UI, in five weights.
 The files are the ones that its authors published, without changes.
 
 %package defaults
-Summary:        PlasmaCenter as the default look of every account
+Summary:        Merlon as the default look of every account
 License:        %{project_license}
 BuildArch:      noarch
 Requires:       %{name} = %{app_version}-%{release}
@@ -180,6 +180,9 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Fri Dec 25 2026 Merlon - 0.1.0-10
+- The app is called Settings, and the look of the desktop, Merlon
+
 * Fri Dec 25 2026 PlasmaCenter - 0.1.0-9
 - Screen of Ctrl+Alt+Del: button for the Task Manager, if it is installed
 

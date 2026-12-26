@@ -1,8 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=PlasmaCenter
-GenericName=Settings
-GenericName[es]=Configuración
+Name=Settings
+Name[es]=Configuración
 Comment=Configure your computer
 Comment[es]=Configura tu equipo
 Exec=plasmacenter %u

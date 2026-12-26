@@ -1,10 +1,12 @@
-# Merlon Control Panel (PlasmaCenter)
+# Merlon Control Panel
 
 [![CI](https://github.com/merl-os/merlon-control-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/merl-os/merlon-control-panel/actions/workflows/ci.yml)
 
 A settings app for KDE Plasma 6 with the look and the layout of Windows 11 Settings. It does not reimplement the settings: it loads
 the same modules (KCMs) as Plasma System Settings. It also holds the desktop of [MerlOS](https://github.com/merl-os/merlon-os): Start
 menu, taskbar, quick settings, notifications, windows, icons and fonts.
+
+The app is shown as Settings. The program, the packages and the configuration are still called `plasmacenter`, its first name.
 
 ![The Home page](docs/screenshot.png)
 

@@ -14,7 +14,7 @@ scripts/kinoite.sh                       # installs them on the Kinoite image; t
 | Package | Contents |
 | --- | --- |
 | `plasmacenter` | The settings app |
-| `plasmacenter-desktop` | Light and dark global themes: colours, icons, Plasma style, window decoration, taskbar, tray, Start menu, notifications, quick settings, wallpapers and splash screen |
+| `plasmacenter-desktop` | Light and dark global themes, “Merlon Breeze”: colours, icons, Plasma style, window decoration, taskbar, tray, Start menu, notifications, quick settings, wallpapers and splash screen |
 | `selawik-fonts` | The font of the interface, with its licence |
 | `plasmacenter-defaults` | Makes the above what any new account sees. Brings the others and the fonts from Fedora |
 

@@ -1,13 +1,13 @@
 {
     "KPackageStructure": "Plasma/LookAndFeel",
     "KPlugin": {
-        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Authors": [{ "Name": "Merlon" }],
         "Description": "Desktop with a centered taskbar and plain, rounded surfaces",
         "Description[es]": "Escritorio con la barra de tareas centrada y superficies lisas y redondeadas",
         "Id": "org.plasmacenter.light",
         "License": "GPL-3.0-or-later",
-        "Name": "PlasmaCenter Light",
-        "Name[es]": "PlasmaCenter claro",
+        "Name": "Merlon Breeze Light",
+        "Name[es]": "Merlon Brisa claro",
         "Version": "0.1.0"
     }
 }

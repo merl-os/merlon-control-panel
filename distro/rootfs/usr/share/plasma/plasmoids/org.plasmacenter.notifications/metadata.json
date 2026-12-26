@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [{ "Name": "PlasmaCenter" }],
+        "Authors": [{ "Name": "Merlon" }],
         "Category": "Date and Time",
         "Description": "Time and date, with the notifications and a calendar",
         "Description[es]": "Hora y fecha, con las notificaciones y un calendario",

@@ -182,7 +182,7 @@ def make(theme: Path) -> None:
     for directory, size, kind, mode in entries:
         seen[directory] = (size, kind, mode)
     index = [
-        "[Icon Theme]", f"Name={'PlasmaCenter Dark' if dark else 'PlasmaCenter'}", f"Name[es]=PlasmaCenter{' oscuro' if dark else ''}",
+        "[Icon Theme]", f"Name={'Merlon Dark' if dark else 'Merlon'}", f"Name[es]=Merlon{' oscuro' if dark else ''}",
         "Comment=Line icons from Fluent System Icons, and folders of our own", "Comment[es]=Iconos de línea de Fluent System Icons y carpetas propias",
         f"Inherits={'breeze-dark' if dark else 'breeze'}", "Example=folder", "FollowsColorScheme=true", "DisplayDepth=32",
         "DesktopDefault=48", "DesktopSizes=16,22,32,48,64,128,256", "ToolbarDefault=22", "ToolbarSizes=16,22,32,48", "MainToolbarDefault=22",

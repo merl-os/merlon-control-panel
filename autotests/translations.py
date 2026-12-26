@@ -72,17 +72,19 @@ for language in languages:
             if len(translations) < (2 if many else 1) or any(not t or placeholders(t) != expected for t in translations):
                 wrong.append(f"{name}: bad translation: {one}")
 
-# The texts that Plasma reads from the metadata. The names may be the same in every language.
+# The texts that Plasma reads from the metadata. Names of packages may be the same in every language.
 codes = [language.name for language in languages]
 for file in sources + sorted((root / "data").iterdir()):
     name = file.relative_to(root)
     if file.suffix == ".desktop":
         keys = dict(re.findall(r"^([\w\[\]]+)=(.*)$", file.read_text(), re.M))
+        texts = {"Name", "GenericName", "Comment"}
     elif file.name in {"metadata.json", "decoration.json"}:
         keys = json.loads(file.read_text())["KPlugin"]
+        texts = {"Description"}
     else:
         continue
-    for key in {"Description", "Comment", "GenericName"} & keys.keys():
+    for key in sorted(texts & keys.keys()):
         wrong += [f"{name}: missing: {key}[{code}]" for code in codes if not keys.get(f"{key}[{code}]")]
 
 print("\n".join(wrong) or f"{sum(map(len, used.values()))} strings in {len(used)} catalogues")
