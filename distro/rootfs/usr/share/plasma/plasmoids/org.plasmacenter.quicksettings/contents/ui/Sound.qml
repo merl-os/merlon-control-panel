@@ -13,7 +13,7 @@ ColumnLayout {
     readonly property int fullVolume: 65536
     readonly property int gain: source ? Math.round(source.volume / fullVolume * 100) : 0
     /** With several of each, more than the other pages. */
-    readonly property int wantedHeight: heading.height + lists.implicitHeight + footer.implicitHeight + 3 * spacing
+    readonly property int wantedHeight: heading.height + lists.implicitHeight + footer.implicitHeight + 2 * spacing
 
     signal closed
     signal settingsRequested
@@ -24,6 +24,15 @@ ColumnLayout {
     }
     function toggleMicrophone(): void {
         source.muted = !source.muted;
+    }
+    /** With so many that they do not fit, the output in use may be further down. */
+    function showCurrent(): void {
+        for (let i = 0; i < sinks.count; ++i) {
+            const row = sinks.itemAt(i);
+            if (row?.current) {
+                scroll.contentItem.contentY = Math.max(0, row.y + row.height - scroll.height);
+            }
+        }
     }
 
     spacing: 4
@@ -68,6 +77,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         contentWidth: availableWidth
+        // It only changes while the page opens, not when somebody is moving the list.
+        onHeightChanged: Qt.callLater(root.showCurrent)
         PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
 
         ColumnLayout {

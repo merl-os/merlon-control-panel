@@ -33,7 +33,8 @@ T.AbstractButton {
         return /hdmi|displayport/i.test(kind) ? "video-display-symbolic" : fallbackIcon;
     }
 
-    padding: 8
+    // Less than in the other pages, which have a single list.
+    padding: 6
     leftPadding: 10
     rightPadding: 10
     implicitHeight: topPadding + implicitContentHeight + bottomPadding

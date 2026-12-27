@@ -6,7 +6,7 @@
 #   scripts/sandbox.sh <output folder> <command...>
 #
 # SANDBOX_COLORS=BreezeLight replaces the user's colour scheme with another installed one.
-# SANDBOX_SCALE=1.7 changes the screen scale.
+# SANDBOX_SCALE=1.7 changes the screen scale; SANDBOX_WIDTH and SANDBOX_HEIGHT, its size.
 # SANDBOX_DISTRO=1 puts the distribution (what scripts/dev.sh distro leaves) on top of the system,
 # without any of the user's settings. SANDBOX_THEME=dark, with its dark theme.
 # SANDBOX_ROOT=<folder>, with another copy of the distribution, such as the one made by rpmtest.sh.
@@ -46,7 +46,7 @@ if [[ "${1:-}" != "--inside" ]]; then
     --clearenv --setenv PATH /usr/bin --setenv LANG "${LANG:-C.UTF-8}" \
     --setenv SANDBOX_COLORS "${SANDBOX_COLORS:-}" --setenv JOBS "${JOBS:-}" \
     --setenv SANDBOX_DISTRO "${SANDBOX_DISTRO:-}" --setenv XDG_CONFIG_DIRS "/etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg" \
-    --setenv SANDBOX_WIDTH "${SANDBOX_WIDTH:-1400}" --setenv SANDBOX_THEME "${SANDBOX_THEME:-light}" \
+    --setenv SANDBOX_WIDTH "${SANDBOX_WIDTH:-1400}" --setenv SANDBOX_HEIGHT "${SANDBOX_HEIGHT:-900}" --setenv SANDBOX_THEME "${SANDBOX_THEME:-light}" \
     --setenv SANDBOX_SCALE "${SANDBOX_SCALE:-1}" \
     --setenv HOME /var/home/sandbox --setenv XDG_RUNTIME_DIR "/run/user/${UID}" \
     --chdir /tmp/out /tmp/app/scripts/sandbox.sh --inside "$@"
@@ -88,7 +88,7 @@ if [[ -n "${SANDBOX_DISTRO}" ]]; then
 fi
 
 env -u WAYLAND_DISPLAY -u QT_QPA_PLATFORM -u LIBGL_ALWAYS_SOFTWARE \
-  kwin_wayland --virtual --width "${SANDBOX_WIDTH}" --height 900 --no-lockscreen --socket "${WAYLAND_DISPLAY}" >/tmp/kwin.log 2>&1 &
+  kwin_wayland --virtual --width "${SANDBOX_WIDTH}" --height "${SANDBOX_HEIGHT}" --no-lockscreen --socket "${WAYLAND_DISPLAY}" >/tmp/kwin.log 2>&1 &
 for _ in {1..100}; do
   [[ -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]] && break
   sleep 0.1

@@ -22,11 +22,13 @@ Item {
     property Component page: null
     /** Bluetooth has just been switched on, and is not ready yet. */
     property bool bluetoothStarting: false
+    /** A page grows with what it lists up to this, and then it scrolls. */
+    readonly property int tallestPage: Math.floor(Screen.height * 0.4)
 
     Layout.minimumWidth: 360
     Layout.preferredWidth: 360
     Layout.maximumWidth: 360
-    Layout.minimumHeight: page ? Math.max(420, Math.min(620, (pageLoader.item?.wantedHeight ?? 0) + 16)) : column.implicitHeight + 32
+    Layout.minimumHeight: page ? Math.max(420, Math.min(tallestPage, (pageLoader.item?.wantedHeight ?? 0) + 16)) : column.implicitHeight + 32
     Layout.preferredHeight: Layout.minimumHeight
     Layout.maximumHeight: Layout.minimumHeight
     focus: true

@@ -17,7 +17,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   OUT="$1"
   # The longest ones, first.
   session devices dark
-  session sound dark
+  SANDBOX_HEIGHT=1200 session sound dark
   session logout dark
   session panels-light light
   session panels-dark dark
@@ -31,7 +31,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   ! grep -h '^FAIL' "${OUT}"/*.log || exit 1
   # Warnings from our QML. Those of Plasma do not count.
   ! grep -hE 'org\.plasmacenter.*(Error|Warning|TypeError|not |Unable|[Ff]ailed)|org\.plasmacenter[^ ]*\.qml:[0-9]+' "${OUT}"/*.log | sort | uniq -c | grep . || exit 1
-  [[ "$(ls "${OUT}"/*.png | wc -l)" == 30 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
+  [[ "$(ls "${OUT}"/*.png | wc -l)" == 31 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
   exit 0
 fi
 
@@ -221,6 +221,18 @@ if [[ "${name}" == sound ]]; then
   expect "and changed" "35%" pactl get-source-volume microphone
   tap 'pageLoader.item.toggleMicrophone()'
   expect "and it is muted" yes env LC_ALL=C pactl get-source-mute microphone
+  tap 'root.page = null'
+  for n in {1..12}; do pactl load-module module-null-sink sink_name="extra${n}" sink_properties="node.nick=Extra${n}" >/dev/null; done
+  pactl set-default-sink extra12
+  sleep 1
+  tap 'root.page = soundPage'
+  sleep 1
+  shot many
+  : >/tmp/list
+  tap "const row = ${row}('Extra12', root); const list = row.parent.parent.parent;
+    root.settings.connectSource(\`echo \${Math.round(root.height / Screen.height * 100)}% of the screen, \${list.contentY > 0 && row.y + row.height <= list.contentY + list.height ? 'in sight' : 'hidden'} >/tmp/list\`)"
+  expect "with many outputs, it stops growing" "40% of the screen" cat /tmp/list
+  expect "and the one in use is in sight" "in sight" cat /tmp/list
   exit 0
 fi
 if [[ "${name}" == devices ]]; then

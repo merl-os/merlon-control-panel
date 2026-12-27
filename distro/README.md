@@ -68,7 +68,8 @@ There are three pieces on the right, as in Windows 11:
   while they have something to say (a print job, a USB drive). In its settings, or by right-clicking the arrow, “Show all icons” brings them all out.
 - `org.plasmacenter.quicksettings`: network, sound and battery in one button. The wheel changes the volume and the middle button mutes. Inside, pressing a button
   always does what it says; the arrow of those that have one (network, Bluetooth and volume) shows what to choose from without leaving the panel, and the settings
-  are reached with the right button or from that list. That of the volume has the outputs, the microphones and their gain. The night light comes on for the whole
+  are reached with the right button or from that list. That of the volume has the outputs, the microphones and their gain. Those lists
+  grow up to 40% of the height of the screen (never less than 420 px), and then they scroll. The night light comes on for the whole
   day; if the settings make it follow the sun, it is only suspended.
 
 The `org.plasmacenter.taskbar` template removes from the tray those of Plasma that they replace. A panel that already exists does not change when the package is

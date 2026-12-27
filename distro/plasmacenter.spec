@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
