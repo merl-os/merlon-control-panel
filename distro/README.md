@@ -51,6 +51,9 @@ missing, the default one is shown.
 To add an icon: its line in `icons/icons.map`, and `icons/make.py --import <icons folder of the @fluentui/svg-icons package>`, which copies the missing drawings
 to `icons/fluent`. Those that Fluent does not have are in `icons/own`, and all other names use those of Breeze.
 
+The apps of Merlon ask the theme for their icons with the names of KDE, and do not bring their own. The coloured ones of the side menus are in
+`[preferences-color]`, drawn for 20 px. Two of them have a name of ours, because KDE has none for them: `merlon-home` and `merlon-computer`.
+
 ## Checks
 
 `scripts/dev.sh distro` leaves in `build/distro-root` the same as the packages install. With that, in a throwaway session and without touching the system:

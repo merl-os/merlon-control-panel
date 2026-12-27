@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "fluent"
 # Size of the KDE icon -> Fluent drawings that suit it best, in order.
 SIZES = {16: (16, 20, 24), 22: (20, 24, 16), 32: (32, 28, 24, 20)}
-COLOR_SIZES = {16: (16, 20), 24: (24, 20), 48: (48, 32, 28, 24, 20)}
+COLOR_SIZES = {16: (16, 20), 20: (20, 24), 24: (24, 20), 48: (48, 32, 28, 24, 20)}
 TEXT = {"PlasmaCenter": "#1b1b1b", "PlasmaCenter-dark": "#ffffff"}
 
 
@@ -173,6 +173,9 @@ def make(theme: Path) -> None:
     apps = theme / "apps" / "48"
     for extra in (HERE / "own" / "apps").glob("*.svg"):
         shutil.copy(extra, apps)
+    for extra in (HERE / "own" / "preferences").glob("*.svg"):
+        for size in COLOR_SIZES:
+            shutil.copy(extra, theme / "preferences" / str(size))
     for name, target in (("system-file-manager", "org.kde.dolphin"), ("utilities-terminal", "org.kde.konsole"),
                          ("start-here", "start-here-plasmacenter"), ("start-here-kde", "start-here-plasmacenter")):  # fmt: skip
         alias(apps, name, target)
@@ -189,11 +192,12 @@ def make(theme: Path) -> None:
         "MainToolbarSizes=16,22,32,48", "SmallDefault=16", "SmallSizes=16,22,32,48", "PanelDefault=48", "PanelSizes=16,22,32,48,64,128,256",
         "DialogDefault=32", "DialogSizes=16,22,32,48,64,128,256", f"Directories={','.join(seen)}", "",
     ]  # fmt: skip
-    contexts = {"actions": "Actions", "status": "Status", "devices": "Devices", "apps": "Applications", "places": "Places"}
+    contexts = {"actions": "Actions", "status": "Status", "devices": "Devices", "apps": "Applications", "preferences": "Applications", "places": "Places"}
     for directory, (size, kind, mode) in seen.items():
         index += [f"[{directory}]", f"Size={size}", f"Context={contexts[kind]}"]
         if mode == "Fixed":
-            index += ["Type=Threshold", "Threshold=3"]
+            # 20 is the one of the side menus; 22 is for the drawing of 24.
+            index += ["Type=Threshold", f"Threshold={1 if size == 20 else 3}"]
         else:
             smallest = {"Scalable": 28, "Places": 16, "Symbolic": 8}[mode]
             index += ["Type=Scalable", f"MinSize={smallest}", "MaxSize=512"]

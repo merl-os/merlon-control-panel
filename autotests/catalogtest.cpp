@@ -58,9 +58,10 @@ private Q_SLOTS:
     void everyPlacementHasItsIcon()
     {
         const QDir icons(QStringLiteral(ICONS_DIR));
+        const QDir theme(QStringLiteral(THEME_DIR));
         for (const Section &section : Sections::all()) {
-            const QString folder = section.parent ? QString() : u"color/"_s;
-            QVERIFY2(icons.exists(folder + QLatin1StringView(section.glyph) + ".svg"_L1), section.id);
+            const QString file = QLatin1StringView(section.glyph) + ".svg"_L1;
+            QVERIFY2(section.parent ? icons.exists(file) : theme.exists("preferences/20/"_L1 + file) || theme.exists("apps/20/"_L1 + file), section.id);
         }
         for (const QString &id : Sections::knownModules()) {
             QVERIFY2(icons.exists(Sections::place(id, {}, 0).glyph + ".svg"_L1), qPrintable(id));

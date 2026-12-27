@@ -6,6 +6,8 @@ ecm_add_tests(
 )
 
 target_compile_definitions(catalogtest PRIVATE ICONS_DIR="${CMAKE_SOURCE_DIR}/src/app/icons")
+target_compile_definitions(catalogtest PRIVATE THEME_DIR="${CMAKE_BINARY_DIR}/distro/icons/PlasmaCenter")
+add_dependencies(catalogtest distro_icons)
 
 # A settings module that does what the test tells it to, to exercise ModulePage.
 add_subdirectory(fakekcm EXCLUDE_FROM_ALL) # never installed

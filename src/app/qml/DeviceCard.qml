@@ -125,14 +125,14 @@ RowLayout {
     }
     StatusTile {
         visible: root.shortcuts && root.width > 640 && SystemInfo.network !== SystemInfo.UnknownNetwork
-        glyph: SystemInfo.network === SystemInfo.Online ? "color/wifi" : "wifi_off"
+        glyph: SystemInfo.network === SystemInfo.Online ? "preferences-system-network" : "wifi_off"
         text: Catalog.section("network").name
         status: SystemInfo.network === SystemInfo.Online ? i18nc("@info:status network", "Connected") : i18nc("@info:status network", "Not connected")
         onClicked: Navigator.openSection("network")
     }
     StatusTile {
         visible: root.shortcuts && root.width > 640
-        glyph: "color/arrow_sync"
+        glyph: "system-software-update"
         text: Catalog.section("update").name
         status: {
             if (Updates.state === Updates.Installing) {

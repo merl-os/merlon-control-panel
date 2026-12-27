@@ -42,7 +42,9 @@ T.AbstractButton {
 
         Glyph {
             Layout.leftMargin: 12
-            name: `color/${root.glyph}`
+            implicitWidth: 20
+            implicitHeight: 20
+            name: root.glyph
         }
         Text {
             Layout.fillWidth: true

@@ -288,3 +288,21 @@ contact_card        user-info
 arrow_sync          system-software-update
 paint_brush         kolourpaint org.kde.kolourpaint
 building_store      plasmadiscover org.kde.discover system-software-install muondiscover
+
+# In colour, for the side menus and the pages of settings. Those that Fluent does not have in colour are in own/preferences.
+# The merlon- ones have no KDE name that means that.
+[preferences-color]
+home                merlon-home
+laptop              merlon-computer
+alert               preferences-desktop-notification
+shield_checkmark    preferences-security
+lock_shield         preferences-security-firewall
+vault               preferences-desktop-cryptography
+globe_shield        preferences-system-network-vpn
+globe               preferences-system-network-server-dns
+link_multiple       preferences-system-network-sharing
+wifi                preferences-system-network
+paint_brush         preferences-desktop-theme-global
+apps                preferences-desktop-default-applications
+person              preferences-system-users
+clock               preferences-system-time
