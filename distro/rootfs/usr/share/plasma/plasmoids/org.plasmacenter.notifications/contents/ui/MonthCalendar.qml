@@ -50,7 +50,8 @@ ColumnLayout {
 
         PlasmaComponents.Label {
             Layout.fillWidth: true
-            text: root.capitalized(i18nc("@title month and year", "%1 %2", Qt.locale().standaloneMonthName(root.month.getMonth()), root.month.getFullYear()))
+            // As text: a number would get the thousands separator, “2,026”.
+            text: root.capitalized(i18nc("@title month and year", "%1 %2", Qt.locale().standaloneMonthName(root.month.getMonth()), String(root.month.getFullYear())))
             textFormat: Text.PlainText
             font.weight: Font.DemiBold
 
