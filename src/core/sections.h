@@ -11,7 +11,7 @@
  */
 struct Section {
     const char *id;
-    const char *glyph; ///< in src/app/icons; for those of the sidebar, in its "color" folder
+    const char *glyph; ///< in src/app/icons; for those of the sidebar, from the icon theme
     KLazyLocalizedString name;
     const char *parent = nullptr;
     KLazyLocalizedString description = {};

@@ -190,7 +190,7 @@ Rectangle {
                 SidebarItem {
                     Layout.fillWidth: true
                     text: i18nc("@title home page", "Home")
-                    glyph: "home"
+                    glyph: "merlon-home"
                     current: !root.searching && Navigator.section.length === 0
                     onClicked: Navigator.openHome()
                 }

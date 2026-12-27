@@ -26,7 +26,7 @@ ColumnLayout {
             Glyph {
                 id: arrows
                 anchors.fill: parent
-                name: "color/arrow_sync"
+                name: "system-software-update"
 
                 RotationAnimation on rotation {
                     running: root.busy && Kirigami.Units.longDuration > 0
