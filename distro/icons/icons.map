@@ -19,7 +19,7 @@ arrow_circle_right  go-jump go-jump-locationbar
 arrow_enter_left    newline keyboard-enter
 home                go-home
 cut                 edit-cut
-copy                edit-copy edit-duplicate edit-copy-path window-duplicate tab-duplicate
+copy                edit-copy edit-duplicate edit-copy-path tab-duplicate
 clipboard_paste     edit-paste
 clipboard           klipper
 arrow_undo          edit-undo
@@ -45,7 +45,8 @@ save_multiple       document-save-all
 print               document-print
 document_search     document-preview document-print-preview view-preview
 document_settings   document-page-setup
-info                documentinfo document-properties showinfo help-about info
+info                documentinfo showinfo help-about info
+clipboard_bullet_list_ltr document-properties
 share               document-share share
 send                document-send mail-send mail-sent
 scan                document-scan
@@ -63,8 +64,9 @@ filter              view-filter
 arrow_sort          view-sort sort-name view-sort-ascending
 arrow_sort_down     view-sort-descending
 grid                view-list-icons view-grid
-apps_list           view-list-details
+apps_list_detail    view-list-details
 text_bullet_list_square view-list-text
+text_bullet_list    format-list-unordered
 text_bullet_list_tree view-list-tree view-sidetree
 column_triple       view-file-columns
 split_vertical      view-split-left-right view-split-auto split
@@ -84,7 +86,7 @@ news                view-pim-news news-subscribe
 person              view-pim-contacts user user-properties identity im-user
 people              system-users view-group system-user-list
 person_add          list-add-user contact-new
-person_delete       list-remove-user
+person_delete       list-remove-user im-kick-user
 zoom_in             zoom-in zoom-in-map
 zoom_out            zoom-out zoom-out-map
 page_fit            zoom-fit-best zoom-fit-page zoom-original zoom-fit-width zoom-fit-height
@@ -97,9 +99,10 @@ heart               help-donate love donate
 question_circle     help-contents help-contextual help-hint question help-whatsthis data-question
 bug                 tools-report-bug
 person_feedback     help-feedback
-play                media-playback-start media-playback-playing system-run run-build chronometer-start debug-run
+play                media-playback-start media-playback-playing run-build chronometer-start debug-run
 pause               media-playback-pause media-playback-paused chronometer-pause
-stop                media-playback-stop media-playback-stopped process-stop
+stop                media-playback-stop media-playback-stopped
+prohibited          process-stop
 next                media-skip-forward
 previous            media-skip-backward
 fast_forward        media-seek-forward
@@ -116,11 +119,13 @@ options             view-media-equalizer
 pin                 window-pin pin
 pin_off             window-unpin
 window_new          window-new
+apps_add_in         system-run
 tab_add             tab-new
 tab_desktop         tab-detach preferences-tabs
 
 maximize            window-maximize
 square_multiple     window-restore virtual-desktops window
+window_multiple     window-duplicate
 arrow_up_exclamation window-keep-above
 layer_diagonal      activities
 sign_out            system-log-out application-exit
@@ -141,6 +146,7 @@ arrow_rotate_counterclockwise object-rotate-left
 eyedropper          color-picker
 color               color-management color-profile
 paint_bucket        fill-color color-fill
+paint_brush         draw-brush
 wand                tools-wizard quickwizard
 wrench              tools
 text_grammar_checkmark tools-check-spelling
@@ -163,11 +169,13 @@ globe               globe internet-services view-web-browser-dom-tree country
 text_font           font
 translate           languages language-chooser
 emoji               face-smile smiley
-gauge               speedometer
-data_histogram      view-process-all view-process-system
+top_speed           speedometer
+data_histogram      view-process-system office-chart-bar
+pulse_square        view-statistics
 re_order_dots_vertical handle-sort
 eye_tracking        followmouse
 cube                package
+puzzle_piece        plugins
 timeline            view-time-schedule
 
 chevron_up          arrow-up go-up-symbolic

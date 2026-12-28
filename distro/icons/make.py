@@ -157,6 +157,11 @@ def make(theme: Path) -> None:
                 path, drawn = source(glyph, SIZES[16], "regular")
                 write(symbolic, [n if n in explicit else f"{n}-symbolic" for n in names if f"{n}-symbolic" not in explicit], monochrome(path, drawn, 16, text))
 
+    for extra in (HERE / "own" / "actions").glob("*.svg"):
+        for size in SIZES:
+            (theme / "actions" / str(size) / extra.name).write_text(monochrome(extra, 20, size, text))
+        (theme / "symbolic" / "actions" / f"{extra.stem}-symbolic.svg").write_text(monochrome(extra, 20, 16, text))
+
     places = theme / "places" / "48"
     entries.append(("places/48", 48, "places", "Places"))
     for name, (glyph, others) in FOLDERS.items():
