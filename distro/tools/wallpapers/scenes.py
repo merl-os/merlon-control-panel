@@ -5,17 +5,25 @@ Those in LOGO also have a version with the logo.
 
 import math
 import random
+import tempfile
+from pathlib import Path
 
 import bpy
 from mathutils import Vector, noise
+from PIL import Image, ImageDraw
 from shapely import affinity
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 from blender import (
-    XZ, Nodes, arc, area, ball, bevel, blend, boxes, camera, color, emissive, link, logo, logo_half, material, mesh, paint, painted, plate,
+    XZ, Nodes, arc, area, ball, bevel, blend, boxes, camera, color, emissive, link, logo_half, logo_parts, material, mesh, paint, painted, plate,
     prisms, ramp, reset, sun, thicken, world,
 )  # fmt: skip
+
+
+def polygons(shape):
+    """The parts of a shape that has been cut, without crumbs."""
+    return [part for part in getattr(shape, "geoms", [shape]) if part.geom_type == "Polygon" and part.area > 0.004]
 
 
 def triangles(side, columns, rows):
@@ -70,6 +78,14 @@ def ribbon(path, width, bottom, step, colors, surface):
         bevel(thicken(item, 0.05, 0), 0.02, 2, only_sharp=30)
 
 
+def shaded_paper(high, low, top, bottom):
+    result = material("#ffffff", 0.38, Sheen_Weight=0.15, Coat_Weight=0.2, Coat_Roughness=0.2)
+    nodes = Nodes(result)
+    height = nodes.linear(nodes.separate(nodes.coordinates())[1], top, bottom)
+    nodes.set(nodes.principled, Base_Color=nodes.gradient(height, [(0, high), (1, low)]))
+    return result
+
+
 def ribbons(dark, with_logo):
     """A folded ribbon that draws an M, over a floor of triangles."""
     reset()
@@ -78,10 +94,14 @@ def ribbons(dark, with_logo):
     floor = []
     for outline, x, middle in triangles(1.5, 24, (-10, 13)):
         y = middle - 1.5 * 3**0.5 / 4
-        tile = Polygon(outline).buffer(-0.018, join_style=2).exterior.coords[:-1]
+        tile = Polygon(outline).buffer(-0.010 if dark else -0.018, join_style=2).exterior.coords[:-1]
         height = random.uniform(-0.012, 0.012)
         floor.append((tile, -1, height, ramp(tones, 0.5 + x * 0.045 - y * 0.04 + random.uniform(-0.05, 0.05))))
     prisms(floor, painted(0.3, Coat_Weight=0.4, Coat_Roughness=0.12), 0.02, 2)
+    if dark:
+        # Without something under the joints, that shines as the tiles do, they are black lines.
+        joints = material("#2a4590", 0.3, Coat_Weight=0.4, Coat_Roughness=0.12)
+        mesh([(-20, -12, -0.018), (20, -12, -0.018), (20, 14, -0.018), (-20, 14, -0.018)], [(0, 1, 2, 3)], joints)
 
     paper = painted(0.38, Sheen_Weight=0.15, Coat_Weight=0.2, Coat_Roughness=0.2)
 
@@ -105,7 +125,17 @@ def ribbons(dark, with_logo):
         ]  # fmt: skip
         back = [("#ffffff", "#c6e2ff"), ("#a9d4ff", "#f2f8ff")] * 4
     ribbon(zigzag(-14, 3.0, 8, 7.0), 0.8, 0.7, 0.12, back, paper)
-    ribbon(zigzag(-12, 3.35, 6, 8.0), 2.7, 1.7, 0.5, front, paper)
+    if with_logo:
+        # The ribbon comes from both sides, folds, and goes on as the logo: the same paper, at the same height.
+        for side, colors in ((-1, front[:2]), (1, [front[4][::-1], front[3][::-1]])):
+            foot = Vector((side * 2.2, -2.2))
+            top = foot + Vector((side * 0.5, 3**0.5 / 2)) * 6.9
+            ribbon([top + Vector((side * 0.5, -(3**0.5) / 2)) * 9, top, foot], 2.5, 1.7, 0.27, colors, paper)
+        for (shape, high, low), height in zip(logo_parts(0.92, 0, 0.1), (2.45, 2.31, 2.451)):
+            item = plate([shape.exterior.coords[:-1]], 0.04, 0.02, shaded_paper(high, low, 3.5, -3.3), 3)
+            item.location = (0, 0, height)
+    else:
+        ribbon(zigzag(-12, 3.35, 6, 8.0), 2.7, 1.7, 0.5, front, paper)
 
     if dark:
         world("#1a3f8a", "#050a1c", 0.35)
@@ -114,8 +144,6 @@ def ribbons(dark, with_logo):
     else:
         world("#ffffff", "#cfe2fa", 0.75)
         sun((0.5, -0.55, -0.62), 2.5, "#fff0de", 5)
-    if with_logo:
-        logo((0, -1.25, 6.2), 0.66, dark)
     camera((0, -5.5, 26), (0, -0.1, 1.5), 50)
     return dict(exposure=0.15 if dark else -0.05)
 
@@ -129,7 +157,7 @@ def layers(dark, with_logo):
         tones = [(0, "#ffd9c2"), (0.12, "#ffb596"), (0.3, "#c3adfa"), (0.5, "#8cc6ff"), (0.72, "#3d9cf5"), (1, "#1566da")]
     sheet = [(-25.2, -18), (25.2, -18), (25.2, 18), (-25.2, 18)]
     count = 11
-    # The logo takes the place of the smallest ones.
+    # With the logo, the smallest ones take its outline little by little.
     for k in range(0 if with_logo else -4, count):
         hole = Polygon(arc(0, 0, 4.6 + k * 1.02 + 0.035 * k * abs(k), 0, 300, 5))
         hole = affinity.translate(affinity.rotate(hole, 3 + k * 5.2, origin=(0, 0)), 0.10 * k, -0.04 * k)
@@ -145,13 +173,30 @@ def layers(dark, with_logo):
         nodes.set(nodes.principled, Base_Color=tone, Emission_Color=tone)
         plate([sheet, hole.exterior.coords[:-1]], 0.05, 0.03, surface, 3).location = (0, 0, k * 0.48)
 
-    bottom = material("#ffffff", 0.6, Emission_Strength=(0.4 if with_logo else 0.75) if dark else 0.45)
+    if with_logo:
+        whole = unary_union([shape for shape, _, _ in logo_parts(0.74, 0.02, 0.05)])
+        for k, wider in ((-1, 0.62), (-2, 0.31), (-3, 0)):
+            hole = whole.buffer(wider, quad_segs=16).buffer(0.12, quad_segs=12).buffer(-0.12, quad_segs=12).simplify(0.002)
+            tone = blend(ramp(tones, 0.10), color("#ffc08a" if dark else "#fff1e4"), -k / 4)
+            surface = material("#ffffff", 0.45, Coat_Weight=0.2, Coat_Roughness=0.2, Emission_Strength=(0.34 - 0.06 * k) * (0.6 if dark else 0.25))
+            nodes = Nodes(surface)
+            nodes.set(nodes.principled, Base_Color=tone, Emission_Color=tone)
+            plate([sheet, hole.exterior.coords[:-1]], 0.05, 0.03, surface, 3).location = (0, 0, k * 0.42)
+        # At the bottom, its colours: each part is one more sheet.
+        for (shape, high, low), height in zip(logo_parts(0.80, 0.02, 0.05), (-1.62, -1.86, -1.61)):
+            item = shaded_paper(high, low, 3.0, -2.9)
+            nodes = Nodes(item)
+            shade = nodes.principled.inputs["Base Color"].links[0].from_socket
+            nodes.set(nodes.principled, Emission_Color=shade, Emission_Strength=0.35 if dark else 0.15)
+            plate([shape.exterior.coords[:-1]], 0.04, 0.02, item, 3).location = (0, 0, height)
+
+    bottom = material("#ffffff", 0.6, Emission_Strength=0.75 if dark else 0.45)
     nodes = Nodes(bottom)
     distance = nodes.add("VectorMath", {"operation": "LENGTH"}, _0=nodes.coordinates()).outputs["Value"]
     glow = [(0, "#ffc79c"), (1, "#b8482f")] if dark else [(0, "#fff6ec"), (1, "#ffcdb2")]
     shade = nodes.gradient(nodes.linear(distance, 0, 5.2), glow, "EASE")
     nodes.set(nodes.principled, Base_Color=shade, Emission_Color=shade)
-    z = -0.7 if with_logo else -2.5
+    z = -2.5
     mesh([(-20, -20, z), (20, -20, z), (20, 20, z), (-20, 20, z)], [(0, 1, 2, 3)], bottom)
 
     if dark:
@@ -160,8 +205,6 @@ def layers(dark, with_logo):
     else:
         world("#ffffff", "#cfe2fa", 0.75)
         sun((0.5, -0.55, -0.62), 2.4, "#fff0de", 4)
-    if with_logo:
-        logo((0, 0.1, 0.5), 0.70, dark, 0.3)
     camera((0, -3.5, 27), (0, 0, 1.2), 50)
     return dict(exposure=0.15 if dark else -0.05)
 
@@ -179,13 +222,10 @@ def mosaic(dark, with_logo):
 
     def add(shape, top, tone):
         """tone is a colour, or what gives it for each part of the shape."""
-        for part in getattr(shape, "geoms", [shape]):
-            if part.geom_type != "Polygon" or part.area < 0.004:
-                continue
+        for part in polygons(shape):
             part = part.buffer(-0.012, join_style=2)
             if not part.is_empty and part.geom_type == "Polygon":
-                value = tone(part) if callable(tone) else tone
-                pieces.append((part.exterior.coords[:-1], -3, top() if callable(top) else top, value))
+                pieces.append((part.exterior.coords[:-1], -3, top, tone(part) if callable(tone) else tone))
 
     def shaded(first, last):
         def tone(part):
@@ -194,30 +234,21 @@ def mosaic(dark, with_logo):
 
         return tone
 
-    halves = []
+    parts = []
     outline = None
     if with_logo:
-        left, right = (
-            affinity.translate(affinity.scale(Polygon(logo_half(side)).simplify(0.004), scale, scale, origin=(0, 0)), 0, up)
-            for side in (False, True)
-        )
-        outline, shared = unary_union([left, right]), left.intersection(right)
-        halves = [
-            (left.difference(shared), shaded("#86dbff", "#1f9bea")),
-            (right.difference(shared), shaded("#2a90e4", "#0a4fa6")),
-            (shared, shaded("#e4f6ff", "#a6d8f8")),
-        ]
+        parts = [(shape, shaded(high, low)) for shape, high, low in logo_parts(scale, 0, up)]
+        outline = unary_union([shape for shape, _ in parts])
     for corners, x, y in triangles(0.92, 30, (-12, 17)):
         tone = 0.5 + 0.040 * x - 0.055 * y + 0.16 * math.sin(x * 0.33 + y * 0.21 + 0.7) + random.uniform(-0.07, 0.07)
         height = 0.9 * math.sin(x * 0.30 + 0.5) * math.cos(y * 0.38 - 0.4) + 0.35 * math.sin(x * 0.55 - y * 0.5)
         height += random.uniform(-0.11, 0.11)
         tile = Polygon(corners)
-        if outline is not None:
-            height *= min(1, max(0, outline.distance(tile.centroid) - 0.1) / 3)  # flat around the logo
-            if tile.intersects(outline):
-                for half, shade in halves:
-                    add(tile.intersection(half), lambda: 0.62 + random.uniform(-0.05, 0.05), shade)
-                tile = tile.difference(outline)
+        if outline is not None and tile.intersects(outline):
+            # The same relief goes on through the logo, that only stands out a little.
+            for shape, shade in parts:
+                add(tile.intersection(shape), height + 0.16, shade)
+            tile = tile.difference(outline)
         add(tile, height, ramp(tones, tone))
     prisms(pieces, painted(0.36, Coat_Weight=0.3, Coat_Roughness=0.15), 0.028, 3)
 
@@ -233,6 +264,41 @@ def mosaic(dark, with_logo):
     return dict(exposure=0.15 if dark else -0.05)
 
 
+def drawn_on(surface, eye, parts, reach=4):
+    """Gives a material made with painted() the colours of the logo where it falls, seen from eye on the plane z = 0.
+
+    That way it goes whole from one sheet to another, with the folds and the shadows of each.
+    """
+    shared = parts[-1][0]
+    masks = []
+    for shape, _, _ in parts:
+        mask = Image.new("L", (4096, 4096))
+        outline = shape.union(shared).buffer(0.002).exterior.coords
+        ImageDraw.Draw(mask).polygon([((x / reach + 1) * 2048, (1 - y / reach) * 2048) for x, y in outline], fill=255)
+        masks.append(mask)
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder, "logo.png")
+        Image.merge("RGB", masks).save(path)
+        picture = bpy.data.images.load(str(path))
+        picture.colorspace_settings.name = "Non-Color"
+        picture.pack()
+
+    nodes = Nodes(surface)
+    x, y, z = nodes.separate(nodes.add("NewGeometry").outputs["Position"])
+    away = nodes.math("DIVIDE", eye.z, nodes.math("SUBTRACT", eye.z, z))
+    x, y = (nodes.math("ADD", start, nodes.math("MULTIPLY", nodes.math("SUBTRACT", value, start), away)) for value, start in ((x, eye.x), (y, eye.y)))
+    place = nodes.add("CombineXYZ", _0=nodes.linear(x, -reach, reach), _1=nodes.linear(y, -reach, reach)).outputs[0]
+    drawn = nodes.add("TexImage", {"image": picture, "extension": "CLIP"}, Vector=place).outputs[0]
+    low, high = parts[0][0].bounds[1], parts[0][0].bounds[3]
+    height = nodes.linear(y, low, high)
+    paint = nodes.add("VertexColor", {"layer_name": "color"}).outputs
+    result = paint[0]
+    for mask, (_, above, below) in zip(nodes.add("SeparateColor", _0=drawn).outputs, parts):
+        shade = nodes.add("VectorMath", {"operation": "SCALE"}, _0=nodes.gradient(height, [(0, below), (1, above)]), Scale=paint[1]).outputs[0]
+        result = nodes.mix(mask, result, shade)
+    nodes.set(nodes.principled, Base_Color=result)
+
+
 def facets(dark, with_logo):
     """Sheets of cut faces that open like a fan from below the screen."""
     reset()
@@ -242,6 +308,16 @@ def facets(dark, with_logo):
         tones = [(0, "#0b56c8"), (0.3, "#2f97f0"), (0.55, "#9fd4ff"), (0.78, "#b9a5f6"), (1, "#ffa888")]
     surface = painted(0.42, Coat_Weight=0.25, Coat_Roughness=0.2)
     sheets, long, wide = 8, 26, 9
+    eye = Vector((0, -4, 34))
+    if with_logo:
+        parts = logo_parts(0.92, 0, 0.1)
+        # The sheets already have the blues of the logo: over them, it needs others.
+        shades = (
+            (("#d2f1ff", "#5cc0fa"), ("#6fc0ff", "#2f8cf0"), ("#ffffff", "#d5eeff"))
+            if dark
+            else (("#7ddcff", "#0f8fe6"), ("#1d78dc", "#0a48a8"), ("#ffffff", "#c4e8ff"))
+        )
+        drawn_on(surface, eye, [(part[0], *pair) for part, pair in zip(parts, shades)])
     for k in range(sheets):
         chance = random.Random(k)
         vertices, faces = [], []
@@ -257,15 +333,15 @@ def facets(dark, with_logo):
                 a = u * (wide + 1) + v
                 b = a + wide + 1
                 faces += [(a, b, b + 1), (a, b + 1, a + 1)] if (u + v) % 2 else [(a, b, a + 1), (b, b + 1, a + 1)]
-        item = mesh(vertices, faces, surface)
         shades = []
-        for face in item.data.polygons:
-            across = (face.index // 2 % wide) / wide
-            t = -0.02 + 1.02 * k / (sheets - 1) + 0.18 * across - 0.006 * (face.center.x + face.center.y)
+        for index, face in enumerate(faces):
+            x, y = (sum(vertices[corner][axis] for corner in face) / 3 for axis in (0, 1))
+            across = (index // 2 % wide) / wide
+            t = -0.02 + 1.02 * k / (sheets - 1) + 0.18 * across - 0.006 * (x + y)
             tone = ramp(tones, t + chance.uniform(-0.045, 0.045))
-            shine = chance.uniform(0.9, 1.1)
-            shades.append((*(c * shine for c in tone[:3]), 1))
-        paint(item, shades)
+            shades.append((tone, chance.uniform(0.9, 1.1)))
+        item = mesh(vertices, faces, surface)
+        paint(item, [(*(c * shine for c in tone[:3]), shine) for tone, shine in shades])
         thicken(item, 0.07)
 
     if dark:
@@ -276,9 +352,7 @@ def facets(dark, with_logo):
     else:
         world("#ffffff", "#cfe2fa", 0.7)
         sun((0.35, -0.7, -0.55), 2.8, "#fff0de", 5)
-    if with_logo:
-        logo((0, -0.9, 7.9), 0.70, dark)
-    camera((0, -4, 34), (0, 0, 2), 58)
+    camera(eye, (0, 0, 2), 58)
     return dict(exposure=0.15 if dark else -0.05)
 
 

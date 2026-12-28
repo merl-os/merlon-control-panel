@@ -4,6 +4,7 @@ import math
 
 import bpy
 from mathutils import Vector
+from shapely import affinity
 from shapely.geometry import Polygon
 
 XZ = (math.pi / 2, 0, 0)  # rotation of a flat drawing that stands up
@@ -312,29 +313,21 @@ def logo_half(right=False):
     return [(-x if right else x, y) for x, y in shape.exterior.coords[:-1]]
 
 
-def logo(location, scale, dark, half=0.35):
-    """The logo in its own colours, lying on XY: the left half over the right one. half is half of its thickness."""
+def logo_parts(scale, x=0.0, y=0.0):
+    """The logo as (shape, colour above, colour below): the left half, the right one and what they share."""
+    left, right = (
+        affinity.translate(affinity.scale(Polygon(logo_half(side)).simplify(0.004), scale, scale, origin=(0, 0)), x, y) for side in (False, True)
+    )
 
-    def surface(top, bottom, high, low):
-        result = material("#ffffff", 0.28, Coat_Weight=0.5, Coat_Roughness=0.08, Emission_Strength=0.3 if dark else 0.22)
-        nodes = Nodes(result)
-        shade = nodes.gradient(nodes.linear(nodes.separate(nodes.coordinates())[1], high, low), [(0, top), (1, bottom)])
-        nodes.set(nodes.principled, Base_Color=shade, Emission_Color=shade)
-        return result
+    def largest(shape):
+        """Without the crumbs of cutting along the curves."""
+        return max(getattr(shape, "geoms", [shape]), key=lambda part: part.area)
 
-    left, right = (Polygon(logo_half(side)).simplify(0.004) for side in (False, True))
-    shared = left.intersection(right)
-    shared = max(getattr(shared, "geoms", [shared]), key=lambda part: part.area).simplify(0.004)
-    parent = link(bpy.data.objects.new("logo", None))
-    parent.location, parent.scale = location, (scale,) * 3
-    for shape, look, height, depth, rounded in (
-        (right, surface("#2a90e4", "#0a4fa6", 3.7, -3.7), half, half - 0.04, 0.04),
-        (left, surface("#8adcff", "#1f9bea", 3.7, -3.7), 2.6 * half, half - 0.04, 0.04),
-        (shared, surface("#d2f0ff", "#8fcdf6", 1.0, -1.9), 3.6 * half + 0.03, 0.012, 0.012),
-    ):
-        item = plate([shape.exterior.coords[:-1]], depth, rounded, look, 5)
-        item.location = (0, 0, height)
-        item.parent = parent
+    return [
+        (largest(left.difference(right)), "#86dbff", "#1f9bea"),
+        (largest(right.difference(left)), "#2a90e4", "#0a4fa6"),
+        (largest(left.intersection(right)), "#e4f6ff", "#a6d8f8"),
+    ]
 
 
 # --- Render -------------------------------------------------------------------------------
