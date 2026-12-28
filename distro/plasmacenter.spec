@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -152,6 +152,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/plasma/plasmoids/org.plasmacenter.quicksettings/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.startmenu/
 %{_datadir}/plasma/shells/org.plasmacenter.desktop/
+%{_datadir}/wallpapers/Merlon*/
 %{_datadir}/wallpapers/PlasmaCenter/
 %{_libdir}/qt6/plugins/org.kde.kdecoration3/org.plasmacenter.decoration.so
 %{_libdir}/qt6/plugins/plasma/applets/org.plasmacenter.tray.so
@@ -180,6 +181,9 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Mon Dec 28 2026 Merlon - 0.1.0-14
+- Nine more wallpapers, three of them also with the logo. Ribbons is the default one
+
 * Mon Dec 28 2026 Merlon - 0.1.0-13
 - Icons of the side menus, the Task Manager and Security, in the icon theme
 

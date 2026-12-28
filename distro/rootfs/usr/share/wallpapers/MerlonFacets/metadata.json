@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
+        "Id": "MerlonFacets",
+        "License": "GPL-3.0-or-later",
+        "Name": "Facets",
+        "Name[es]": "Facetas"
+    }
+}
