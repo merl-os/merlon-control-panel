@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -181,6 +181,9 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Tue Dec 29 2026 Merlon - 0.1.0-15
+- Wallpaper Facets, with the logo
+
 * Mon Dec 28 2026 Merlon - 0.1.0-14
 - Nine more wallpapers, three of them also with the logo. Ribbons is the default one
 
