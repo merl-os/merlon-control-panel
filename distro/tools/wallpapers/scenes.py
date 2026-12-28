@@ -5,12 +5,9 @@ Those in LOGO also have a version with the logo.
 
 import math
 import random
-import tempfile
-from pathlib import Path
 
 import bpy
 from mathutils import Vector, noise
-from PIL import Image, ImageDraw
 from shapely import affinity
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
@@ -253,42 +250,7 @@ def mosaic(dark, with_logo):
     return dict(exposure=0.15 if dark else -0.05)
 
 
-def drawn_on(surface, eye, parts, reach=4):
-    """Gives a material made with painted() the colours of the logo where it falls, seen from eye on the plane z = 0.
-
-    That way it goes whole from one sheet to another, with the folds and the shadows of each.
-    """
-    shared = parts[-1][0]
-    masks = []
-    for shape, _, _ in parts:
-        mask = Image.new("L", (4096, 4096))
-        outline = shape.union(shared).buffer(0.002).exterior.coords
-        ImageDraw.Draw(mask).polygon([((x / reach + 1) * 2048, (1 - y / reach) * 2048) for x, y in outline], fill=255)
-        masks.append(mask)
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder, "logo.png")
-        Image.merge("RGB", masks).save(path)
-        picture = bpy.data.images.load(str(path))
-        picture.colorspace_settings.name = "Non-Color"
-        picture.pack()
-
-    nodes = Nodes(surface)
-    x, y, z = nodes.separate(nodes.add("NewGeometry").outputs["Position"])
-    away = nodes.math("DIVIDE", eye.z, nodes.math("SUBTRACT", eye.z, z))
-    x, y = (nodes.math("ADD", start, nodes.math("MULTIPLY", nodes.math("SUBTRACT", value, start), away)) for value, start in ((x, eye.x), (y, eye.y)))
-    place = nodes.add("CombineXYZ", _0=nodes.linear(x, -reach, reach), _1=nodes.linear(y, -reach, reach)).outputs[0]
-    drawn = nodes.add("TexImage", {"image": picture, "extension": "CLIP"}, Vector=place).outputs[0]
-    low, high = parts[0][0].bounds[1], parts[0][0].bounds[3]
-    height = nodes.linear(y, low, high)
-    paint = nodes.add("VertexColor", {"layer_name": "color"}).outputs
-    result = paint[0]
-    for mask, (_, above, below) in zip(nodes.add("SeparateColor", _0=drawn).outputs, parts):
-        shade = nodes.add("VectorMath", {"operation": "SCALE"}, _0=nodes.gradient(height, [(0, below), (1, above)]), Scale=paint[1]).outputs[0]
-        result = nodes.mix(mask, result, shade)
-    nodes.set(nodes.principled, Base_Color=result)
-
-
-def facets(dark, with_logo):
+def facets(dark):
     """Sheets of cut faces that open like a fan from below the screen."""
     reset()
     if dark:
@@ -297,16 +259,6 @@ def facets(dark, with_logo):
         tones = [(0, "#0b56c8"), (0.3, "#2f97f0"), (0.55, "#9fd4ff"), (0.78, "#b9a5f6"), (1, "#ffa888")]
     surface = painted(0.42, Coat_Weight=0.25, Coat_Roughness=0.2)
     sheets, long, wide = 8, 26, 9
-    eye = Vector((0, -4, 34))
-    if with_logo:
-        parts = logo_parts(0.92, 0, 0.1)
-        # The sheets already have the blues of the logo: over them, it needs others.
-        shades = (
-            (("#d2f1ff", "#5cc0fa"), ("#6fc0ff", "#2f8cf0"), ("#ffffff", "#d5eeff"))
-            if dark
-            else (("#7ddcff", "#0f8fe6"), ("#1d78dc", "#0a48a8"), ("#ffffff", "#c4e8ff"))
-        )
-        drawn_on(surface, eye, [(part[0], *pair) for part, pair in zip(parts, shades)])
     for k in range(sheets):
         chance = random.Random(k)
         vertices, faces = [], []
@@ -330,7 +282,7 @@ def facets(dark, with_logo):
             tone = ramp(tones, t + chance.uniform(-0.045, 0.045))
             shades.append((tone, chance.uniform(0.9, 1.1)))
         item = mesh(vertices, faces, surface)
-        paint(item, [(*(c * shine for c in tone[:3]), shine) for tone, shine in shades])
+        paint(item, [(*(c * shine for c in tone[:3]), 1) for tone, shine in shades])
         thicken(item, 0.07)
 
     if dark:
@@ -341,7 +293,7 @@ def facets(dark, with_logo):
     else:
         world("#ffffff", "#cfe2fa", 0.7)
         sun((0.35, -0.7, -0.55), 2.8, "#fff0de", 5)
-    camera(eye, (0, 0, 2), 58)
+    camera((0, -4, 34), (0, 0, 2), 58)
     return dict(exposure=0.15 if dark else -0.05)
 
 
@@ -750,4 +702,4 @@ def plumage(dark):
 
 
 SCENES = {scene.__name__: scene for scene in (ribbons, layers, mosaic, facets, battlements, arches, blocks, emblem, plumage)}
-LOGO = {"ribbons", "layers", "mosaic", "facets"}
+LOGO = {"ribbons", "layers", "mosaic"}

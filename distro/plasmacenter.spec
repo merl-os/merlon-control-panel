@@ -182,7 +182,7 @@ dconf update || :
 
 %changelog
 * Mon Dec 28 2026 Merlon - 0.1.0-14
-- Nine more wallpapers, four of them also with the logo. Ribbons is the default one
+- Nine more wallpapers, three of them also with the logo. Ribbons is the default one
 
 * Mon Dec 28 2026 Merlon - 0.1.0-13
 - Icons of the side menus, the Task Manager and Security, in the icon theme

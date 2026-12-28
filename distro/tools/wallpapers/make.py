@@ -29,7 +29,6 @@ PACKAGES = {
     "mosaic": ("MerlonMosaic", "Mosaic", "Mosaico"),
     "mosaic-logo": ("MerlonMosaicLogo", "Mosaic, with the logo", "Mosaico, con el logo"),
     "facets": ("MerlonFacets", "Facets", "Facetas"),
-    "facets-logo": ("MerlonFacetsLogo", "Facets, with the logo", "Facetas, con el logo"),
     "battlements": ("MerlonBattlements", "Battlements", "Almenas"),
     "arches": ("MerlonArches", "Arches", "Arcos"),
     "blocks": ("MerlonBlocks", "Blocks", "Bloques"),
