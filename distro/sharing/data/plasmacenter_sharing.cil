@@ -1,0 +1,17 @@
+; The programs where a password is typed can tell it to the sharing service, and nothing else: see
+; pam_plasmacenter_sharing.c. Those of the session of the user, such as the lock screen, already can.
+(type plasmacenter_sharing_run_t)
+(roletype object_r plasmacenter_sharing_run_t)
+(typeattributeset file_type (plasmacenter_sharing_run_t))
+(typeattributeset non_security_file_type (plasmacenter_sharing_run_t))
+(typeattributeset non_auth_file_type (plasmacenter_sharing_run_t))
+(typeattributeset pidfile (plasmacenter_sharing_run_t))
+
+(typeattribute plasmacenter_sharing_client)
+(typeattributeset plasmacenter_sharing_client (xdm_t policykit_auth_t local_login_t passwd_t sshd_t sshd_session_t sshd_auth_t))
+(allow plasmacenter_sharing_client plasmacenter_sharing_run_t (dir (getattr search open)))
+(allow plasmacenter_sharing_client plasmacenter_sharing_run_t (file (getattr)))
+(allow plasmacenter_sharing_client plasmacenter_sharing_run_t (sock_file (getattr write append open)))
+(allow plasmacenter_sharing_client unconfined_service_t (unix_stream_socket (connectto)))
+
+(filecon "/run/plasmacenter-sharing(/.*)?" any (system_u object_r plasmacenter_sharing_run_t ((s0) (s0))))

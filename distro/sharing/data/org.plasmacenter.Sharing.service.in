@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.plasmacenter.Sharing
+Exec=@LIBEXEC@/plasmacenter-sharingd
+User=root
+SystemdService=plasmacenter-sharing.service

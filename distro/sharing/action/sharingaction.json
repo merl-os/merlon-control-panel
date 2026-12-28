@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Description": "Share a folder with other computers from its menu",
+        "Description[es]": "Compartir una carpeta con otros equipos desde su menú",
+        "Icon": "folder-network",
+        "License": "GPL-3.0-or-later",
+        "MimeTypes": [
+            "inode/directory"
+        ],
+        "Name": "Share on the network",
+        "Name[es]": "Compartir en la red"
+    },
+    "X-KDE-Show-In-Submenu": false
+}

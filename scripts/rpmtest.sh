@@ -14,7 +14,7 @@ failed=0
 check() { # check <what> <expected> <actual>
   if [[ "$2" == "$3" ]]; then echo "ok     $1"; else printf 'FAIL   %s: expected "%s", got:\n%s\n' "$1" "$2" "$3" && failed=1; fi
 }
-check "four packages" 4 "${#rpms[@]}"
+check "five packages" 5 "${#rpms[@]}"
 
 payload="${OUT}/root"
 rm -rf "${payload}" && mkdir -p "${payload}"
@@ -29,20 +29,21 @@ licenses() { # licenses <package> <expected files>
 licenses plasmacenter "LICENSE fluentui-system-icons.txt"
 licenses plasmacenter-desktop "LICENSE fluentui-system-icons.txt"
 licenses plasmacenter-defaults "LICENSE"
+licenses plasmacenter-sharing "LICENSE sharectl-crates.txt"
 licenses selawik-fonts "LICENSE.txt"
 check "fonts identical to the published ones" "" "$(cd "${payload}/usr/share/fonts/selawik" && sha256sum --quiet -c "${ROOT}/distro/selawik.sha256" 2>&1)"
 
-# On a copy of the database of this computer, which may already have another version. Cascadia is from Fedora and may be missing.
+# On a copy of the database of this computer, which may already have another version. Cascadia and wsdd are from Fedora and may be missing.
 cp -rL "$(rpm --eval '%{_dbpath}')" "${OUT}/rpmdb"
 check "dependencies and conflicts with this system" "" \
-  "$(LC_ALL=C rpm -U --replacepkgs --test --ignoresize --nosignature --dbpath "${OUT}/rpmdb" "${rpms[@]}" 2>&1 | grep -vE '^error: Failed dependencies:|cascadia-mono-fonts is needed' || true)"
+  "$(LC_ALL=C rpm -U --replacepkgs --test --ignoresize --nosignature --dbpath "${OUT}/rpmdb" "${rpms[@]}" 2>&1 | grep -vE '^error: Failed dependencies:|(cascadia-mono-fonts|wsdd) is needed' || true)"
 rm -rf "${OUT}/rpmdb"
 
 # Real installation, with its scripts, and removal. RPM requires a signature, and these have none.
 check "install and remove in a container" "" "$(podman run --rm --network=none -v "${ROOT}/build/rpm/RPMS:/rpms:ro,z" "${IMAGE}" bash -c '
-  rpm -i --nodeps --nosignature $(ls /rpms/*/*.rpm | grep -v -e -debug) 2>&1 | grep -v "dconf: command not found"
-  rpm -V --nodeps plasmacenter plasmacenter-desktop plasmacenter-defaults selawik-fonts
-  rpm -e plasmacenter plasmacenter-desktop plasmacenter-defaults selawik-fonts 2>&1 | grep -v "dconf: command not found"
+  rpm -i --nodeps --nosignature $(ls /rpms/*/*.rpm | grep -v -e -debug) 2>&1 | grep -vE "dconf: command not found|semanage_copy_dir_flags"
+  rpm -V --nodeps plasmacenter plasmacenter-desktop plasmacenter-defaults plasmacenter-sharing selawik-fonts
+  rpm -e plasmacenter plasmacenter-desktop plasmacenter-defaults plasmacenter-sharing selawik-fonts 2>&1 | grep -vE "dconf: command not found|semanage_copy_dir_flags"
   find / -xdev \( -iname "*plasmacenter*" -o -iname "*selawik*" \) -not -path "/proc/*" 2>/dev/null' || true)"
 
 if [[ "${2:-}" == --desktop ]]; then

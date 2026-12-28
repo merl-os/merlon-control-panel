@@ -2,6 +2,7 @@
 #
 #   plasmacenter            the settings app
 #   plasmacenter-desktop    theme: colours, icons, style, windows, Start menu and wallpapers
+#   plasmacenter-sharing    folders shared with other computers, from the menu of Dolphin and with sharectl
 #   selawik-fonts           font of the interface, with its own licence
 #   plasmacenter-defaults   the above as the default values of every account
 
@@ -11,12 +12,13 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
 Source0:        %{name}-%{version}.tar.gz
 
+BuildRequires:  cargo
 BuildRequires:  cmake >= 3.22
 BuildRequires:  desktop-file-utils
 BuildRequires:  extra-cmake-modules
@@ -33,16 +35,26 @@ BuildRequires:  cmake(KF6DBusAddons)
 BuildRequires:  cmake(KF6I18n)
 BuildRequires:  cmake(KF6IconThemes)
 BuildRequires:  cmake(KF6KCMUtils)
+BuildRequires:  cmake(KF6KIO)
 BuildRequires:  cmake(KF6Kirigami)
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
 BuildRequires:  cmake(Qt6Quick)
 BuildRequires:  cmake(Qt6QuickWidgets)
+BuildRequires:  libxcrypt-devel
+BuildRequires:  pam-devel
+BuildRequires:  systemd-rpm-macros
+# Those of sharectl.
+BuildRequires:  (crate(clap/default) >= 4.0.0 with crate(clap/default) < 5.0.0~)
+BuildRequires:  (crate(serde/default) >= 1.0.0 with crate(serde/default) < 2.0.0~)
+BuildRequires:  (crate(serde_json/default) >= 1.0.0 with crate(serde_json/default) < 2.0.0~)
+BuildRequires:  (crate(zbus/default) >= 5.0.0 with crate(zbus/default) < 6.0.0~)
 # For the tests.
 BuildRequires:  appstream
 BuildRequires:  breeze-icon-theme
 BuildRequires:  dbus-daemon
 BuildRequires:  kf6-qqc2-desktop-style
+BuildRequires:  samba-common-tools
 
 Requires:       kf6-kirigami
 Requires:       kf6-qqc2-desktop-style
@@ -74,6 +86,29 @@ Recommends:     %{name}%{?_isa} = %{version}-%{release}
 Global themes, light and dark, for KDE Plasma: color schemes, icons, Plasma
 style, window decoration, wallpapers, taskbar, Start menu, notifications and
 quick settings. The icons are from Fluent System Icons, under the MIT license.
+
+%package sharing
+Summary:        Folders shared with other computers, with the accounts of this one
+# Those of the crates inside sharectl are in sharectl-crates.txt.
+License:        %{project_license} AND MIT AND Unicode-3.0
+Requires:       firewalld
+Requires:       kf6-kirigami
+Requires:       kf6-qqc2-desktop-style
+Requires:       pam
+Requires:       polkit
+Requires:       samba
+Requires:       samba-common-tools
+Requires:       wsdd
+Requires(post): policycoreutils
+Requires(postun): policycoreutils
+%{?systemd_requires}
+
+%description sharing
+Shares a folder from its menu in the file manager, or with sharectl from a
+terminal: the name that other computers see, and which accounts and groups of
+this one can open it, with their usual password. Samba serves it. It takes care
+of its configuration, its passwords, SELinux and the firewall, only for the
+networks that are chosen.
 
 %package -n selawik-fonts
 Summary:        Open replacement for the Segoe UI typeface
@@ -120,6 +155,7 @@ cp distro/icons/LICENSE fluentui-system-icons.txt
 %cmake_install
 DESTDIR=%{buildroot} cmake --install %{_vpath_builddir} --component distro
 %find_lang %{name}
+%find_lang plasmacenter_sharing
 for widget in notifications quicksettings startmenu tray; do
   %find_lang plasma_applet_org.plasmacenter.${widget}
 done
@@ -156,6 +192,21 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_libdir}/qt6/plugins/org.kde.kdecoration3/org.plasmacenter.decoration.so
 %{_libdir}/qt6/plugins/plasma/applets/org.plasmacenter.tray.so
 
+%files sharing -f plasmacenter_sharing.lang
+%license LICENSE
+%dir %{_datadir}/licenses/%{name}-sharing
+%license %{_datadir}/licenses/%{name}-sharing/sharectl-crates.txt
+%{_bindir}/plasmacenter-sharing
+%{_bindir}/sharectl
+%{_datadir}/dbus-1/system-services/org.plasmacenter.Sharing.service
+%{_datadir}/dbus-1/system.d/org.plasmacenter.Sharing.conf
+%{_datadir}/polkit-1/actions/org.plasmacenter.sharing.policy
+%{_datadir}/selinux/packages/targeted/plasmacenter_sharing.cil
+%{_libdir}/qt6/plugins/kf6/kfileitemaction/plasmacenter_sharingaction.so
+%{_libdir}/security/pam_plasmacenter_sharing.so
+%{_libexecdir}/plasmacenter-sharingd
+%{_unitdir}/plasmacenter-sharing.service
+
 %files -n selawik-fonts
 %license %{_datadir}/fonts/selawik/LICENSE.txt
 %dir %{_datadir}/fonts/selawik
@@ -179,7 +230,26 @@ dconf update || :
 %postun defaults
 dconf update || :
 
+%post sharing
+# Lets the sign-in tell the password to the service. While an image is being built there is no SELinux to load it into.
+if [ -d %{_sysconfdir}/selinux/targeted ] && semodule -n -s targeted -X 200 -i %{_datadir}/selinux/packages/targeted/plasmacenter_sharing.cil; then
+  selinuxenabled && load_policy
+fi || :
+%systemd_post plasmacenter-sharing.service
+
+%preun sharing
+%systemd_preun plasmacenter-sharing.service
+
+%postun sharing
+if [ $1 -eq 0 ] && [ -d %{_sysconfdir}/selinux/targeted ]; then
+  semodule -n -s targeted -X 200 -r plasmacenter_sharing >/dev/null 2>&1 && selinuxenabled && load_policy
+fi || :
+%systemd_postun_with_restart plasmacenter-sharing.service
+
 %changelog
+* Tue Dec 29 2026 Merlon - 0.1.0-14
+- New package: folders shared with other computers, from their menu and with sharectl
+
 * Mon Dec 28 2026 Merlon - 0.1.0-13
 - Icons of the side menus, the Task Manager and Security, in the icon theme
 

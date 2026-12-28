@@ -15,10 +15,11 @@ scripts/kinoite.sh                       # installs them on the Kinoite image; t
 | --- | --- |
 | `plasmacenter` | The settings app |
 | `plasmacenter-desktop` | Light and dark global themes, “Merlon Breeze”: colours, icons, Plasma style, window decoration, taskbar, tray, Start menu, notifications, quick settings, wallpapers and splash screen |
+| `plasmacenter-sharing` | Folders shared with other computers, from their menu and with `sharectl`: see [`sharing/`](sharing/README.md) |
 | `selawik-fonts` | The font of the interface, with its licence |
 | `plasmacenter-defaults` | Makes the above what any new account sees. Brings the others and the fonts from Fedora |
 
-With only the first three, nothing changes until the theme is chosen in Personalization → Themes. With `plasmacenter-defaults` it is the default, also for the
+With only the first two and the font, nothing changes until the theme is chosen in Personalization → Themes. With `plasmacenter-defaults` it is the default, also for the
 background of the lock and login screens; whatever each user has chosen takes priority.
 
 In the `Containerfile` of the image:
@@ -29,7 +30,7 @@ RUN dnf install -y $(find /tmp/rpms -name '*.rpm' ! -name '*-debug*') && rm -rf 
 ```
 
 On an installed Kinoite, use `rpm-ostree install` with the same files. That does not work for updating, because it does not replace a local package with another:
-the old ones have to be removed in the same command, with `rpm-ostree uninstall plasmacenter plasmacenter-desktop plasmacenter-defaults selawik-fonts` and an
+the old ones have to be removed in the same command, with `rpm-ostree uninstall plasmacenter plasmacenter-desktop plasmacenter-defaults plasmacenter-sharing selawik-fonts` and an
 `--install=<file>` for each of the new ones. The packages are not signed and are built for the Fedora of the dev container (45): the decoration uses a KDE
 interface that may change between versions of Plasma, and has to be rebuilt for each one. The tray uses internal pieces of that of Plasma; if they are ever
 missing, the default one is shown.
@@ -41,6 +42,7 @@ missing, the default one is shown.
 | `rootfs/` | Files copied as they are to `/usr` and `/etc` |
 | `widgets/` | QML pieces used by several plasmoids; they are copied into each one when installing |
 | `decoration/` | Window decoration (C++, KDecoration3) |
+| [`sharing/`](sharing/README.md) | Folders shared with other computers (C++, QML and Rust) |
 | `tray/` | The tray of the taskbar (C++ and QML on top of that of Plasma) |
 | `icons/` | `icons.map` says which drawing each KDE name has; `make.py` generates both themes at build time |
 | `tools/theme.py` | Generates the colour schemes and the Plasma style in `rootfs`. **Do not edit them by hand** |

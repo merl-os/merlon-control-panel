@@ -1,0 +1,420 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "@action:button"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "@action:button"
+msgid "Copy the address"
+msgstr "Copiar la dirección"
+
+msgctxt "@action:button"
+msgid "Save"
+msgstr "Guardar"
+
+msgctxt "@action:button"
+msgid "Share"
+msgstr "Compartir"
+
+msgctxt "@action:button"
+msgid "Stop sharing"
+msgstr "Dejar de compartir"
+
+msgctxt "@action:inmenu"
+msgid "Share on the Network…"
+msgstr "Compartir en la red…"
+
+msgctxt "@info"
+msgid "Before you can open it from another computer, lock the screen of this one and unlock it with your password."
+msgstr "Para poder abrirla desde otro equipo, bloquea antes la pantalla de este y desbloquéala con tu contraseña."
+
+msgctxt "@info"
+msgid "From the other computer they sign in with the same user name and password as here."
+msgstr "Desde el otro equipo se entra con el mismo usuario y la misma contraseña que aquí."
+
+msgctxt "@info"
+msgid "Hidden folders cannot be shared: they are where apps keep passwords and settings."
+msgstr "Las carpetas ocultas no se pueden compartir: ahí guardan las aplicaciones contraseñas y ajustes."
+
+msgctxt "@info"
+msgid "In any other network, such as that of a café, your shared folders cannot be seen."
+msgstr "En cualquier otra red, como la de una cafetería, tus carpetas compartidas no se ven."
+
+msgctxt "@info"
+msgid "Nothing has changed: the permission of an administrator is needed."
+msgstr "No ha cambiado nada: hace falta el permiso de un administrador."
+
+msgctxt "@info"
+msgid "That name is reserved. Choose another one."
+msgstr "Ese nombre está reservado. Elige otro."
+
+msgctxt "@info"
+msgid "The folder could not be shared: %1"
+msgstr "No se ha podido compartir la carpeta: %1"
+
+msgctxt "@info"
+msgid "The folder is ready, but the service that shares it does not start."
+msgstr "La carpeta está lista, pero el servicio que la comparte no arranca."
+
+msgctxt "@info"
+msgid "The folders of the system cannot be shared, only those of the people and those of other drives."
+msgstr "Las carpetas del sistema no se pueden compartir, solo las de las personas y las de otras unidades."
+
+msgctxt "@info"
+msgid "The name cannot have any of these characters: %1"
+msgstr "El nombre no puede tener ninguno de estos caracteres: %1"
+
+msgctxt "@info"
+msgid "The path of this folder has characters that cannot be shared: %, \", \\ or a space at the end. Rename it first."
+msgstr "La ruta de esta carpeta tiene caracteres que no se pueden compartir: %, \", \\ o un espacio al final. Cámbiale antes el nombre."
+
+msgctxt "@info"
+msgid "The service that shares the folders does not answer: %1"
+msgstr "El servicio que comparte las carpetas no responde: %1"
+
+msgctxt "@info"
+msgid "There is already another shared folder with that name."
+msgstr "Ya hay otra carpeta compartida con ese nombre."
+
+msgctxt "@info"
+msgid "This computer is no longer connected to that network."
+msgstr "Este equipo ya no está conectado a esa red."
+
+msgctxt "@info"
+msgid "This computer is not connected to any network now."
+msgstr "Este equipo no está conectado ahora a ninguna red."
+
+msgctxt "@info"
+msgid "This folder does not exist any more, or you cannot open it."
+msgstr "Esta carpeta ya no existe, o no puedes abrirla."
+
+msgctxt "@info"
+msgid "Write the name that the other computers will see."
+msgstr "Escribe el nombre que verán los otros equipos."
+
+msgctxt "@info"
+msgid "Your whole personal folder cannot be shared: your passwords and the settings of your apps are inside. Share one of its folders."
+msgstr "Tu carpeta personal entera no se puede compartir: dentro están tus contraseñas y los ajustes de tus aplicaciones. Comparte una de sus carpetas."
+
+msgctxt "@info %1 is one or more people"
+msgid "Before it works for %1, they have to sign in or unlock the screen once on this computer with their password."
+msgstr "Para que funcione con %1, antes tiene que iniciar sesión o desbloquear la pantalla una vez en este equipo con su contraseña."
+
+msgctxt "@info %1 is one or more people"
+msgid "Without a password on this computer, it cannot be opened from another one: %1"
+msgstr "Sin contraseña en este equipo, no se puede abrir desde otro: %1"
+
+msgctxt "@info:shell"
+msgid "A person, a @group, or everyone"
+msgstr "Una persona, un @grupo o everyone (todos)"
+
+msgctxt "@info:shell"
+msgid "Apply everything again, if something was changed by hand"
+msgstr "Aplicar todo otra vez, por si se ha cambiado algo a mano"
+
+msgctxt "@info:shell"
+msgid "Can be opened from the network “%1”: %2"
+msgstr "Se puede abrir desde la red «%1»: %2"
+
+msgctxt "@info:shell"
+msgid "Folder to share"
+msgstr "Carpeta que se comparte"
+
+msgctxt "@info:shell"
+msgid "Hidden folders cannot be shared: they are where apps keep passwords and settings."
+msgstr "Las carpetas ocultas no se pueden compartir: ahí guardan las aplicaciones contraseñas y ajustes."
+
+msgctxt "@info:shell"
+msgid "It is already shared, as “%1”."
+msgstr "Ya está compartida, como «%1»."
+
+msgctxt "@info:shell"
+msgid "Let a person, a @group or everyone open it"
+msgstr "Dejar que la abra una persona, un @grupo o todos"
+
+msgctxt "@info:shell"
+msgid "Name that other computers see"
+msgstr "Nombre que ven los otros equipos"
+
+msgctxt "@info:shell"
+msgid "Nobody has a shared folder open."
+msgstr "Nadie tiene abierta una carpeta compartida."
+
+msgctxt "@info:shell"
+msgid "Nothing has changed: the permission of an administrator is needed."
+msgstr "No ha cambiado nada: hace falta el permiso de un administrador."
+
+msgctxt "@info:shell"
+msgid "Run it as yourself, without sudo: it asks for the password when it is needed."
+msgstr "Ejecútalo con tu cuenta, sin sudo: ya pide la contraseña cuando hace falta."
+
+msgctxt "@info:shell"
+msgid "Seen in the network of Windows: %1"
+msgstr "Se ve en la red de Windows: %1"
+
+msgctxt "@info:shell"
+msgid "Share a folder; at first, only you can open it"
+msgstr "Compartir una carpeta; al principio, solo puedes abrirla tú"
+
+msgctxt "@info:shell"
+msgid "Share folders with other computers, with the people of this one"
+msgstr "Compartir carpetas con otros equipos, con las personas de este"
+
+msgctxt "@info:shell"
+msgid "Shared folders: %1"
+msgstr "Carpetas compartidas: %1"
+
+msgctxt "@info:shell"
+msgid "Stop sharing a folder; its files stay"
+msgstr "Dejar de compartir una carpeta; sus archivos se quedan"
+
+msgctxt "@info:shell"
+msgid "Take their access back"
+msgstr "Quitarles el acceso"
+
+msgctxt "@info:shell"
+msgid "That name cannot be used: it is empty, too long or has characters such as / : * or %."
+msgstr "Ese nombre no se puede usar: está vacío, es demasiado largo o tiene caracteres como / : * o %."
+
+msgctxt "@info:shell"
+msgid "That name is reserved. Choose another one."
+msgstr "Ese nombre está reservado. Elige otro."
+
+msgctxt "@info:shell"
+msgid "The firewall is running: %1"
+msgstr "El cortafuegos está en marcha: %1"
+
+msgctxt "@info:shell"
+msgid "The folders of the system cannot be shared, only those of the people and those of other drives."
+msgstr "Las carpetas del sistema no se pueden compartir, solo las de las personas y las de otras unidades."
+
+msgctxt "@info:shell"
+msgid "The path of the folder has characters that cannot be shared."
+msgstr "La ruta de la carpeta tiene caracteres que no se pueden compartir."
+
+msgctxt "@info:shell"
+msgid "The people of this computer, and whether they can already sign in from others"
+msgstr "Las personas de este equipo, y si ya pueden entrar desde otros"
+
+msgctxt "@info:shell"
+msgid "The service that shares the folders, smb.service, does not start."
+msgstr "El servicio que comparte las carpetas, smb.service, no arranca."
+
+msgctxt "@info:shell"
+msgid "The shared folders and who can open them"
+msgstr "Las carpetas compartidas y quién puede abrirlas"
+
+msgctxt "@info:shell"
+msgid "There are no shared folders."
+msgstr "No hay carpetas compartidas."
+
+msgctxt "@info:shell"
+msgid "There is already another shared folder with that name."
+msgstr "Ya hay otra carpeta compartida con ese nombre."
+
+msgctxt "@info:shell"
+msgid "There is no such folder, or you cannot open it."
+msgstr "No existe esa carpeta, o no puedes abrirla."
+
+msgctxt "@info:shell"
+msgid "There is no such person or group in this computer."
+msgstr "No hay ninguna persona ni grupo con ese nombre en este equipo."
+
+msgctxt "@info:shell"
+msgid "They can also edit it"
+msgstr "También pueden cambiar lo que hay dentro"
+
+msgctxt "@info:shell"
+msgid "They can only view what is inside; it is so if nothing is said"
+msgstr "Solo pueden ver lo que hay dentro; es así si no se dice nada"
+
+msgctxt "@info:shell"
+msgid "This computer is not connected to any network now."
+msgstr "Este equipo no está conectado ahora a ninguna red."
+
+msgctxt "@info:shell"
+msgid "What to do with it"
+msgstr "Qué hacer con ella"
+
+msgctxt "@info:shell"
+msgid "Whether everything that sharing needs is running"
+msgstr "Si está en marcha todo lo que hace falta para compartir"
+
+msgctxt "@info:shell"
+msgid "Whether the shared folders can be opened from the network that is connected now"
+msgstr "Si las carpetas compartidas se pueden abrir desde la red a la que está conectado ahora el equipo"
+
+msgctxt "@info:shell"
+msgid "Who has a shared folder open now"
+msgstr "Quién tiene abierta ahora una carpeta compartida"
+
+msgctxt "@info:shell"
+msgid "You have no shared folder called “%1”."
+msgstr "No tienes ninguna carpeta compartida que se llame «%1»."
+
+msgctxt "@info:shell"
+msgid "You share it: you can always edit it."
+msgstr "La compartes tú: siempre puedes cambiar lo que hay dentro."
+
+msgctxt "@info:shell"
+msgid "Your whole personal folder cannot be shared, only the folders inside it."
+msgstr "Tu carpeta personal entera no se puede compartir, solo las carpetas que hay dentro."
+
+msgctxt "@info:shell"
+msgid "“%1” had no access of their own to it."
+msgstr "«%1» no tenía un acceso propio."
+
+msgctxt "@info:shell the service that shares the folders"
+msgid "Samba is running: %1"
+msgstr "Samba está en marcha: %1"
+
+msgctxt "@info:status"
+msgid "Not shared"
+msgstr "Sin compartir"
+
+msgctxt "@info:status"
+msgid "Shared"
+msgstr "Compartida"
+
+msgctxt "@item:inlistbox access"
+msgid "Can view"
+msgstr "Puede ver"
+
+msgctxt "@item:inlistbox access"
+msgid "Can view and edit"
+msgstr "Puede ver y editar"
+
+msgctxt "@item:inlistbox access"
+msgid "Like everyone"
+msgstr "Como todos"
+
+msgctxt "@item:inlistbox access"
+msgid "No access"
+msgstr "Sin acceso"
+
+msgctxt "@item:intable"
+msgid "everyone"
+msgstr "todos"
+
+msgctxt "@item:intable"
+msgid "no"
+msgstr "no"
+
+msgctxt "@item:intable"
+msgid "yes"
+msgstr "sí"
+
+msgctxt "@item:intable a person or a group"
+msgid "%1 (view and edit)"
+msgstr "%1 (ver y editar)"
+
+msgctxt "@item:intable a person or a group"
+msgid "%1 (view)"
+msgstr "%1 (ver)"
+
+msgctxt "@item:intable state of an account"
+msgid "has none"
+msgstr "no tiene"
+
+msgctxt "@item:intable state of an account"
+msgid "once they have access and sign in here"
+msgstr "cuando tenga acceso e inicie sesión aquí"
+
+msgctxt "@item:intable state of an account"
+msgid "ready"
+msgstr "lista"
+
+msgctxt "@item:intable who shares it"
+msgid "%1 (owner)"
+msgstr "%1 (propietario)"
+
+msgctxt "@label in a list of people"
+msgid "Everyone with an account on this computer"
+msgstr "Todos los que tienen cuenta en este equipo"
+
+msgctxt "@label in a list of people"
+msgid "Group %1"
+msgstr "Grupo %1"
+
+msgctxt "@label the user, in a list of people"
+msgid "%1 (you)"
+msgstr "%1 (tú)"
+
+msgctxt "@label where to write an address"
+msgid "In Linux and macOS"
+msgstr "En Linux y macOS"
+
+msgctxt "@label where to write an address"
+msgid "In Windows"
+msgstr "En Windows"
+
+msgctxt "@label who shares the folder"
+msgid "Owner"
+msgstr "Propietario"
+
+msgctxt "@label:textbox"
+msgid "Name that other computers see"
+msgstr "Nombre que ven los otros equipos"
+
+msgctxt "@title application name"
+msgid "Shared Folders"
+msgstr "Carpetas compartidas"
+
+msgctxt "@title:column"
+msgid "ACCESS"
+msgstr "ACCESO"
+
+msgctxt "@title:column"
+msgid "COMPUTER"
+msgstr "EQUIPO"
+
+msgctxt "@title:column"
+msgid "FOLDER"
+msgstr "CARPETA"
+
+msgctxt "@title:column"
+msgid "FULL NAME"
+msgstr "NOMBRE COMPLETO"
+
+msgctxt "@title:column"
+msgid "GROUPS"
+msgstr "GRUPOS"
+
+msgctxt "@title:column"
+msgid "NAME"
+msgstr "NOMBRE"
+
+msgctxt "@title:column"
+msgid "PASSWORD"
+msgstr "CONTRASEÑA"
+
+msgctxt "@title:column"
+msgid "SINCE"
+msgstr "DESDE"
+
+msgctxt "@title:column"
+msgid "USER"
+msgstr "USUARIO"
+
+msgctxt "@title:group"
+msgid "From which networks"
+msgstr "Desde qué redes"
+
+msgctxt "@title:group"
+msgid "Who can open it"
+msgstr "Quién puede abrirla"
+
+msgctxt "@title:window"
+msgid "Share on the network"
+msgstr "Compartir en la red"

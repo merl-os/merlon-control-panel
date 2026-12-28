@@ -56,6 +56,7 @@ opened as a dev container in your editor.
 | `src/skin` | The Windows 11 look inside the modules |
 | `src/app` | The window and its pages |
 | [`distro`](distro/README.md) | The desktop: themes, icons, Start menu, taskbar, notifications, quick settings, windows, wallpapers and fonts |
+| [`distro/sharing`](distro/sharing/README.md) | Folders shared with other computers, from Dolphin and with `sharectl` |
 | `autotests` | Tests, with fake modules |
 
 ## Licence
