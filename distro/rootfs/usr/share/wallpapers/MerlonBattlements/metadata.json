@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
+        "Id": "MerlonBattlements",
+        "License": "GPL-3.0-or-later",
+        "Name": "Battlements",
+        "Name[es]": "Almenas"
+    }
+}
