@@ -1,4 +1,4 @@
-// Draws the wallpapers of the distribution, light and dark: an original picture, made only of
+// Draws the Silk wallpaper, light and dark: an original picture, made only of
 // the formulas below.
 //
 //   g++ -O2 -std=c++20 -fPIC wallpaper.cpp $(pkg-config --cflags --libs Qt6Gui) -o wallpaper

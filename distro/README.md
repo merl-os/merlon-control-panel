@@ -44,7 +44,8 @@ missing, the default one is shown.
 | `tray/` | The tray of the taskbar (C++ and QML on top of that of Plasma) |
 | `icons/` | `icons.map` says which drawing each KDE name has; `make.py` generates both themes at build time |
 | `tools/theme.py` | Generates the colour schemes and the Plasma style in `rootfs`. **Do not edit them by hand** |
-| `tools/wallpaper.sh` | Generates the wallpapers (`scripts/dev.sh exec distro/tools/wallpaper.sh`) |
+| `tools/wallpapers/` | Draws the wallpapers with Blender: `make.py [scene…]`, on the host and with [uv](https://docs.astral.sh/uv/). `--draft` to try a change |
+| `tools/wallpaper.sh` | Generates the Silk one, which came before (`scripts/dev.sh exec distro/tools/wallpaper.sh`) |
 | `tools/previews.sh` | Makes the previews of the themes again from the screenshots of `desktop.sh` |
 | `plasmacenter.spec` | The packages |
 
@@ -125,7 +126,8 @@ screen just asks to confirm a restart or a shutdown.
 ## Trademarks and licences
 
 - The icons are from Microsoft's Fluent System Icons, under the MIT licence; their notice goes with every copy (`icons/LICENSE`).
-- The logo of the Start button, the folders and the wallpapers are our own drawings. Nothing from Windows that is not free is included (logo, wallpapers,
+- The logo of the Start button, the folders and the wallpapers are our own drawings. The wallpapers with geometry take ideas from those of Plasma and Windows 11
+  (triangles, facets, soft light), but no picture of theirs. Nothing from Windows that is not free is included (logo, wallpapers,
   sounds, pointers), and its name is not used.
 
 ## Fonts
