@@ -92,7 +92,7 @@ def ribbons(dark, with_logo):
         tile = Polygon(outline).buffer(-0.010 if dark else -0.018, join_style=2).exterior.coords[:-1]
         height = random.uniform(-0.012, 0.012)
         floor.append((tile, -1, height, ramp(tones, 0.5 + x * 0.045 - y * 0.04 + random.uniform(-0.05, 0.05))))
-    prisms(floor, painted(0.3, Coat_Weight=0.4, Coat_Roughness=0.12), 0.02, 2)
+    prisms(floor, painted(0.3, Coat_Weight=0.4, Coat_Roughness=0.12), 0.005 if dark else 0.02, 2)
     if dark:
         # Without something under the joints, that shines as the tiles do, they are black lines.
         joints = material("#2a4590", 0.3, Coat_Weight=0.4, Coat_Roughness=0.12)
@@ -126,7 +126,7 @@ def ribbons(dark, with_logo):
             foot = Vector((side * 2.2, -2.2))
             top = foot + Vector((side * 0.5, 3**0.5 / 2)) * 6.9
             ribbon([top + Vector((side * 0.5, -(3**0.5) / 2)) * 9, top, foot], 2.5, 1.7, 0.27, colors, paper)
-        for (shape, high, low), height in zip(logo_parts(0.92, 0, 0.1), (2.45, 2.31, 2.451)):
+        for (shape, high, low), height in zip(logo_parts(0.92, 0, 0.1, whole=True), (2.45, 2.31, 2.47)):
             item = plate([shape.exterior.coords[:-1]], 0.04, 0.02, shaded_paper(high, low, 3.5, -3.3), 3)
             item.location = (0, 0, height)
     else:
@@ -171,14 +171,14 @@ def layers(dark, with_logo):
     if with_logo:
         whole = unary_union([shape for shape, _, _ in logo_parts(0.74, 0.02, 0.05)])
         for k, wider in ((-1, 0.62), (-2, 0.31), (-3, 0)):
-            hole = whole.buffer(wider, quad_segs=16).buffer(0.12, quad_segs=12).buffer(-0.12, quad_segs=12).simplify(0.002)
+            hole = whole.buffer(wider, quad_segs=32).buffer(0.12, quad_segs=16).buffer(-0.12, quad_segs=16).simplify(0.0005)
             tone = blend(ramp(tones, 0.10), color("#ffc08a" if dark else "#fff1e4"), -k / 4)
             surface = material("#ffffff", 0.45, Coat_Weight=0.2, Coat_Roughness=0.2, Emission_Strength=(0.34 - 0.06 * k) * (0.6 if dark else 0.25))
             nodes = Nodes(surface)
             nodes.set(nodes.principled, Base_Color=tone, Emission_Color=tone)
             plate([sheet, hole.exterior.coords[:-1]], 0.05, 0.03, surface, 3).location = (0, 0, k * 0.42)
         # At the bottom, its colours: each part is one more sheet.
-        for (shape, high, low), height in zip(logo_parts(0.80, 0.02, 0.05), (-1.62, -1.86, -1.61)):
+        for (shape, high, low), height in zip(logo_parts(0.80, 0.02, 0.05, whole=True), (-1.62, -1.86, -1.60)):
             item = shaded_paper(high, low, 3.0, -2.9)
             nodes = Nodes(item)
             shade = nodes.principled.inputs["Base Color"].links[0].from_socket

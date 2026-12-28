@@ -313,10 +313,14 @@ def logo_half(right=False):
     return [(-x if right else x, y) for x, y in shape.exterior.coords[:-1]]
 
 
-def logo_parts(scale, x=0.0, y=0.0):
-    """The logo as (shape, colour above, colour below): the left half, the right one and what they share."""
+def logo_parts(scale, x=0.0, y=0.0, whole=False):
+    """The logo as (shape, colour above, colour below): the left half, the right one and what they share.
+
+    With whole, the halves also have the shared part, to put that one on top: without it they end in tips
+    as thin as paper, which a solid piece cannot have.
+    """
     left, right = (
-        affinity.translate(affinity.scale(Polygon(logo_half(side)).simplify(0.004), scale, scale, origin=(0, 0)), x, y) for side in (False, True)
+        affinity.translate(affinity.scale(Polygon(logo_half(side)).simplify(0.0005), scale, scale, origin=(0, 0)), x, y) for side in (False, True)
     )
 
     def largest(shape):
@@ -324,8 +328,8 @@ def logo_parts(scale, x=0.0, y=0.0):
         return max(getattr(shape, "geoms", [shape]), key=lambda part: part.area)
 
     return [
-        (largest(left.difference(right)), "#86dbff", "#1f9bea"),
-        (largest(right.difference(left)), "#2a90e4", "#0a4fa6"),
+        (left if whole else largest(left.difference(right)), "#86dbff", "#1f9bea"),
+        (right if whole else largest(right.difference(left)), "#2a90e4", "#0a4fa6"),
         (largest(left.intersection(right)), "#e4f6ff", "#a6d8f8"),
     ]
 
