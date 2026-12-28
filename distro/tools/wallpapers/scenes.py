@@ -21,11 +21,6 @@ from blender import (
 )  # fmt: skip
 
 
-def polygons(shape):
-    """The parts of a shape that has been cut, without crumbs."""
-    return [part for part in getattr(shape, "geoms", [shape]) if part.geom_type == "Polygon" and part.area > 0.004]
-
-
 def triangles(side, columns, rows):
     """The triangles of a grid, as (outline, x, y of its middle)."""
     height = side * 3**0.5 / 2
@@ -210,46 +205,40 @@ def layers(dark, with_logo):
 
 
 def mosaic(dark, with_logo):
-    """A relief of triangles. The logo is made of the same pieces, cut to its outline."""
+    """A relief of triangles. The logo is only hinted at: the ones that fall in it are a little higher and take some of its colour."""
     reset()
     random.seed(21)
     if dark:
         tones = [(0, "#061a4a"), (0.3, "#0f4fb4"), (0.52, "#3a3fb8"), (0.76, "#7a3fb0"), (1, "#f07a4a")]
     else:
         tones = [(0, "#1d6fe0"), (0.28, "#5db4f7"), (0.5, "#d5ecff"), (0.72, "#c3b4f8"), (1, "#ff9f7a")]
-    scale, up = 0.78, 0.4
     pieces = []
-
-    def add(shape, top, tone):
-        """tone is a colour, or what gives it for each part of the shape."""
-        for part in polygons(shape):
-            part = part.buffer(-0.012, join_style=2)
-            if not part.is_empty and part.geom_type == "Polygon":
-                pieces.append((part.exterior.coords[:-1], -3, top, tone(part) if callable(tone) else tone))
-
-    def shaded(first, last):
-        def tone(part):
-            t = (3.7 - (part.centroid.y - up) / scale) / 7.4 + random.uniform(-0.07, 0.07)
-            return blend(color(first), color(last), min(1, max(0, t)))
-
-        return tone
-
-    parts = []
-    outline = None
-    if with_logo:
-        parts = [(shape, shaded(high, low)) for shape, high, low in logo_parts(scale, 0, up)]
-        outline = unary_union([shape for shape, _ in parts])
+    parts = logo_parts(0.88, 0, 0.4) if with_logo else []
+    outline = unary_union([shape for shape, _, _ in parts])
+    if with_logo and not dark:
+        shades = ("#7fdcff", "#2fa8f0"), ("#3f92ea", "#2a62c8"), ("#f4fbff", "#e4f4ff")
+        parts = [(part[0], *pair) for part, pair in zip(parts, shades)]
+    chance = random.Random(4)
     for corners, x, y in triangles(0.92, 30, (-12, 17)):
         tone = 0.5 + 0.040 * x - 0.055 * y + 0.16 * math.sin(x * 0.33 + y * 0.21 + 0.7) + random.uniform(-0.07, 0.07)
         height = 0.9 * math.sin(x * 0.30 + 0.5) * math.cos(y * 0.38 - 0.4) + 0.35 * math.sin(x * 0.55 - y * 0.5)
         height += random.uniform(-0.11, 0.11)
-        tile = Polygon(corners)
-        if outline is not None and tile.intersects(outline):
-            # The same relief goes on through the logo, that only stands out a little.
-            for shape, shade in parts:
-                add(tile.intersection(shape), height + 0.16, shade)
-            tile = tile.difference(outline)
-        add(tile, height, ramp(tones, tone))
+        whole = Polygon(corners)
+        tiles = [whole]
+        if parts and (0.06 < whole.intersection(outline).area / whole.area < 0.94 or chance.random() < 0.07):
+            # Smaller ones follow the outline better. There are some in other places too, so that they do not give it away.
+            a, b, c = (Vector(corner) for corner in corners)
+            ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+            tiles = [Polygon(small) for small in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))]
+        for tile in tiles:
+            shade, top = ramp(tones, tone), height + (chance.uniform(-0.05, 0.05) if len(tiles) > 1 else 0)
+            for shape, above, below in parts:
+                low, high = shape.bounds[1], shape.bounds[3]
+                if tile.intersection(shape).area / tile.area > 0.5:
+                    t = min(1, max(0, (high - y) / (high - low)))
+                    shade = blend(shade, blend(color(above), color(below), t), 0.48 if dark else 0.62)
+                    top += 0.12
+            pieces.append((tile.buffer(-0.012, join_style=2).exterior.coords[:-1], -3, top, shade))
     prisms(pieces, painted(0.36, Coat_Weight=0.3, Coat_Roughness=0.15), 0.028, 3)
 
     if dark:
