@@ -10,9 +10,11 @@ panel.floatingApplets = true; // what opens from it leaves a gap
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.plasmacenter.startmenu").globalShortcut = "Alt+F1";
 
+// Merlon Store, or what there is without it.
+const store = applicationExists("appstore") ? "appstore" : "org.kde.discover";
 const tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", ["preferred://filemanager", "preferred://browser", "applications:org.kde.discover.desktop", "applications:plasmacenter.desktop"]);
+tasks.writeConfig("launchers", ["preferred://filemanager", "preferred://browser", `applications:${store}.desktop`, "applications:plasmacenter.desktop"]);
 tasks.writeConfig("iconSpacing", 1); // the side margins of the theme, once
 
 panel.addWidget("org.kde.plasma.panelspacer");

@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -69,6 +69,8 @@ Requires:       plasma5support
 Requires:       powerdevil
 Requires:       plasma-workspace
 Recommends:     %{name}%{?_isa} = %{version}-%{release}
+# Merlon Store, which is pinned to the Start menu and the taskbar.
+Recommends:     appstore
 
 %description desktop
 Global themes, light and dark, for KDE Plasma: color schemes, icons, Plasma
@@ -180,6 +182,9 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Mon Dec 28 2026 Merlon - 0.1.0-14
+- Pin Merlon Store instead of Discover
+
 * Mon Dec 28 2026 Merlon - 0.1.0-13
 - Icons of the side menus, the Task Manager and Security, in the icon theme
 
