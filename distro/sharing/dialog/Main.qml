@@ -8,7 +8,7 @@ import org.kde.kirigami as Kirigami
 import org.plasmacenter.sharing
 
 /** Who can open a folder from other computers, and with what name, like the "Network access" of Windows. */
-Window {
+QQC2.ApplicationWindow {
     id: window
 
     /** What is chosen, until it is saved: account, or "*" → "read" or "write". */

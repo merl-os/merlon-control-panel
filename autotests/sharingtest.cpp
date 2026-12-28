@@ -2,6 +2,8 @@
 #include "folder.h"
 
 #include <KLocalizedQmlContext>
+#include <KLocalizedString>
+#include <QCursor>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
@@ -397,6 +399,7 @@ private Q_SLOTS:
         const auto info = [&](const QString &path) {
             return QJsonDocument::fromJson(sharing->info(m_people.first(), path)).object();
         };
+        KLocalizedString::setApplicationDomain("plasmacenter_sharing");
         Folder::registerTypes();
         QQmlApplicationEngine engine;
         KLocalization::setupLocalizedContext(&engine);
@@ -423,7 +426,8 @@ private Q_SLOTS:
         const auto picture = [window](const QString &name) {
             const QString shots = qEnvironmentVariable("SHARINGTEST_SHOTS");
             if (!shots.isEmpty()) {
-                QTest::qWait(300);
+                QCursor::setPos(0, 0);
+                QTest::qWait(800);
                 window->grabWindow().save(shots + u'/' + name + ".png"_L1);
             }
         };
