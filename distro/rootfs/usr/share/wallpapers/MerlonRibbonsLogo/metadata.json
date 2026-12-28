@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
+        "Id": "MerlonRibbonsLogo",
+        "License": "GPL-3.0-or-later",
+        "Name": "Ribbons, with the logo",
+        "Name[es]": "Cintas, con el logo"
+    }
+}

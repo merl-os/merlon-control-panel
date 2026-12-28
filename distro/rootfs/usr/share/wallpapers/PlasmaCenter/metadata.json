@@ -1,9 +1,13 @@
 {
     "KPlugin": {
-        "Authors": [{ "Name": "Merlon" }],
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
         "Id": "PlasmaCenter",
         "License": "GPL-3.0-or-later",
-        "Name": "Silk",
-        "Name[es]": "Seda"
+        "Name": "Ribbons",
+        "Name[es]": "Cintas"
     }
 }

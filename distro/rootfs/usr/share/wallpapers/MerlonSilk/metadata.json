@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Merlon" }],
+        "Id": "MerlonSilk",
+        "License": "GPL-3.0-or-later",
+        "Name": "Silk",
+        "Name[es]": "Seda"
+    }
+}
