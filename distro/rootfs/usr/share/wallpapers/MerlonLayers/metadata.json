@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
+        "Id": "MerlonLayers",
+        "License": "GPL-3.0-or-later",
+        "Name": "Layers",
+        "Name[es]": "Capas"
+    }
+}
