@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
+        "Id": "MerlonMosaicLogo",
+        "License": "GPL-3.0-or-later",
+        "Name": "Mosaic, with the logo",
+        "Name[es]": "Mosaico, con el logo"
+    }
+}
