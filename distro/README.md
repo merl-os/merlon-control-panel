@@ -71,6 +71,9 @@ There are three pieces on the right, as in Windows 11:
   are reached with the right button or from that list. That of the volume has the outputs, the microphones and their gain. Those lists
   grow up to 40% of the height of the screen (never less than 420 px), and then they scroll. The night light comes on for the whole
   day; if the settings make it follow the sun, it is only suspended.
+- `org.plasmacenter.notifications`: the clock, with the list of notifications and the calendar. A click on a notification does its action; without one, it opens
+  the address that it brings or, if there is none, the window of its application. Plasma takes the action away when the program that sent it is closed, and
+  when it leaves the screen, so in the list it is usually the other two.
 
 The `org.plasmacenter.taskbar` template removes from the tray those of Plasma that they replace. A panel that already exists does not change when the package is
 updated: apply the theme again, ticking the desktop layout too. If only the tray is missing, `scripts/usetray.sh` changes it without moving anything else, and

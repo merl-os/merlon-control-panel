@@ -23,8 +23,26 @@ Item {
     readonly property bool working: isJob && entry.jobState !== NotificationManager.Notifications.JobStateStopped
     readonly property bool paused: isJob && entry.jobState === NotificationManager.Notifications.JobStateSuspended
     readonly property string body: isJob ? entry.jobDetails?.text ?? "" : entry.body ?? ""
+    readonly property bool hasLink: /<a\s/i.test(body)
+    /** The address that it brings, attached or in its text. */
+    readonly property string link: {
+        if (isJob) {
+            return "";
+        }
+        const attached = entry.urls?.[0]?.toString() ?? "";
+        const written = hasLink ? /<a\s[^>]*href=["']([^"']+)/i.exec(body)?.[1] : address.exec(body)?.[0];
+        return attached || plain(written ?? "");
+    }
+    /** Without the full stop or the bracket that may come after it. */
+    readonly property var address: /https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]]/
+    readonly property bool clickable: (entry.hasDefaultAction ?? false) || link !== "" || (!isJob && Toasts.windowOf(entry.desktopEntry) !== null)
     /** Some stay after their actions, to use another one. */
     readonly property int behavior: entry.resident ? NotificationManager.Notifications.None : NotificationManager.Notifications.Close
+
+    /** The text comes as HTML, also its addresses. */
+    function plain(address: string): string {
+        return address.replace(/&amp;/g, "&");
+    }
 
     signal closed
     signal opened
@@ -37,11 +55,11 @@ Item {
     implicitHeight: column.implicitHeight
 
     TapHandler {
-        enabled: root.entry.hasDefaultAction ?? false
+        enabled: root.clickable
         onTapped: root.opened()
     }
     HoverHandler {
-        cursorShape: (root.entry.hasDefaultAction ?? false) ? Qt.PointingHandCursor : Qt.ArrowCursor
+        cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
 
     ColumnLayout {
@@ -166,10 +184,10 @@ Item {
                     Layout.fillWidth: true
                     visible: text.length > 0
                     // The notification service only lets basic formatting through.
-                    text: root.body
+                    text: root.isJob || root.hasLink ? root.body : root.body.replace(new RegExp(root.address, "g"), '<a href="$&">$&</a>')
                     textFormat: root.isJob ? Text.PlainText : Text.StyledText
                     linkColor: Kirigami.Theme.highlightColor
-                    onLinkActivated: link => Qt.openUrlExternally(link)
+                    onLinkActivated: link => Qt.openUrlExternally(root.plain(link))
                     wrapMode: Text.Wrap
                     maximumLineCount: 4
                     elide: Text.ElideRight

@@ -174,7 +174,7 @@ Item {
                             showsTime: true
                             onClosed: root.history.close(row.at())
                             onOpened: {
-                                root.history.invokeDefaultAction(row.at(), card.behavior);
+                                Toasts.openCard(root.history, row.at(), card);
                                 root.widget.expanded = false;
                             }
                             onActionChosen: name => {

@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.plasmoid
+import org.kde.taskmanager as TaskManager
 
 /**
  * The notifications that appear over the desktop, stacked from the corner above the taskbar.
@@ -58,6 +59,10 @@ QtObject {
             }
             return shown;
         }
+    }
+
+    readonly property TaskManager.TasksModel windows: TaskManager.TasksModel {
+        groupMode: TaskManager.TasksModel.GroupDisabled
     }
 
     readonly property Instantiator toasts: Instantiator {
@@ -137,6 +142,43 @@ QtObject {
             return !history.blacklistedDesktopEntries.includes("@other");
         }
         return !history.blacklistedDesktopEntries.includes(entry) && !history.blacklistedNotifyRcNames.includes(service);
+    }
+
+    /** The window that was used last of an application, or null. */
+    function windowOf(application: string): var {
+        const Roles = TaskManager.AbstractTasksModel;
+        const name = id => (id ?? "").replace(/\.desktop$/, "");
+        let found = null;
+        let latest = -1;
+        for (let row = 0; name(application) && row < windows.count; ++row) {
+            const index = windows.makeModelIndex(row);
+            const used = windows.data(index, Roles.LastActivated)?.getTime() ?? 0;
+            if (windows.data(index, Roles.IsWindow) && name(windows.data(index, Roles.AppId)) === name(application) && used > latest) {
+                found = index;
+                latest = used;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * What a click on a notification does: its action or, without one, the address that it brings or the window of
+     * its application. Plasma takes the action away when the notification expires or its program is closed.
+     */
+    function openCard(list: var, index: var, card: NotificationCard): void {
+        if (card.entry.hasDefaultAction) {
+            list.invokeDefaultAction(index, card.behavior);
+            return;
+        }
+        const stays = card.entry.resident;
+        if (card.link) {
+            Qt.openUrlExternally(card.link);
+        } else {
+            windows.requestActivate(windowOf(card.entry.desktopEntry));
+        }
+        if (!stays) {
+            list.close(index);
+        }
     }
 
     /** Takes away those that are already in the list. */

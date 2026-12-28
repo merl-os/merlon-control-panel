@@ -9,6 +9,7 @@ PlasmaCore.Dialog {
     required property int index
     required property var model
 
+    readonly property alias card: card
     readonly property bool critical: model.urgency === NotificationManager.Notifications.CriticalUrgency
     readonly property bool working: model.type === NotificationManager.Notifications.JobType && model.jobState !== NotificationManager.Notifications.JobStateStopped
     /** 0 if it stays until it is closed. */
@@ -51,7 +52,7 @@ PlasmaCore.Dialog {
             hovered: hover.hovered
             alwaysClosable: true
             onClosed: Toasts.model.close(root.at())
-            onOpened: Toasts.model.invokeDefaultAction(root.at(), card.behavior)
+            onOpened: Toasts.openCard(Toasts.model, root.at(), card)
             onActionChosen: name => Toasts.model.invokeAction(root.at(), name, card.behavior)
             onReplied: text => Toasts.model.reply(root.at(), text, card.behavior)
             onConfigured: Toasts.model.configure(root.at())

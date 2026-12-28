@@ -26,6 +26,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   session search light 'search.text = "con";'
   session apps dark 'showingAll = true;'
   session switch dark
+  session clicks light
   wait
   ls "${OUT}"/*.png
   ! grep -h '^FAIL' "${OUT}"/*.log || exit 1
@@ -42,9 +43,9 @@ export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
 shot() { timeout 12 spectacle -b -n -f -o "/tmp/out/${name}-$1.png" 2>/dev/null; }
 script() { gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript "$1"; }
 wait_for() { for _ in {1..60}; do "$@" >/dev/null 2>&1 && return; sleep 0.25; done; }
-# expect <what> <value> <command that gives it...>: waits up to three seconds for it.
+# expect <what> <value> <command that gives it...>: waits for it, more than needed on a busy computer.
 expect() {
-  for _ in {1..15}; do [[ "$("${@:3}")" == *"$2"* ]] && echo "ok     $1" && return; sleep 0.2; done
+  for _ in {1..40}; do [[ "$("${@:3}")" == *"$2"* ]] && echo "ok     $1" && return; sleep 0.2; done
   echo "FAIL   $1: $("${@:3}")"
 }
 
@@ -87,6 +88,23 @@ if [[ "${name}" == devices || "${name}" == sound ]]; then
             }\
         }\
     }' "${HOME}/.local/share/plasma/plasmoids/org.plasmacenter.quicksettings/contents/ui/QuickSettings.qml"
+fi
+if [[ "${name}" == clicks ]]; then
+  # The same with the notifications, and a browser that only writes down what it is asked to open.
+  mkdir -p "${HOME}"/.local/share/{plasma/plasmoids,applications}
+  cp -r /usr/share/plasma/plasmoids/org.plasmacenter.notifications "${HOME}/.local/share/plasma/plasmoids/"
+  sed -i -e '0,/^import QtQuick$/s//&\nimport org.kde.plasma.plasma5support as Tester/' -e '/^    id: root$/a\
+    readonly property QtObject tester: Tester.DataSource {\
+        engine: "executable"\
+        interval: 300\
+        connectedSources: ["cat /tmp/press 2>/dev/null \&\& rm /tmp/press"]\
+        onNewData: (source, data) => eval(data.stdout)\
+    }' "${HOME}/.local/share/plasma/plasmoids/org.plasmacenter.notifications/contents/ui/Toasts.qml"
+  printf '#!/bin/sh\necho "$@" >/tmp/opened\n' >/tmp/browser && chmod +x /tmp/browser
+  printf '[Desktop Entry]\nType=Application\nName=Browser\nExec=/tmp/browser %%U\nMimeType=x-scheme-handler/https;\n' >"${HOME}/.local/share/applications/browser.desktop"
+  printf '[Default Applications]\nx-scheme-handler/https=browser.desktop\n' >"${HOME}/.config/mimeapps.list"
+  kwriteconfig6 --file kdeglobals --group General --key BrowserApplication browser.desktop
+  kbuildsycoca6 >/dev/null 2>&1
 fi
 if [[ "${name}" == devices || "${name}" == logout ]]; then
   DBUS_SYSTEM_BUS_ADDRESS="$(/tmp/app/build/tools/dbus-daemon --session --fork --print-address --address=unix:path=/tmp/system-bus)"
@@ -178,6 +196,46 @@ if [[ "${name}" == panels-* ]]; then
   press tray
   sleep 1.5
   shot tray-all
+  exit 0
+fi
+if [[ "${name}" == clicks ]]; then
+  # What a click on each notification opens.
+  # With a number, because Plasma says nothing if it reads the same twice.
+  ask() { echo >>/tmp/asked; echo "$1 // $(wc -l </tmp/asked)" >/tmp/press.new && mv /tmp/press.new /tmp/press; }
+  click() { # click <title>: once it is on screen
+    rm -f /tmp/clicked
+    for _ in {1..20}; do
+      ask "for (let i = 0; i < toasts.count; ++i) { const card = toasts.objectAt(i).card; if (card.entry.summary === '$1') {
+        tester.connectSource('touch /tmp/clicked # $1'); if (card.clickable) { card.opened(); } break; } }"
+      sleep 0.4
+      [[ -e /tmp/clicked ]] && return
+    done
+    echo "FAIL   it does not appear: $1"
+  }
+  opened() { cat /tmp/opened 2>&1; }
+  notify-send -A default=Open "With an action" >/tmp/opened &
+  click "With an action"
+  expect "a notification does its action" default opened
+  notify-send "With a link" '<a href="https://example.org/a?b=1&amp;c=2">Open it</a>'
+  click "With a link"
+  expect "without one, it opens its link" "https://example.org/a?b=1&c=2" opened
+  notify-send "With an address" "See https://example.org/written."
+  click "With an address"
+  expect "also if it is only written" "https://example.org/written" opened
+  dolphin "${HOME}" >/dev/null 2>&1 &
+  sleep 2
+  /usr/bin/plasmacenter >/dev/null 2>&1 &
+  sleep 3
+  active() {
+    rm -f /tmp/active
+    ask 'tester.connectSource(`echo ${windows.data(windows.activeTask, TaskManager.AbstractTasksModel.AppId)} >/tmp/active # ${Date.now()}`)'
+    for _ in {1..20}; do [[ -s /tmp/active ]] && break; sleep 0.1; done
+    cat /tmp/active 2>&1
+  }
+  expect "with another window in front" plasmacenter active
+  notify-send -h string:desktop-entry:org.kde.dolphin "Without anything else"
+  click "Without anything else"
+  expect "and, if not, the window of its application" org.kde.dolphin active
   exit 0
 fi
 if [[ "${name}" == devices || "${name}" == sound ]]; then

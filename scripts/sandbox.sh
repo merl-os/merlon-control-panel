@@ -87,7 +87,7 @@ if [[ -n "${SANDBOX_DISTRO}" ]]; then
   while IFS= read -r line; do export "${line?}"; done < <(cat /tmp/session-env || cat /tmp/startplasma.log >&2)
 fi
 
-env -u WAYLAND_DISPLAY -u QT_QPA_PLATFORM -u LIBGL_ALWAYS_SOFTWARE \
+env -u WAYLAND_DISPLAY -u QT_QPA_PLATFORM -u LIBGL_ALWAYS_SOFTWARE KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 \
   kwin_wayland --virtual --width "${SANDBOX_WIDTH}" --height "${SANDBOX_HEIGHT}" --no-lockscreen --socket "${WAYLAND_DISPLAY}" >/tmp/kwin.log 2>&1 &
 for _ in {1..100}; do
   [[ -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]] && break
