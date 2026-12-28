@@ -11,7 +11,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -180,6 +180,9 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Mon Dec 28 2026 Merlon - 0.1.0-13
+- Icons of the side menus, the Task Manager and Security, in the icon theme
+
 * Fri Dec 25 2026 Merlon - 0.1.0-10
 - The app is called Settings, and the look of the desktop, Merlon
 
