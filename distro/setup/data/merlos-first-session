@@ -1,0 +1,33 @@
+#!/bin/sh
+# The first session of an account made by the first boot assistant: what was chosen there and only a running Plasma can change.
+# It is only done once, even if something fails: from then on, it is changed in Settings.
+rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/org.merlos.first-session.desktop"
+
+for option; do
+  case $option in
+    --wallpaper=?*) wallpaper=/usr/share/wallpapers/${option#*=} ;;
+    --accent=?*) accent=#${option#*=} ;;
+  esac
+done
+
+if [ -n "$accent" ]; then
+  plasma-apply-colorscheme --accent-color "$accent"
+  # It changes the colours, but does not say which one was chosen to whoever changes the theme later.
+  rgb=${accent#?}
+  green=${rgb#??}
+  kwriteconfig6 --notify --file kdeglobals --group General --key AccentColor \
+    "$(printf '%d,%d,%d' "0x${rgb%????}" "0x${green%??}" "0x${rgb#????}")"
+fi
+
+[ -n "$wallpaper" ] || exit 0
+# Without any desktop yet, Plasma would say that it has changed the wallpaper of all of them.
+desktops() {
+  busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s 'print(desktops().length)' 2>/dev/null
+}
+for try in $(seq 60); do
+  case $(desktops) in
+    's "0'* | '') sleep 1 ;;
+    *) break ;;
+  esac
+done
+exec plasma-apply-wallpaperimage "$wallpaper"
