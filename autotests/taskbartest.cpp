@@ -17,20 +17,35 @@ public:
     FakePlasma()
     {
         js(uR"(
-            var bars = [], opened = "", printed = "";
+            var bars = [], opened = "", printed = "", removed = [];
             function print(text) { printed += text; }
             function panels() { return bars; }
             function widget(type, config) {
+                let home = [];
                 return {
                     type, config, saved: 0,
+                    settle(items) { home = items; },
                     readConfig(key, fallback) { return key in this.config ? this.config[key] : fallback; },
                     writeConfig(key, value) { this.config[key] = value; },
                     reloadConfig() { this.saved += 1; },
+                    get index() { return home.indexOf(this); },
+                    set index(place) { home.splice(home.indexOf(this), 1); home.splice(place, 0, this); },
+                    remove() { removed.push(() => home.splice(home.indexOf(this), 1)); },
                     showConfigurationInterface() { opened = this.type; }
                 };
             }
             function bar(height, items) {
-                return { height, widgets(type) { return type ? items.filter(w => w.type === type) : items; } };
+                items.forEach(w => w.settle(items));
+                return {
+                    height,
+                    widgets(type) { return type ? items.filter(w => w.type === type) : items; },
+                    addWidget(type) {
+                        const added = widget(type, {});
+                        items.push(added);
+                        added.settle(items);
+                        return added;
+                    }
+                };
             }
         )"_s);
     }
@@ -49,6 +64,8 @@ public Q_SLOTS:
     {
         js(u"printed = '';"_s);
         js(script);
+        // As Plasma does: not until the script is over.
+        js(u"removed.forEach(remove => remove()); removed = [];"_s);
         return js(u"printed"_s).toString();
     }
 
@@ -107,7 +124,8 @@ private Q_SLOTS:
             var quick = widget("org.plasmacenter.quicksettings", {});
             var clock = widget("org.kde.plasma.digitalclock", {});
             var other = bar(30, [clock]);
-            bars = [other, bar(52, [tasks, tray, quick])];
+            var corner = widget("org.plasmacenter.showdesktop", {});
+            bars = [other, bar(52, [tasks, tray, quick, corner])];
         )"_s);
     }
 
@@ -138,6 +156,7 @@ private Q_SLOTS:
         QCOMPARE(m_taskbar->spacing(), 1);
         QCOMPARE(m_taskbar->systemIconSize(), 20);
         QVERIFY(!m_taskbar->showsAll());
+        QVERIFY(m_taskbar->showsDesktopButton());
         QVERIFY(m_taskbar->isDefault());
         // Asking does not write.
         QCOMPARE(js(u"tasks.saved + tray.saved + quick.saved"_s).toInt(), 0);
@@ -190,6 +209,28 @@ private Q_SLOTS:
         QCOMPARE(js(u"tray.config.showAllItems"_s).toBool(), false);
     }
 
+    void desktopButton()
+    {
+        const auto types = [this] {
+            return js(u"bars[1].widgets().map(w => w.type.split('.').pop()).join()"_s).toString();
+        };
+        answered([this] { m_taskbar->setShowsDesktopButton(false); });
+        QVERIFY(!m_taskbar->showsDesktopButton());
+        QVERIFY(!m_taskbar->isDefault());
+        QCOMPARE(types(), u"icontasks,tray,quicksettings"_s);
+
+        answered([this] { m_taskbar->setShowsDesktopButton(true); });
+        QVERIFY(m_taskbar->showsDesktopButton());
+        QCOMPARE(types(), u"icontasks,tray,quicksettings,showdesktop"_s);
+
+        // Not twice, nor in a bar that is not ours.
+        answered([this] { m_taskbar->reset(); });
+        QCOMPARE(types(), u"icontasks,tray,quicksettings,showdesktop"_s);
+        QVERIFY(m_taskbar->showsDesktopButton());
+        QVERIFY(m_taskbar->isDefault());
+        QCOMPARE(js(u"other.widgets().length"_s).toInt(), 1);
+    }
+
     void choosing()
     {
         answered([this] { m_taskbar->chooseIcons(); });
@@ -203,6 +244,10 @@ private Q_SLOTS:
         QVERIFY(m_taskbar->hasTray());
         QVERIFY(m_taskbar->showsAll());
         QVERIFY(!m_taskbar->hasOwnIcons());
+        // Restoring the defaults does not put our button in a bar of Plasma.
+        answered([this] { m_taskbar->reset(); });
+        QVERIFY(!m_taskbar->showsDesktopButton());
+        QVERIFY(m_taskbar->isDefault());
     }
 
     void nothingToChange()

@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Merlon" }],
+        "Category": "Windows and Tasks",
+        "Description": "Hides all the windows from the corner of the taskbar, and brings them back",
+        "Description[es]": "Oculta todas las ventanas desde la esquina de la barra de tareas, y las vuelve a mostrar",
+        "EnabledByDefault": true,
+        "Icon": "user-desktop",
+        "Id": "org.plasmacenter.showdesktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Show Desktop Corner",
+        "Name[es]": "Esquina para mostrar el escritorio",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -120,8 +120,8 @@ fails. For the folders and generators, see `distro/README.md`. Keep in mind:
 - The colour schemes and the Plasma style are written by `tools/theme.py`, and the icon themes by `icons/make.py`: do not edit them by hand.
 - KPackage does not follow links that leave the package: what both global themes share goes in a panel template
   (`layout-templates/org.plasmacenter.taskbar`).
-- The Start menu, the quick settings and the notifications are plasmoids with texts of their own, translated in `po/es/plasma_applet_<id>.po`. The QML
-  pieces shared by the last two are in `distro/widgets` and are copied when installing. In them:
+- The Start menu, the quick settings, the notifications and the show desktop button are plasmoids with texts of their own, translated in `po/es/plasma_applet_<id>.po`. The QML
+  pieces shared by the quick settings and the notifications are in `distro/widgets` and are copied when installing. In them:
   - `Toasts.qml` (the floating notifications) is a singleton and does not have the translation domain of the plasmoid: anything used there needs `i18ndc()`.
   - KWin does not move a notification window until it is painted again; hence the `update()` after placing them.
   - In a separate `Component`, `prop: prop` refers to itself even if there is an `id` with that name.

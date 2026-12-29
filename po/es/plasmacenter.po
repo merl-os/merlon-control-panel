@@ -715,6 +715,14 @@ msgctxt "@info"
 msgid "One by one, those of the applications and those of the system"
 msgstr "Uno a uno, los de las aplicaciones y los del sistema"
 
+msgctxt "@option:check"
+msgid "Show desktop button"
+msgstr "Botón para mostrar el escritorio"
+
+msgctxt "@info"
+msgid "The corner after the clock hides all the windows, and brings them back"
+msgstr "La esquina que hay después del reloj oculta todas las ventanas y las vuelve a mostrar"
+
 msgctxt "@action:button"
 msgid "Restore defaults"
 msgstr "Restablecer"

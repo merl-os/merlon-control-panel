@@ -42,6 +42,21 @@ const read = (list, key, fallback) => {
     list[0].currentConfigGroup = ["General"];
     return list[0].readConfig(key, fallback);
 };
+let corner = inside("org.plasmacenter.showdesktop").length > 0;
+const showCorner = shown => {
+    if (shown) {
+        // At the end, only in the bars of the distribution.
+        bars.filter(p => p.widgets().some(w => w.type.startsWith("org.plasmacenter."))).forEach(p => {
+            if (p.widgets("org.plasmacenter.showdesktop").length === 0) {
+                p.addWidget("org.plasmacenter.showdesktop");
+            }
+            corner = true;
+        });
+    } else {
+        inside("org.plasmacenter.showdesktop").forEach(w => w.remove());
+        corner = false; // they are still in the list until later
+    }
+};
 const write = (list, key, value) => list.forEach(w => {
     w.currentConfigGroup = ["General"];
     w.writeConfig(key, value);
@@ -55,7 +70,8 @@ print(JSON.stringify({
     own: own.length,
     trays: trays.length,
     systemIconSize: Number(read(own, "iconSize", 20)),
-    showsAll: String(read(trays, "showAllItems", false)) === "true"
+    showsAll: String(read(trays, "showAllItems", false)) === "true",
+    corner
 }));
 })())"_s;
 }
@@ -123,8 +139,21 @@ void Taskbar::setShowsAll(bool all)
     run(u"write(trays, 'showAllItems', %1);"_s.arg(all ? "true"_L1 : "false"_L1));
 }
 
+bool Taskbar::showsDesktopButton() const
+{
+    return m_state["corner"_L1].toBool();
+}
+
+void Taskbar::setShowsDesktopButton(bool shown)
+{
+    run(u"showCorner(%1);"_s.arg(shown ? "true"_L1 : "false"_L1));
+}
+
 bool Taskbar::isDefault() const
 {
+    if (hasOwnIcons() && !showsDesktopButton()) {
+        return false;
+    }
     return !isAvailable()
         || (m_state["height"_L1].toInt() == heightFor(Medium) && spacing() == s_spacing && systemIconSize() == s_systemIconSize && !showsAll());
 }
@@ -136,7 +165,8 @@ void Taskbar::refresh()
 
 void Taskbar::reset()
 {
-    run(u"bars.forEach(p => p.height = %1); write(tasks, 'iconSpacing', %2); write(own, 'iconSize', %3); write(trays, 'showAllItems', false);"_s.arg(heightFor(Medium))
+    run(u"bars.forEach(p => p.height = %1); write(tasks, 'iconSpacing', %2); write(own, 'iconSize', %3); write(trays, 'showAllItems', false); showCorner(true);"_s
+            .arg(heightFor(Medium))
             .arg(s_spacing)
             .arg(s_systemIconSize));
 }

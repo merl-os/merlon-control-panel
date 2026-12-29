@@ -31,3 +31,6 @@ tray.reloadConfig();
 // Without the shortcut of Windows, Meta+A, that Plasma already uses for the activities.
 panel.addWidget("org.plasmacenter.quicksettings");
 panel.addWidget("org.plasmacenter.notifications").globalShortcut = "Meta+N";
+
+// The last one, to be in the corner of the screen. KWin already has Meta+D for the same.
+panel.addWidget("org.plasmacenter.showdesktop");

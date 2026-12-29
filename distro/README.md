@@ -105,9 +105,12 @@ There are three pieces on the right, as in Windows 11:
   the address that it brings or, if there is none, the window of its application. Plasma takes the action away when the program that sent it is closed, and
   when it leaves the screen, so in the list it is usually the other two.
 
+After them, in the corner of the screen, `org.plasmacenter.showdesktop` is a thin line: a click hides all the windows, and another one brings them back.
+KWin does it, as with Meta+D, and tells the widget when it ends in another way. The one of Plasma does the same with an icon as big as those of the applications.
+
 The `org.plasmacenter.taskbar` template removes from the tray those of Plasma that they replace. A panel that already exists does not change when the package is
 updated: apply the theme again, ticking the desktop layout too. If only the tray is missing, `scripts/usetray.sh` changes it without moving anything else, and
-`--undo` brings back that of Plasma.
+`--undo` brings back that of Plasma. The show desktop button is put there from Personalization → Taskbar.
 
 ### Size of the icons
 
@@ -135,6 +138,7 @@ Those are the defaults. They can be changed in Personalization → Taskbar:
 | Spacing | 0, **1** or 3 | `iconSpacing` of the task manager widget |
 | Icons next to the clock | 16, **20** or 24 | `iconSize` of the tray, the quick settings and the notifications |
 | Show all | **no** or yes | `showAllItems` of the tray |
+| Show desktop button | no or **yes** | Whether the widget is there |
 
 A new widget with icons next to the clock must also have `iconSize` in its `main.xml`, and be in the `own` list of `src/app/taskbar.cpp`.
 
