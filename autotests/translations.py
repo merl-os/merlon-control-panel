@@ -20,6 +20,8 @@ def domains(name):
     """The catalogues where the texts of a file are looked for."""
     if name.startswith("src/"):
         return ["plasmacenter"]
+    if name.startswith("distro/setup/"):
+        return ["merlos_setup"]
     if name.startswith("distro/tray/"):
         return ["plasma_applet_org.plasmacenter.tray"]
     if name.startswith("distro/sharing/"):

@@ -15,7 +15,7 @@ podman run --rm -i --tmpfs /tmp:rw,size=1g -v "${ROOT}/build/rpm/RPMS:/rpms:ro,z
 set -euo pipefail
 . /etc/os-release && echo "${PRETTY_NAME}"
 mapfile -t rpms < <(find /rpms -name '*.rpm' ! -name '*-debug*')
-((${#rpms[@]} == 5)) || { echo "FAIL   expected five packages, got ${#rpms[@]}: scripts/dev.sh rpm" >&2; exit 1; }
+((${#rpms[@]} == 6)) || { echo "FAIL   expected six packages, got ${#rpms[@]}: scripts/dev.sh rpm" >&2; exit 1; }
 mapfile -t names < <(rpm -qp --nosignature --qf '%{NAME}\n' "${rpms[@]}")
 # Fedora servers fail now and then while they are being updated: retry the index download, not the tests.
 for _ in 1 2 3; do dnf makecache >/tmp/log 2>&1 && break || sleep 20; done

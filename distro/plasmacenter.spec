@@ -3,6 +3,7 @@
 #   plasmacenter            the settings app
 #   plasmacenter-desktop    theme: colours, icons, style, windows, Start menu and wallpapers
 #   plasmacenter-sharing    folders shared with other computers, from the menu of Dolphin and with sharectl
+#   merlos-setup            first boot assistant: account, picture, look and protection
 #   selawik-fonts           font of the interface, with its own licence
 #   plasmacenter-defaults   the above as the default values of every account
 
@@ -12,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -53,8 +54,10 @@ BuildRequires:  (crate(zbus/default) >= 5.0.0 with crate(zbus/default) < 6.0.0~)
 BuildRequires:  appstream
 BuildRequires:  breeze-icon-theme
 BuildRequires:  dbus-daemon
+BuildRequires:  iso-codes
 BuildRequires:  kf6-qqc2-desktop-style
 BuildRequires:  samba-common-tools
+BuildRequires:  xkeyboard-config
 
 Requires:       kf6-kirigami
 Requires:       kf6-qqc2-desktop-style
@@ -111,6 +114,31 @@ this one can open it, with their usual password. Samba serves it. It takes care
 of its configuration, its passwords, SELinux and the firewall, only for the
 networks that are chosen.
 
+%package -n merlos-setup
+Summary:        First boot assistant of MerlOS
+License:        %{project_license}
+Requires:       accountsservice
+Requires:       iso-codes
+Requires:       kf6-kirigami
+Requires:       kf6-qqc2-desktop-style
+Requires:       libkscreen
+Requires:       plasma-nm
+# It runs in its session, and it is the one that opens if this one fails.
+Requires:       plasma-setup
+Requires:       plasma-workspace
+Requires:       polkit
+Requires:       shadow-utils
+Requires:       tzdata
+Requires:       util-linux
+Requires:       xkeyboard-config
+Recommends:     %{name}-desktop%{?_isa} = %{version}-%{release}
+Recommends:     aegis
+
+%description -n merlos-setup
+The first time that the computer starts, asks for the language, the keyboard,
+the network, the account and its picture, the look, and how to protect it, all
+in one go. It takes the place of plasma-setup in its own session.
+
 %package -n selawik-fonts
 Summary:        Open replacement for the Segoe UI typeface
 Version:        1.01
@@ -161,6 +189,7 @@ for widget in notifications quicksettings startmenu tray; do
   %find_lang plasma_applet_org.plasmacenter.${widget}
 done
 %find_lang plasma_shell_org.plasmacenter.desktop
+%find_lang merlos_setup
 cat plasma_applet_*.lang plasma_shell_*.lang > desktop.lang
 
 %check
@@ -209,6 +238,17 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_libexecdir}/plasmacenter-sharingd
 %{_unitdir}/plasmacenter-sharing.service
 
+%files -n merlos-setup -f merlos_setup.lang
+%license LICENSE
+%{_libexecdir}/merlos-first-session
+%{_libexecdir}/merlos-setup
+%{_libexecdir}/merlos-setup-helper
+%{_libexecdir}/merlos-setup-session
+%{_prefix}/lib/tmpfiles.d/merlos-setup.conf
+%{_datadir}/polkit-1/actions/org.merlos.setup.policy
+%{_datadir}/polkit-1/rules.d/50-merlos-setup.rules
+%{_datadir}/plasma/avatars/MerlOS/
+
 %files -n selawik-fonts
 %license %{_datadir}/fonts/selawik/LICENSE.txt
 %dir %{_datadir}/fonts/selawik
@@ -249,8 +289,11 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
-* Tue Dec 29 2026 Merlon - 0.1.0-15
+* Tue Dec 29 2026 Merlon - 0.1.0-16
 - New package: folders shared with other computers, from their menu and with sharectl
+
+* Tue Dec 29 2026 Merlon - 0.1.0-15
+- First boot assistant of MerlOS, in the merlos-setup package
 
 * Mon Dec 28 2026 Merlon - 0.1.0-14
 - Nine more wallpapers, three of them also with the logo. Ribbons is the default one

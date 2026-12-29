@@ -58,3 +58,17 @@ find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_test(NAME translations COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/translations.py)
 endif()
+
+ecm_add_test(setuphelpertest.cpp
+    TEST_NAME setuphelpertest
+    LINK_LIBRARIES merlos_setup_helper Qt6::Test
+)
+ecm_add_test(setuptest.cpp
+    TEST_NAME setuptest
+    LINK_LIBRARIES merlos_setup_ui Qt6::Test
+)
+target_compile_definitions(setuptest PRIVATE
+    FAKE_NETWORKS="${CMAKE_CURRENT_SOURCE_DIR}/setup/FakeNetworks.qml"
+    SETUP_SESSION="${PROJECT_SOURCE_DIR}/distro/setup/data/merlos-setup-session"
+)
+set_tests_properties(setuptest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")

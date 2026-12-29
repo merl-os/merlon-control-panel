@@ -14,7 +14,7 @@ failed=0
 check() { # check <what> <expected> <actual>
   if [[ "$2" == "$3" ]]; then echo "ok     $1"; else printf 'FAIL   %s: expected "%s", got:\n%s\n' "$1" "$2" "$3" && failed=1; fi
 }
-check "five packages" 5 "${#rpms[@]}"
+check "six packages" 6 "${#rpms[@]}"
 
 payload="${OUT}/root"
 rm -rf "${payload}" && mkdir -p "${payload}"
@@ -30,6 +30,7 @@ licenses plasmacenter "LICENSE fluentui-system-icons.txt"
 licenses plasmacenter-desktop "LICENSE fluentui-system-icons.txt"
 licenses plasmacenter-defaults "LICENSE"
 licenses plasmacenter-sharing "LICENSE sharectl-crates.txt"
+licenses merlos-setup "LICENSE"
 licenses selawik-fonts "LICENSE.txt"
 check "fonts identical to the published ones" "" "$(cd "${payload}/usr/share/fonts/selawik" && sha256sum --quiet -c "${ROOT}/distro/selawik.sha256" 2>&1)"
 
@@ -42,9 +43,9 @@ rm -rf "${OUT}/rpmdb"
 # Real installation, with its scripts, and removal. RPM requires a signature, and these have none.
 check "install and remove in a container" "" "$(podman run --rm --network=none -v "${ROOT}/build/rpm/RPMS:/rpms:ro,z" "${IMAGE}" bash -c '
   rpm -i --nodeps --nosignature $(ls /rpms/*/*.rpm | grep -v -e -debug) 2>&1 | grep -vE "dconf: command not found|semanage_copy_dir_flags"
-  rpm -V --nodeps plasmacenter plasmacenter-desktop plasmacenter-defaults plasmacenter-sharing selawik-fonts
-  rpm -e plasmacenter plasmacenter-desktop plasmacenter-defaults plasmacenter-sharing selawik-fonts 2>&1 | grep -vE "dconf: command not found|semanage_copy_dir_flags"
-  find / -xdev \( -iname "*plasmacenter*" -o -iname "*selawik*" \) -not -path "/proc/*" 2>/dev/null' || true)"
+  rpm -V --nodeps plasmacenter plasmacenter-desktop plasmacenter-defaults plasmacenter-sharing merlos-setup selawik-fonts
+  rpm -e plasmacenter plasmacenter-desktop plasmacenter-defaults plasmacenter-sharing merlos-setup selawik-fonts 2>&1 | grep -vE "dconf: command not found|semanage_copy_dir_flags"
+  find / -xdev \( -iname "*plasmacenter*" -o -iname "*selawik*" -o -iname "*merlos*" \) -not -path "/proc/*" 2>/dev/null' || true)"
 
 if [[ "${2:-}" == --desktop ]]; then
   SANDBOX_ROOT="${payload}" "${ROOT}/scripts/desktop.sh" "${OUT}/desktop"
