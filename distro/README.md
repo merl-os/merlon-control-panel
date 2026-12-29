@@ -100,8 +100,9 @@ There are four pieces on the right, as in Windows 11:
   attention, and the camera and the keyboard when they are needed. The rest are behind the arrow, with their name: the apps always, and the widgets of Plasma only
   while they have something to say (a print job, a USB drive). In its settings, or by right-clicking the arrow, “Show all icons” brings them all out.
 - `org.plasmacenter.clipboard`: dim when nothing is copied, with a dot when something is. It opens what it is (the text, the image or the files; a password is
-  only named), clears it, and chooses when it is cleared on its own. “Clear now” also takes it out of the history of Plasma, except what has a star. The time belongs
-  to Merlon Security, which does the clearing: it is asked and changed with `aegisctl privacy clipboard`, and without that program its row does not show.
+  only named; more than three files are put together by kind), clears it, and chooses when it is cleared on its own. “Clear now” also takes it out of the
+  history of Plasma, except what has a star. The time belongs to Merlon Security, which does the clearing: it is asked and changed with `aegisctl privacy
+  clipboard`, and without that program its row does not show.
 - `org.plasmacenter.quicksettings`: network, sound and battery in one button. The wheel changes the volume and the middle button mutes. Inside, pressing a button
   always does what it says; the arrow of those that have one (network, Bluetooth and volume) shows what to choose from without leaving the panel, and the settings
   are reached with the right button or from that list. That of the volume has the outputs, the microphones and their gain. Those lists

@@ -4,6 +4,6 @@ ecm_add_qml_module(plasmacenter_clipboard
     VERSION 1.0
     GENERATE_PLUGIN_SOURCE
 )
-target_sources(plasmacenter_clipboard PRIVATE systemclipboard.cpp systemclipboard.h)
-target_link_libraries(plasmacenter_clipboard PRIVATE Qt6::Gui Qt6::Qml KF6::GuiAddons)
+target_sources(plasmacenter_clipboard PRIVATE copiedfiles.cpp copiedfiles.h systemclipboard.cpp systemclipboard.h)
+target_link_libraries(plasmacenter_clipboard PRIVATE Qt6::Concurrent Qt6::Gui Qt6::Qml KF6::GuiAddons)
 ecm_finalize_qml_module(plasmacenter_clipboard)
