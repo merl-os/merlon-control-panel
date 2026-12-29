@@ -12,7 +12,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -227,6 +227,9 @@ dconf update || :
 dconf update || :
 
 %changelog
+* Tue Dec 29 2026 Merlon - 0.1.0-17
+- The pages of the first boot assistant were empty, and the one of Security opened on top of it
+
 * Tue Dec 29 2026 Merlon - 0.1.0-16
 - Clipboard in the taskbar: what is copied, clear it, and when it is cleared on its own
 

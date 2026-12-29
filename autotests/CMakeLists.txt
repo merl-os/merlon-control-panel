@@ -69,6 +69,8 @@ ecm_add_test(setuptest.cpp
 )
 target_compile_definitions(setuptest PRIVATE
     FAKE_NETWORKS="${CMAKE_CURRENT_SOURCE_DIR}/setup/FakeNetworks.qml"
+    SETUP_PROGRAM="$<TARGET_FILE:merlos-setup>"
     SETUP_SESSION="${PROJECT_SOURCE_DIR}/distro/setup/data/merlos-setup-session"
 )
+add_dependencies(setuptest merlos-setup)
 set_tests_properties(setuptest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")

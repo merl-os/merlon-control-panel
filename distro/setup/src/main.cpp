@@ -33,11 +33,15 @@ int main(int argc, char *argv[])
     parser.addOptions({windowed, page});
     parser.process(app);
 
+    // Without this nothing here mentions it: the linker would leave it out of the static library, and the pages, empty.
+    Setup::instance();
+
     QQmlApplicationEngine engine;
     engine.addImageProvider(u"backdrop"_s, new Backdrop);
     KLocalization::setupLocalizedContext(&engine);
     engine.setInitialProperties({{u"windowed"_s, parser.isSet(windowed)}, {u"firstPage"_s, parser.value(page)}});
     engine.loadFromModule("org.merlos.setup", "Main");
-    // The session opens the assistant of KDE when this one cannot be shown.
-    return engine.rootObjects().isEmpty() ? 2 : app.exec();
+    // The session opens the assistant of KDE when this one cannot be shown. A window without its page is of no use either.
+    const QList<QObject *> windows = engine.rootObjects();
+    return windows.isEmpty() || !windows.constFirst()->property("page").value<QObject *>() ? 2 : app.exec();
 }
