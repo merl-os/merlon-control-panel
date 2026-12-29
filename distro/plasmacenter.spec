@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -298,8 +298,11 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
-* Tue Dec 29 2026 Merlon - 0.1.0-20
+* Tue Dec 29 2026 Merlon - 0.1.0-21
 - The right button works again on the applications of the Start menu
+
+* Tue Dec 29 2026 Merlon - 0.1.0-20
+- The pages of the first boot assistant were empty, and Security opened its own on top of it and asked about connections
 
 * Tue Dec 29 2026 Merlon - 0.1.0-19
 - New package: folders shared with other computers, from their menu and with sharectl
