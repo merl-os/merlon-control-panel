@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        21%{?dist}
+Release:        22%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -298,6 +298,9 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
+* Tue Dec 29 2026 Merlon - 0.1.0-22
+- The clipboard of the taskbar puts the files together by kind when they are many, and tells what a folder has in it
+
 * Tue Dec 29 2026 Merlon - 0.1.0-21
 - The right button works again on the applications of the Start menu
 

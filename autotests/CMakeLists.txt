@@ -47,9 +47,9 @@ ecm_add_test(sharingtest.cpp
 )
 set_tests_properties(sharingtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 
-ecm_add_test(clipboardtest.cpp ${CMAKE_SOURCE_DIR}/distro/clipboard/systemclipboard.cpp
+ecm_add_test(clipboardtest.cpp ${CMAKE_SOURCE_DIR}/distro/clipboard/copiedfiles.cpp ${CMAKE_SOURCE_DIR}/distro/clipboard/systemclipboard.cpp
     TEST_NAME clipboardtest
-    LINK_LIBRARIES Qt6::Qml Qt6::Test KF6::GuiAddons
+    LINK_LIBRARIES Qt6::Concurrent Qt6::Qml Qt6::Test KF6::GuiAddons
 )
 target_include_directories(clipboardtest PRIVATE ${CMAKE_SOURCE_DIR}/distro/clipboard)
 
