@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>MerlOS</vendor>
+  <!-- Only for the session of the first boot, see 50-merlos-setup.rules. -->
+  <action id="org.merlos.setup.apply">
+    <description>Set up the computer for the first time</description>
+    <message>An administrator is needed to set up the computer</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>no</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/merlos-setup-helper</annotate>
+  </action>
+</policyconfig>
