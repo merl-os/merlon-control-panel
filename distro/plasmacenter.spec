@@ -232,6 +232,7 @@ dconf update || :
 
 * Tue Dec 29 2026 Merlon - 0.1.0-15
 - First boot assistant of MerlOS, in the merlos-setup package
+- Wallpaper Facets, with the logo
 
 * Mon Dec 28 2026 Merlon - 0.1.0-14
 - Nine more wallpapers, three of them also with the logo. Ribbons is the default one
