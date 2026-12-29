@@ -299,7 +299,7 @@ fi || :
 
 %changelog
 * Tue Dec 29 2026 Merlon - 0.1.0-20
-- The pages of the first boot assistant were empty, and the one of Security opened on top of it
+- The pages of the first boot assistant were empty, and Security opened its own on top of it and asked about connections
 
 * Tue Dec 29 2026 Merlon - 0.1.0-19
 - New package: folders shared with other computers, from their menu and with sharectl
