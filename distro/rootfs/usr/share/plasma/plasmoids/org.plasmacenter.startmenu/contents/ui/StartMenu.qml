@@ -198,7 +198,7 @@ Item {
                 height: pinned.cellHeight
                 highlighted: GridView.isCurrentItem
                 onClicked: root.open(pinned.model, index)
-                onMenuRequested: itemMenu.show(this, pinned.model, index, model)
+                onMenuRequested: position => itemMenu.show(this, position, pinned.model, index, model)
             }
         }
 
@@ -231,7 +231,7 @@ Item {
                 visible: y + height <= recent.height
                 iconSize: 32
                 onClicked: root.open(recent.model, index)
-                onMenuRequested: itemMenu.show(this, recent.model, index, model)
+                onMenuRequested: position => itemMenu.show(this, position, recent.model, index, model)
             }
         }
         PlasmaComponents.Label {
@@ -299,7 +299,7 @@ Item {
                     width: ListView.view.width - 12
                     highlighted: ListView.isCurrentItem
                     onClicked: root.open(allApps.model, index)
-                    onMenuRequested: itemMenu.show(this, allApps.model, index, model)
+                    onMenuRequested: position => itemMenu.show(this, position, allApps.model, index, model)
                 }
             }
         }
@@ -338,7 +338,7 @@ Item {
                 iconSize: 28
                 highlighted: ListView.isCurrentItem
                 onClicked: root.open(results.model, index)
-                onMenuRequested: itemMenu.show(this, results.model, index, model)
+                onMenuRequested: position => itemMenu.show(this, position, results.model, index, model)
             }
         }
     }

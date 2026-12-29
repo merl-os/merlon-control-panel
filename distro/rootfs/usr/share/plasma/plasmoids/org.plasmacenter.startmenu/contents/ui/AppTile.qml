@@ -9,17 +9,9 @@ MouseArea {
     required property int index
     required property var model
     property bool highlighted: false
-    signal menuRequested
+    signal menuRequested(position: point)
 
     hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
-    // The signal of the left button is the one that the view connects to.
-    onPressed: event => {
-        if (event.button === Qt.RightButton) {
-            menuRequested();
-            event.accepted = false;
-        }
-    }
     Accessible.name: model.display ?? ""
     Accessible.role: Accessible.Button
 
@@ -64,5 +56,12 @@ MouseArea {
         maximumLineCount: 2
         wrapMode: Text.Wrap
         lineHeight: 0.95
+    }
+    // Apart, so that the right button never opens it. The press has to stay here: if it went on to what is behind,
+    // the menu would close as soon as it opens.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onPressed: event => root.menuRequested(Qt.point(event.x, event.y))
     }
 }
