@@ -3,7 +3,7 @@
 # requires-python = "==3.13.*"
 # dependencies = ["bpy==5.3.1", "pillow", "shapely"]
 # ///
-"""Draws the wallpapers of scenes.py in distro/rootfs, with Blender on the processor.
+"""Draws the wallpapers of scenes.py and collage.py in distro/rootfs, with Blender on the processor.
 
     distro/tools/wallpapers/make.py [--draft] [scene[-logo]…]
 
@@ -30,6 +30,10 @@ PACKAGES = {
     "mosaic-logo": ("MerlonMosaicLogo", "Mosaic, with the logo", "Mosaico, con el logo"),
     "facets": ("MerlonFacets", "Facets", "Facetas"),
     "facets-logo": ("MerlonFacetsLogo", "Facets, with the logo", "Facetas, con el logo"),
+    "cascade": ("MerlonCascade", "Cascade", "Cascada"),
+    "aurora": ("MerlonAurora", "Aurora", "Aurora"),
+    "dna": ("MerlonDna", "DNA", "ADN"),
+    "dna-logo": ("MerlonDnaLogo", "DNA, with the M", "ADN, con la M"),
     "battlements": ("MerlonBattlements", "Battlements", "Almenas"),
     "arches": ("MerlonArches", "Arches", "Arcos"),
     "blocks": ("MerlonBlocks", "Blocks", "Bloques"),
@@ -41,10 +45,11 @@ PACKAGES = {
 def draw(name, mode, path, width, samples):
     """Runs in its own process: Blender does not free everything between scenes."""
     from blender import render
+    from collage import COLLAGES
     from scenes import LOGO, SCENES
 
     scene, _, logo = name.partition("-")
-    look = SCENES[scene](mode == "dark", *([bool(logo)] if scene in LOGO else []))
+    look = (SCENES | COLLAGES)[scene](mode == "dark", *([bool(logo)] if scene in LOGO else []))
     render(path, width, width * 9 // 16, samples, **look)
 
 

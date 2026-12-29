@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
+        "Id": "MerlonCascade",
+        "License": "GPL-3.0-or-later",
+        "Name": "Cascade",
+        "Name[es]": "Cascada"
+    }
+}

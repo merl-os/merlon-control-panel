@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Merlon"
+            }
+        ],
+        "Id": "MerlonDna",
+        "License": "GPL-3.0-or-later",
+        "Name": "DNA",
+        "Name[es]": "ADN"
+    }
+}
