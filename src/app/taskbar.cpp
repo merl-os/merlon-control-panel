@@ -34,7 +34,7 @@ const bars = panels().filter(p => p.widgets("org.kde.plasma.icontasks").length >
 const inside = (...types) => [].concat(...bars.map(p => p.widgets().filter(w => types.includes(w.type))));
 const tasks = inside("org.kde.plasma.icontasks");
 const trays = inside("org.plasmacenter.tray", "org.kde.plasma.systemtray");
-const own = inside("org.plasmacenter.tray", "org.plasmacenter.quicksettings", "org.plasmacenter.notifications");
+const own = inside("org.plasmacenter.tray", "org.plasmacenter.clipboard", "org.plasmacenter.quicksettings", "org.plasmacenter.notifications");
 const read = (list, key, fallback) => {
     if (list.length === 0) {
         return fallback;
@@ -47,6 +47,31 @@ const write = (list, key, value) => list.forEach(w => {
     w.writeConfig(key, value);
     w.reloadConfig();
 });
+let clipboard = inside("org.plasmacenter.clipboard").length > 0;
+const showClipboard = shown => {
+    if (shown) {
+        const size = read(own, "iconSize", 20);
+        bars.forEach(p => {
+            const next = p.widgets().find(w => w.type === "org.plasmacenter.quicksettings" || w.type === "org.plasmacenter.notifications");
+            if (next && p.widgets("org.plasmacenter.clipboard").length === 0) {
+                const place = next.index;
+                const added = p.addWidget("org.plasmacenter.clipboard");
+                added.index = place;
+                clipboard = true;
+                write([added], "iconSize", size);
+            }
+        });
+    } else {
+        inside("org.plasmacenter.clipboard").forEach(w => w.remove());
+        clipboard = false; // they are still in the list until later
+    }
+    // One of the two has to be there, or Plasma keeps no history. A text is a list that did not come as such.
+    const id = "org.kde.plasma.clipboard";
+    inside("org.plasmacenter.tray").forEach(w => {
+        const items = String(read([w], "extraItems", "")).split(",").filter(item => item.length > 0 && item !== id);
+        write([w], "extraItems", shown ? items : items.concat(id));
+    });
+};
 %1
 print(JSON.stringify({
     bars: bars.length,
@@ -54,6 +79,7 @@ print(JSON.stringify({
     spacing: Number(read(tasks, "iconSpacing", 1)),
     own: own.length,
     trays: trays.length,
+    clipboard,
     systemIconSize: Number(read(own, "iconSize", 20)),
     showsAll: String(read(trays, "showAllItems", false)) === "true"
 }));
@@ -108,6 +134,16 @@ bool Taskbar::hasOwnIcons() const
     return m_state["own"_L1].toInt() > 0;
 }
 
+bool Taskbar::showsClipboard() const
+{
+    return m_state["clipboard"_L1].toBool();
+}
+
+void Taskbar::setShowsClipboard(bool shown)
+{
+    run(u"showClipboard(%1);"_s.arg(shown ? "true"_L1 : "false"_L1));
+}
+
 bool Taskbar::hasTray() const
 {
     return m_state["trays"_L1].toInt() > 0;
@@ -126,7 +162,8 @@ void Taskbar::setShowsAll(bool all)
 bool Taskbar::isDefault() const
 {
     return !isAvailable()
-        || (m_state["height"_L1].toInt() == heightFor(Medium) && spacing() == s_spacing && systemIconSize() == s_systemIconSize && !showsAll());
+        || (m_state["height"_L1].toInt() == heightFor(Medium) && spacing() == s_spacing && systemIconSize() == s_systemIconSize && !showsAll()
+            && (showsClipboard() || !hasOwnIcons()));
 }
 
 void Taskbar::refresh()
@@ -136,7 +173,8 @@ void Taskbar::refresh()
 
 void Taskbar::reset()
 {
-    run(u"bars.forEach(p => p.height = %1); write(tasks, 'iconSpacing', %2); write(own, 'iconSize', %3); write(trays, 'showAllItems', false);"_s.arg(heightFor(Medium))
+    run(u"bars.forEach(p => p.height = %1); write(tasks, 'iconSpacing', %2); write(own, 'iconSize', %3); write(trays, 'showAllItems', false); showClipboard(true);"_s
+            .arg(heightFor(Medium))
             .arg(s_spacing)
             .arg(s_systemIconSize));
 }

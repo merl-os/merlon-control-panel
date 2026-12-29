@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Merlon" }],
+        "Category": "Clipboard",
+        "Description": "Whether something is copied, what it is, and when it is cleared",
+        "Description[es]": "Si hay algo copiado, qué es y cuándo se vacía",
+        "EnabledByDefault": true,
+        "Icon": "klipper",
+        "Id": "org.plasmacenter.clipboard",
+        "License": "GPL-3.0-or-later",
+        "Name": "Clipboard",
+        "Name[es]": "Portapapeles",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
