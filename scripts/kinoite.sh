@@ -34,10 +34,12 @@ while read -r file; do
   fi
 done < <(rpm -ql "${names[@]}" | grep -E '^/usr/(bin|libexec)/|\.so$')
 
-if semodule --list-modules=full | grep -q '^200 plasmacenter_sharing '; then
+# Without -q, which stops reading as soon as it finds it: semodule would then fail for not being able to write the rest.
+if semodule --list-modules=full | grep '^200 plasmacenter_sharing ' >/dev/null; then
   echo "ok     SELinux lets the sign-in speak to the service that shares the folders"
 else
   echo "FAIL   the SELinux module is not installed"
+  grep -iE 'semodule|semanage|scriptlet' /tmp/log || true
   failed=1
 fi
 
