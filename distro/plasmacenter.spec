@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        22%{?dist}
+Release:        23%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -298,6 +298,9 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
+* Tue Dec 29 2026 Merlon - 0.1.0-23
+- Four more wallpapers, full of pieces: Cascade, Aurora, and DNA in two ways, one of them as an M
+
 * Tue Dec 29 2026 Merlon - 0.1.0-22
 - The clipboard of the taskbar puts the files together by kind when they are many, and tells what a folder has in it
 
