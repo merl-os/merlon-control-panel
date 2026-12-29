@@ -1,0 +1,12 @@
+#!/bin/sh
+# What the session of the first boot opens: our assistant or, if it fails or the person asks for it, that of KDE.
+# Nobody can sign in until one of them ends, so whatever goes wrong with ours must never leave the computer without any.
+# Ours always creates an account. If the installer has already made one, that of KDE knows how to skip that page.
+has_people() {
+  getent passwd | awk -F: '$3 >= 1000 && $3 <= 60000 { found = 1 } END { exit !found }'
+}
+if [ -x /usr/libexec/merlos-setup ] && ! has_people; then
+  /usr/libexec/merlos-setup && exit 0
+  echo "merlos-setup ended with $?: opening that of KDE" >&2
+fi
+exec /usr/libexec/plasma-setup

@@ -15,7 +15,7 @@ podman run --rm -i --tmpfs /tmp:rw,size=1g -v "${ROOT}/build/rpm/RPMS:/rpms:ro,z
 set -euo pipefail
 . /etc/os-release && echo "${PRETTY_NAME}"
 mapfile -t rpms < <(find /rpms -name '*.rpm' ! -name '*-debug*')
-((${#rpms[@]} == 4)) || { echo "FAIL   expected four packages, got ${#rpms[@]}: scripts/dev.sh rpm" >&2; exit 1; }
+((${#rpms[@]} == 5)) || { echo "FAIL   expected five packages, got ${#rpms[@]}: scripts/dev.sh rpm" >&2; exit 1; }
 mapfile -t names < <(rpm -qp --nosignature --qf '%{NAME}\n' "${rpms[@]}")
 # Fedora servers fail now and then while they are being updated: retry the index download, not the tests.
 for _ in 1 2 3; do dnf makecache >/tmp/log 2>&1 && break || sleep 20; done
@@ -32,7 +32,7 @@ while read -r file; do
   else
     echo "ok     loads ${file}"
   fi
-done < <(rpm -ql "${names[@]}" | grep -E '^/usr/bin/|\.so$')
+done < <(rpm -ql "${names[@]}" | grep -E '^/usr/(bin|libexec)/|\.so$')
 
 export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/run QT_QPA_PLATFORM=offscreen
 mkdir -p "${HOME}" && mkdir -pm 700 "${XDG_RUNTIME_DIR}"

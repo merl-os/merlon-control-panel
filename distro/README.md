@@ -16,6 +16,7 @@ scripts/kinoite.sh                       # installs them on the Kinoite image; t
 | `plasmacenter` | The settings app |
 | `plasmacenter-desktop` | Light and dark global themes, “Merlon Breeze”: colours, icons, Plasma style, window decoration, taskbar, tray, Start menu, notifications, quick settings, wallpapers and splash screen |
 | `selawik-fonts` | The font of the interface, with its licence |
+| `merlos-setup` | The assistant of the first boot: account, picture, look and protection. It takes the place of `plasma-setup`, which it needs |
 | `plasmacenter-defaults` | Makes the above what any new account sees. Brings the others and the fonts from Fedora |
 
 With only the first three, nothing changes until the theme is chosen in Personalization → Themes. With `plasmacenter-defaults` it is the default, also for the
@@ -29,7 +30,7 @@ RUN dnf install -y $(find /tmp/rpms -name '*.rpm' ! -name '*-debug*') && rm -rf 
 ```
 
 On an installed Kinoite, use `rpm-ostree install` with the same files. That does not work for updating, because it does not replace a local package with another:
-the old ones have to be removed in the same command, with `rpm-ostree uninstall plasmacenter plasmacenter-desktop plasmacenter-defaults selawik-fonts` and an
+the old ones have to be removed in the same command, with `rpm-ostree uninstall plasmacenter plasmacenter-desktop plasmacenter-defaults merlos-setup selawik-fonts` and an
 `--install=<file>` for each of the new ones. The packages are not signed and are built for the Fedora of the dev container (45): the decoration uses a KDE
 interface that may change between versions of Plasma, and has to be rebuilt for each one. The tray uses internal pieces of that of Plasma; if they are ever
 missing, the default one is shown.
@@ -42,10 +43,12 @@ missing, the default one is shown.
 | `widgets/` | QML pieces used by several plasmoids; they are copied into each one when installing |
 | `decoration/` | Window decoration (C++, KDecoration3) |
 | `tray/` | The tray of the taskbar (C++ and QML on top of that of Plasma) |
+| `setup/` | The first boot assistant (C++ and QML), its helper and its avatars |
 | `icons/` | `icons.map` says which drawing each KDE name has; `make.py` generates both themes at build time |
 | `tools/theme.py` | Generates the colour schemes and the Plasma style in `rootfs`. **Do not edit them by hand** |
 | `tools/wallpapers/` | Draws the wallpapers with Blender: `make.py [scene…]`, on the host and with [uv](https://docs.astral.sh/uv/). `--draft` to try a change |
 | `tools/wallpaper.sh` | Generates the Silk one, which came before (`scripts/dev.sh exec distro/tools/wallpaper.sh`) |
+| `tools/avatars/make.py` | Draws the avatars and the pictures of the first boot assistant, in 3D with Blender (`uv run`, needs the network the first time) |
 | `tools/previews.sh` | Makes the previews of the themes again from the screenshots of `desktop.sh` |
 | `plasmacenter.spec` | The packages |
 
@@ -62,6 +65,29 @@ The apps of Merlon ask the theme for their icons with the names of KDE, and do n
 - `scripts/desktop.sh <folder>`: captures the desktop, the menu, the windows, the notifications, the quick settings and the tray in light and dark.
   `tools/trayitems.py` provides the fake apps shown in it, and `tools/fakedevices.py` and `tools/fakesound.sh`, the Bluetooth, the power modes and the sound with
   which the buttons of the quick settings are pressed. The screen of Ctrl+Alt+Del is tried there too.
+
+## First boot
+
+`merlos-setup` asks for everything at once: language, region, keyboard, network, name of the computer, account, picture, look and the protections of Merlon
+Defender. Until the last button nothing changes in the computer, except the network.
+
+1. `plasma-setup.service` opens the session of the user `plasma-setup`, and that session, what the `Exec=` of
+   `/usr/share/plasma-setup/plasma-setup.desktop` says. The image changes it to `merlos-setup-session`.
+2. `merlos-setup-session` opens `merlos-setup`. If it ends with anything but 0, because it fails or because somebody has chosen it in the menu to shut down,
+   it opens the assistant of Plasma. **This cannot be removed:** without an account nobody can use the computer. The same if the installer has already
+   created one, because ours always creates another.
+3. The last button calls `merlos-setup-helper` with `pkexec`, and what has been chosen in its input. It trusts nothing that it reads, only `plasma-setup` can
+   call it, and only while there is no account.
+4. Without an account it stops and undoes it, and it can be tried again. Anything else that fails is only told, as it can be changed later.
+5. The protections are turned on by `aegisctl setup --finish` in the name of the new account, so what is left out is not recommended again. If they fail, for
+   example without internet, the assistant of Security opens in the first session.
+   Meanwhile, `EndPage.qml` tells one after another what protects the computer (`Strengths.qml`). Only what is true: what comes with the system, if its files
+   are there (`Setup::builtIn()`), and what has been chosen, which is not marked until the helper says that it works. The wait is never longer because of it.
+6. `merlos-first-session` puts the wallpaper and the accent colour in the first session, because only a running Plasma can, and deletes its entry.
+
+`build/bin/merlos-setup --windowed` opens it without changing anything: `Setup::isReal()` is only true in the session of `plasma-setup`. `--page <name>` starts
+in one of them. `setuptest` goes through it with the keyboard, and `SETUPTEST_SHOTS=<folder>` saves a picture of each page; `setuphelpertest` checks what is
+done as administrator, in a pretended computer. **Never run the helper on the host.**
 
 ## Taskbar
 
