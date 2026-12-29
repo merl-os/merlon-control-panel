@@ -17,20 +17,35 @@ public:
     FakePlasma()
     {
         js(uR"(
-            var bars = [], opened = "", printed = "";
+            var bars = [], opened = "", printed = "", removed = [];
             function print(text) { printed += text; }
             function panels() { return bars; }
             function widget(type, config) {
+                let home = [];
                 return {
                     type, config, saved: 0,
+                    settle(items) { home = items; },
                     readConfig(key, fallback) { return key in this.config ? this.config[key] : fallback; },
                     writeConfig(key, value) { this.config[key] = value; },
                     reloadConfig() { this.saved += 1; },
+                    get index() { return home.indexOf(this); },
+                    set index(place) { home.splice(home.indexOf(this), 1); home.splice(place, 0, this); },
+                    remove() { removed.push(() => home.splice(home.indexOf(this), 1)); },
                     showConfigurationInterface() { opened = this.type; }
                 };
             }
             function bar(height, items) {
-                return { height, widgets(type) { return type ? items.filter(w => w.type === type) : items; } };
+                items.forEach(w => w.settle(items));
+                return {
+                    height,
+                    widgets(type) { return type ? items.filter(w => w.type === type) : items; },
+                    addWidget(type) {
+                        const added = widget(type, {});
+                        items.push(added);
+                        added.settle(items);
+                        return added;
+                    }
+                };
             }
         )"_s);
     }
@@ -49,6 +64,8 @@ public Q_SLOTS:
     {
         js(u"printed = '';"_s);
         js(script);
+        // As Plasma does: not until the script is over.
+        js(u"removed.forEach(remove => remove()); removed = [];"_s);
         return js(u"printed"_s).toString();
     }
 
@@ -105,9 +122,10 @@ private Q_SLOTS:
             var tasks = widget("org.kde.plasma.icontasks", { iconSpacing: 1 });
             var tray = widget("org.plasmacenter.tray", {});
             var quick = widget("org.plasmacenter.quicksettings", {});
+            var board = widget("org.plasmacenter.clipboard", {});
             var clock = widget("org.kde.plasma.digitalclock", {});
             var other = bar(30, [clock]);
-            bars = [other, bar(52, [tasks, tray, quick])];
+            bars = [other, bar(52, [tasks, tray, board, quick])];
         )"_s);
     }
 
@@ -138,9 +156,10 @@ private Q_SLOTS:
         QCOMPARE(m_taskbar->spacing(), 1);
         QCOMPARE(m_taskbar->systemIconSize(), 20);
         QVERIFY(!m_taskbar->showsAll());
+        QVERIFY(m_taskbar->showsClipboard());
         QVERIFY(m_taskbar->isDefault());
         // Asking does not write.
-        QCOMPARE(js(u"tasks.saved + tray.saved + quick.saved"_s).toInt(), 0);
+        QCOMPARE(js(u"tasks.saved + tray.saved + board.saved + quick.saved"_s).toInt(), 0);
     }
 
     void size_data()
@@ -190,6 +209,35 @@ private Q_SLOTS:
         QCOMPARE(js(u"tray.config.showAllItems"_s).toBool(), false);
     }
 
+    void clipboard()
+    {
+        const auto types = [this] {
+            return js(u"bars[1].widgets().map(w => w.type.split('.').pop()).join()"_s).toString();
+        };
+        js(u"tray.config.extraItems = 'org.kde.plasma.vault'"_s);
+
+        answered([this] { m_taskbar->setShowsClipboard(false); });
+        QVERIFY(!m_taskbar->showsClipboard());
+        QVERIFY(!m_taskbar->isDefault());
+        QCOMPARE(types(), u"icontasks,tray,quicksettings"_s);
+        // That of Plasma keeps the history.
+        QCOMPARE(js(u"tray.config.extraItems.join()"_s).toString(), u"org.kde.plasma.vault,org.kde.plasma.clipboard"_s);
+
+        // In its place, and as big as the others.
+        answered([this] { m_taskbar->setSystemIconSize(24); });
+        answered([this] { m_taskbar->setShowsClipboard(true); });
+        QVERIFY(m_taskbar->showsClipboard());
+        QCOMPARE(types(), u"icontasks,tray,clipboard,quicksettings"_s);
+        QCOMPARE(js(u"bars[1].widgets()[2].config.iconSize"_s).toInt(), 24);
+        QCOMPARE(js(u"tray.config.extraItems.join()"_s).toString(), u"org.kde.plasma.vault"_s);
+
+        // Not twice, nor in a bar that is not ours.
+        answered([this] { m_taskbar->reset(); });
+        QCOMPARE(types(), u"icontasks,tray,clipboard,quicksettings"_s);
+        QVERIFY(m_taskbar->isDefault());
+        QCOMPARE(js(u"other.widgets().length"_s).toInt(), 1);
+    }
+
     void choosing()
     {
         answered([this] { m_taskbar->chooseIcons(); });
@@ -203,6 +251,10 @@ private Q_SLOTS:
         QVERIFY(m_taskbar->hasTray());
         QVERIFY(m_taskbar->showsAll());
         QVERIFY(!m_taskbar->hasOwnIcons());
+        // Without the bar of the distribution there is nowhere to put ours.
+        answered([this] { m_taskbar->reset(); });
+        QVERIFY(!m_taskbar->showsClipboard());
+        QVERIFY(m_taskbar->isDefault());
     }
 
     void nothingToChange()

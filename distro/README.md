@@ -14,7 +14,7 @@ scripts/kinoite.sh                       # installs them on the Kinoite image; t
 | Package | Contents |
 | --- | --- |
 | `plasmacenter` | The settings app |
-| `plasmacenter-desktop` | Light and dark global themes, “Merlon Breeze”: colours, icons, Plasma style, window decoration, taskbar, tray, Start menu, notifications, quick settings, wallpapers and splash screen |
+| `plasmacenter-desktop` | Light and dark global themes, “Merlon Breeze”: colours, icons, Plasma style, window decoration, taskbar, tray, clipboard, Start menu, notifications, quick settings, wallpapers and splash screen |
 | `plasmacenter-sharing` | Folders shared with other computers, from their menu and with `sharectl`: see [`sharing/`](sharing/README.md) |
 | `selawik-fonts` | The font of the interface, with its licence |
 | `merlos-setup` | The assistant of the first boot: account, picture, look and protection. It takes the place of `plasma-setup`, which it needs |
@@ -42,6 +42,7 @@ missing, the default one is shown.
 | --- | --- |
 | `rootfs/` | Files copied as they are to `/usr` and `/etc` |
 | `widgets/` | QML pieces used by several plasmoids; they are copied into each one when installing |
+| `clipboard/` | What the widget of the clipboard needs from C++: seeing what is copied |
 | `decoration/` | Window decoration (C++, KDecoration3) |
 | [`sharing/`](sharing/README.md) | Folders shared with other computers (C++, QML and Rust) |
 | `tray/` | The tray of the taskbar (C++ and QML on top of that of Plasma) |
@@ -93,11 +94,14 @@ done as administrator, in a pretended computer. **Never run the helper on the ho
 
 ## Taskbar
 
-There are three pieces on the right, as in Windows 11:
+There are four pieces on the right, as in Windows 11:
 
-- `org.plasmacenter.tray`: the icons of other apps and what is not in the other two. Only those chosen by the user stay in sight, plus those that ask for
+- `org.plasmacenter.tray`: the icons of other apps and what is not in the other three. Only those chosen by the user stay in sight, plus those that ask for
   attention, and the camera and the keyboard when they are needed. The rest are behind the arrow, with their name: the apps always, and the widgets of Plasma only
   while they have something to say (a print job, a USB drive). In its settings, or by right-clicking the arrow, “Show all icons” brings them all out.
+- `org.plasmacenter.clipboard`: dim when nothing is copied, with a dot when something is. It opens what it is (the text, the image or the files; a password is
+  only named), clears it, and chooses when it is cleared on its own. “Clear now” also takes it out of the history of Plasma, except what has a star. The time belongs
+  to Merlon Security, which does the clearing: it is asked and changed with `aegisctl privacy clipboard`, and without that program its row does not show.
 - `org.plasmacenter.quicksettings`: network, sound and battery in one button. The wheel changes the volume and the middle button mutes. Inside, pressing a button
   always does what it says; the arrow of those that have one (network, Bluetooth and volume) shows what to choose from without leaving the panel, and the settings
   are reached with the right button or from that list. That of the volume has the outputs, the microphones and their gain. Those lists
@@ -109,7 +113,7 @@ There are three pieces on the right, as in Windows 11:
 
 The `org.plasmacenter.taskbar` template removes from the tray those of Plasma that they replace. A panel that already exists does not change when the package is
 updated: apply the theme again, ticking the desktop layout too. If only the tray is missing, `scripts/usetray.sh` changes it without moving anything else, and
-`--undo` brings back that of Plasma.
+`--undo` brings back that of Plasma. The clipboard is put there from Personalization → Taskbar.
 
 ### Size of the icons
 
@@ -118,7 +122,7 @@ They have to be easy to see at any scale, and weigh the same as each other. In l
 | Where | Box | Drawing |
 | --- | --- | --- |
 | Apps in the taskbar and Start button | 32 | about 27 |
-| Tray, quick settings and bell | 20 | about 16 |
+| Tray, clipboard, quick settings and bell | 20 | about 16 |
 | Row of the settings app, with two lines of text | 24 | about 20 |
 | Arrows and buttons next to a text | 20 | about 16 |
 
@@ -135,7 +139,8 @@ Those are the defaults. They can be changed in Personalization → Taskbar:
 | --- | --- | --- |
 | Size of the taskbar | 38, **52** or 68 high | The height of the panel: Plasma makes the icons 22, 32 or 48 |
 | Spacing | 0, **1** or 3 | `iconSpacing` of the task manager widget |
-| Icons next to the clock | 16, **20** or 24 | `iconSize` of the tray, the quick settings and the notifications |
+| Icons next to the clock | 16, **20** or 24 | `iconSize` of the tray, the clipboard, the quick settings and the notifications |
+| Clipboard | no or **yes** | Whether the widget is there. Without it, that of Plasma goes back to the tray: one of the two has to be there to keep the history |
 | Show all | **no** or yes | `showAllItems` of the tray |
 
 A new widget with icons next to the clock must also have `iconSize` in its `main.xml`, and be in the `own` list of `src/app/taskbar.cpp`.

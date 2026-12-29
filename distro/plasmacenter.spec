@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        16%{?dist}
+Release:        18%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -33,6 +33,7 @@ BuildRequires:  cmake(KF6Config)
 BuildRequires:  cmake(KF6CoreAddons)
 BuildRequires:  cmake(KF6Crash)
 BuildRequires:  cmake(KF6DBusAddons)
+BuildRequires:  cmake(KF6GuiAddons)
 BuildRequires:  cmake(KF6I18n)
 BuildRequires:  cmake(KF6IconThemes)
 BuildRequires:  cmake(KF6KCMUtils)
@@ -75,7 +76,9 @@ Requires:       breeze-cursor-theme
 Requires:       bluedevil
 Requires:       breeze-icon-theme
 Requires:       kf6-bluez-qt
+Requires:       kf6-kdeclarative
 Requires:       kf6-kirigami-addons
+Requires:       kf6-kitemmodels
 Requires:       plasma-breeze
 Requires:       plasma-desktop
 Requires:       plasma-nm
@@ -84,6 +87,8 @@ Requires:       plasma5support
 Requires:       powerdevil
 Requires:       plasma-workspace
 Recommends:     %{name}%{?_isa} = %{version}-%{release}
+# Merlon Store, which is pinned to the Start menu and the taskbar.
+Recommends:     appstore
 
 %description desktop
 Global themes, light and dark, for KDE Plasma: color schemes, icons, Plasma
@@ -185,7 +190,7 @@ cp distro/icons/LICENSE fluentui-system-icons.txt
 DESTDIR=%{buildroot} cmake --install %{_vpath_builddir} --component distro
 %find_lang %{name}
 %find_lang plasmacenter_sharing
-for widget in notifications quicksettings startmenu tray; do
+for widget in clipboard notifications quicksettings startmenu tray; do
   %find_lang plasma_applet_org.plasmacenter.${widget}
 done
 %find_lang plasma_shell_org.plasmacenter.desktop
@@ -214,6 +219,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/plasma/layout-templates/org.plasmacenter.taskbar/
 %{_datadir}/plasma/look-and-feel/org.plasmacenter.dark/
 %{_datadir}/plasma/look-and-feel/org.plasmacenter.light/
+%{_datadir}/plasma/plasmoids/org.plasmacenter.clipboard/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.notifications/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.quicksettings/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.startmenu/
@@ -222,6 +228,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/wallpapers/PlasmaCenter/
 %{_libdir}/qt6/plugins/org.kde.kdecoration3/org.plasmacenter.decoration.so
 %{_libdir}/qt6/plugins/plasma/applets/org.plasmacenter.tray.so
+%dir %{_libdir}/qt6/qml/org/plasmacenter
+%{_libdir}/qt6/qml/org/plasmacenter/clipboard/
 
 %files sharing -f plasmacenter_sharing.lang
 %license LICENSE
@@ -289,11 +297,18 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
-* Tue Dec 29 2026 Merlon - 0.1.0-16
+* Tue Dec 29 2026 Merlon - 0.1.0-18
 - New package: folders shared with other computers, from their menu and with sharectl
+
+* Tue Dec 29 2026 Merlon - 0.1.0-17
+- Pin Merlon Store instead of Discover
+
+* Tue Dec 29 2026 Merlon - 0.1.0-16
+- Clipboard in the taskbar: what is copied, clear it, and when it is cleared on its own
 
 * Tue Dec 29 2026 Merlon - 0.1.0-15
 - First boot assistant of MerlOS, in the merlos-setup package
+- Wallpaper Facets, with the logo
 
 * Mon Dec 28 2026 Merlon - 0.1.0-14
 - Nine more wallpapers, three of them also with the logo. Ribbons is the default one

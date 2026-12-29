@@ -1,0 +1,118 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@title"
+msgid "Clipboard"
+msgstr "Portapapeles"
+
+msgctxt "@action:inmenu"
+msgid "Clipboard Settings…"
+msgstr "Configurar el portapapeles…"
+
+msgctxt "@info what is in the clipboard"
+msgid "A password"
+msgstr "Una contraseña"
+
+msgctxt "@info what is in the clipboard"
+msgid "Files or links"
+msgstr "Archivos o enlaces"
+
+msgctxt "@info what is in the clipboard"
+msgid "An image"
+msgstr "Una imagen"
+
+msgctxt "@info what is in the clipboard"
+msgid "Text"
+msgstr "Texto"
+
+msgctxt "@info what is in the clipboard"
+msgid "Something of an application"
+msgstr "Algo de una aplicación"
+
+msgctxt "@info what is in the clipboard"
+msgid "It is empty"
+msgstr "Está vacío"
+
+msgctxt "@action:button"
+msgid "See the history"
+msgstr "Ver el historial"
+
+msgctxt "@label:listbox"
+msgid "Clear on its own"
+msgstr "Borrar automáticamente"
+
+msgctxt "@info"
+msgid "It is not cleared now: the monitor of Security is stopped."
+msgstr "Ahora no se borra: el monitor de Seguridad está parado."
+
+msgctxt "@action:button"
+msgid "Clear now"
+msgstr "Borrar ahora"
+
+msgctxt "@info"
+msgid "Text of %1 character"
+msgid_plural "Text of %1 characters"
+msgstr[0] "Texto de %1 carácter"
+msgstr[1] "Texto de %1 caracteres"
+
+msgctxt "@info"
+msgid "What you copy will be seen here"
+msgstr "Aquí se verá lo que copies"
+
+msgctxt "@info"
+msgid "A password is copied, and it is not shown"
+msgstr "Hay una contraseña copiada, y no se muestra"
+
+msgctxt "@info"
+msgid "It can only be seen in the application where it was copied"
+msgstr "Solo se puede ver en la aplicación donde se copió"
+
+msgctxt "@info width and height in pixels"
+msgid "Image of %1 × %2"
+msgstr "Imagen de %1 × %2"
+
+msgctxt "@info"
+msgid "%1 file or folder"
+msgid_plural "%1 files or folders"
+msgstr[0] "%1 archivo o carpeta"
+msgstr[1] "%1 archivos o carpetas"
+
+msgctxt "@info"
+msgid "%1 link"
+msgid_plural "%1 links"
+msgstr[0] "%1 enlace"
+msgstr[1] "%1 enlaces"
+
+msgctxt "@info files that are not shown"
+msgid "And %1 more"
+msgid_plural "And %1 more"
+msgstr[0] "Y %1 más"
+msgstr[1] "Y %1 más"
+
+msgctxt "@item:inlistbox when the clipboard is cleared"
+msgid "Never"
+msgstr "Nunca"
+
+msgctxt "@item:inlistbox time until the clipboard is cleared"
+msgid "%1 hour"
+msgid_plural "%1 hours"
+msgstr[0] "%1 hora"
+msgstr[1] "%1 horas"
+
+msgctxt "@item:inlistbox time until the clipboard is cleared"
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 minuto"
+msgstr[1] "%1 minutos"
+
+msgctxt "@item:inlistbox time until the clipboard is cleared"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 segundo"
+msgstr[1] "%1 segundos"

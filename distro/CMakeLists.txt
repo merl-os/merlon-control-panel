@@ -3,7 +3,7 @@
 install(DIRECTORY rootfs/usr/ DESTINATION . COMPONENT distro EXCLUDE_FROM_ALL)
 install(DIRECTORY rootfs/etc/ DESTINATION /etc COMPONENT distro EXCLUDE_FROM_ALL)
 # Pieces that several widgets use: a package cannot take them from another one.
-foreach(widget notifications quicksettings)
+foreach(widget clipboard notifications quicksettings)
     install(DIRECTORY widgets/ DESTINATION ${KDE_INSTALL_DATADIR}/plasma/plasmoids/org.plasmacenter.${widget}/contents/ui COMPONENT distro EXCLUDE_FROM_ALL)
 endforeach()
 
@@ -24,6 +24,7 @@ find_package(KDecoration3 6.4 QUIET)
 if(TARGET KDecoration3::KDecoration)
     add_subdirectory(decoration)
 endif()
+add_subdirectory(clipboard)
 add_subdirectory(setup)
 add_subdirectory(tray)
 add_subdirectory(sharing)

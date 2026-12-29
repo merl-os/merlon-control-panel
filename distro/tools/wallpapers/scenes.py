@@ -5,9 +5,12 @@ Those in LOGO also have a version with the logo.
 
 import math
 import random
+import tempfile
+from pathlib import Path
 
 import bpy
 from mathutils import Vector, noise
+from PIL import Image, ImageDraw, ImageFilter
 from shapely import affinity
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
@@ -250,7 +253,44 @@ def mosaic(dark, with_logo):
     return dict(exposure=0.15 if dark else -0.05)
 
 
-def facets(dark):
+def pressed_on(surface, eye, parts, reach=4):
+    """Presses the logo on a material made with painted(), as on paper: it is the edges that show it, and a little more light.
+
+    parts are (shape, height, colour, how much of it). It falls where it is seen from eye on the plane z = 0: that way it goes
+    whole from one sheet to another, with the folds and the shadows of each.
+    """
+    size = 4096
+    height, tints = Image.new("L", (size, size)), []
+    for shape, level, _, _ in parts:
+        outline = [((x / reach + 1) * size / 2, (1 - y / reach) * size / 2) for x, y in shape.buffer(0.002).exterior.coords]
+        ImageDraw.Draw(height).polygon(outline, fill=round(level * 255))
+        tints.append(Image.new("L", (size, size)))
+        for tint in tints:
+            ImageDraw.Draw(tint).polygon(outline, fill=255 if tint is tints[-1] else 0)
+    nodes = Nodes(surface)
+    x, y, z = nodes.separate(nodes.add("NewGeometry").outputs["Position"])
+    away = nodes.math("DIVIDE", eye.z, nodes.math("SUBTRACT", eye.z, z))
+    x, y = (nodes.math("ADD", start, nodes.math("MULTIPLY", nodes.math("SUBTRACT", value, start), away)) for value, start in ((x, eye.x), (y, eye.y)))
+    place = nodes.add("CombineXYZ", _0=nodes.linear(x, -reach, reach), _1=nodes.linear(y, -reach, reach)).outputs[0]
+
+    def drawn(picture):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "logo.png")
+            picture.save(path)
+            image = bpy.data.images.load(str(path))
+            image.colorspace_settings.name = "Non-Color"
+            image.pack()
+        return nodes.add("TexImage", {"image": image, "extension": "CLIP"}, Vector=place).outputs[0]
+
+    result = nodes.add("VertexColor", {"layer_name": "color"}).outputs[0]
+    soft = [tint.filter(ImageFilter.GaussianBlur(2)) for tint in tints]
+    for mask, (_, _, tone, amount) in zip(nodes.add("SeparateColor", _0=drawn(Image.merge("RGB", soft))).outputs, parts):
+        result = nodes.mix(nodes.math("MULTIPLY", mask, amount), result, tone)
+    nodes.set(nodes.principled, Base_Color=result)
+    nodes.bump(drawn(height.filter(ImageFilter.GaussianBlur(30))), 1.0, 0.08)
+
+
+def facets(dark, with_logo):
     """Sheets of cut faces that open like a fan from below the screen."""
     reset()
     if dark:
@@ -259,6 +299,12 @@ def facets(dark):
         tones = [(0, "#0b56c8"), (0.3, "#2f97f0"), (0.55, "#9fd4ff"), (0.78, "#b9a5f6"), (1, "#ffa888")]
     surface = painted(0.42, Coat_Weight=0.25, Coat_Roughness=0.2)
     sheets, long, wide = 8, 26, 9
+    eye = Vector((0, -4, 34))
+    if with_logo:
+        parts = logo_parts(0.92, 0, 0.1, whole=True)
+        left, right, shared = ("#7fb8ff", "#3f8cff", "#cfe2ff") if dark else ("#7fdcff", "#3f86e6", "#ffffff")
+        looks = (0.7, left, 0.33), (0.4, right, 0.33), (1, shared, 0.22)
+        pressed_on(surface, eye, [(part[0], *look) for part, look in zip(parts, looks)])
     for k in range(sheets):
         chance = random.Random(k)
         vertices, faces = [], []
@@ -293,7 +339,7 @@ def facets(dark):
     else:
         world("#ffffff", "#cfe2fa", 0.7)
         sun((0.35, -0.7, -0.55), 2.8, "#fff0de", 5)
-    camera((0, -4, 34), (0, 0, 2), 58)
+    camera(eye, (0, 0, 2), 58)
     return dict(exposure=0.15 if dark else -0.05)
 
 
@@ -702,4 +748,4 @@ def plumage(dark):
 
 
 SCENES = {scene.__name__: scene for scene in (ribbons, layers, mosaic, facets, battlements, arches, blocks, emblem, plumage)}
-LOGO = {"ribbons", "layers", "mosaic"}
+LOGO = {"ribbons", "layers", "mosaic", "facets"}
