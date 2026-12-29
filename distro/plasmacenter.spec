@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -190,7 +190,7 @@ cp distro/icons/LICENSE fluentui-system-icons.txt
 DESTDIR=%{buildroot} cmake --install %{_vpath_builddir} --component distro
 %find_lang %{name}
 %find_lang plasmacenter_sharing
-for widget in clipboard notifications quicksettings startmenu tray; do
+for widget in clipboard notifications quicksettings showdesktop startmenu tray; do
   %find_lang plasma_applet_org.plasmacenter.${widget}
 done
 %find_lang plasma_shell_org.plasmacenter.desktop
@@ -222,6 +222,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/plasma/plasmoids/org.plasmacenter.clipboard/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.notifications/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.quicksettings/
+%{_datadir}/plasma/plasmoids/org.plasmacenter.showdesktop/
 %{_datadir}/plasma/plasmoids/org.plasmacenter.startmenu/
 %{_datadir}/plasma/shells/org.plasmacenter.desktop/
 %{_datadir}/wallpapers/Merlon*/
@@ -297,8 +298,11 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
-* Tue Dec 29 2026 Merlon - 0.1.0-18
+* Tue Dec 29 2026 Merlon - 0.1.0-19
 - New package: folders shared with other computers, from their menu and with sharectl
+
+* Tue Dec 29 2026 Merlon - 0.1.0-18
+- Button at the end of the taskbar that shows the desktop
 
 * Tue Dec 29 2026 Merlon - 0.1.0-17
 - Pin Merlon Store instead of Discover
