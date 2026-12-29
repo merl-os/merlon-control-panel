@@ -24,6 +24,8 @@ def domains(name):
         return ["merlos_setup"]
     if name.startswith("distro/tray/"):
         return ["plasma_applet_org.plasmacenter.tray"]
+    if name.startswith("distro/sharing/"):
+        return ["plasmacenter_sharing"]
     if name.startswith("distro/widgets/"):  # copied into both when installing
         return ["plasma_applet_org.plasmacenter.notifications", "plasma_applet_org.plasmacenter.quicksettings"]
     if found := re.match(rf"{rootfs}/(plasmoids|shells)/([^/]+)/", name):
@@ -38,7 +40,7 @@ def placeholders(text):
 used, wrong = {}, []
 sources = [file for folder in ("src", "distro") for file in sorted((root / folder).rglob("*")) if file.is_file()]
 for file in sources:
-    if file.suffix not in {".cpp", ".h", ".qml", ".js"}:
+    if file.suffix not in {".cpp", ".h", ".qml", ".js", ".rs"}:
         continue
     name, text = str(file.relative_to(root)), file.read_text()
     here = {(context, one, "") for context, one in plain.findall(text)} | set(plural.findall(text))

@@ -41,6 +41,12 @@ ecm_add_test(traytest.cpp
 )
 set_tests_properties(traytest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+ecm_add_test(sharingtest.cpp
+    TEST_NAME sharingtest
+    LINK_LIBRARIES plasmacenter_sharing plasmacenter_sharing_dialog KF6::I18n KF6::I18nQml Qt6::Test
+)
+set_tests_properties(sharingtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+
 ecm_add_test(clipboardtest.cpp ${CMAKE_SOURCE_DIR}/distro/clipboard/systemclipboard.cpp
     TEST_NAME clipboardtest
     LINK_LIBRARIES Qt6::Qml Qt6::Test KF6::GuiAddons
