@@ -24,6 +24,8 @@ class Taskbar : public QObject
     Q_PROPERTY(bool hasTray READ hasTray NOTIFY changed)
     /** None of them is behind the arrow. */
     Q_PROPERTY(bool showsAll READ showsAll WRITE setShowsAll NOTIFY changed)
+    /** The thin line after the clock that hides the windows. */
+    Q_PROPERTY(bool showsDesktopButton READ showsDesktopButton WRITE setShowsDesktopButton NOTIFY changed)
     Q_PROPERTY(bool isDefault READ isDefault NOTIFY changed)
 public:
     enum Size {
@@ -48,6 +50,8 @@ public:
     bool hasTray() const;
     bool showsAll() const;
     void setShowsAll(bool all);
+    bool showsDesktopButton() const;
+    void setShowsDesktopButton(bool shown);
     bool isDefault() const;
 
     /** Asks how it is now: it can also be changed from the taskbar itself. */
