@@ -17,7 +17,7 @@ QtObject {
         PlasmaExtras.MenuItem {}
     }
 
-    function show(item: Item, model: var, row: int, entry: var): void {
+    function show(item: Item, position: point, model: var, row: int, entry: var): void {
         shown?.destroy();
         const menu = menuComponent.createObject(item, {
             visualParent: item
@@ -55,6 +55,6 @@ QtObject {
                 });
             }
         }
-        menu.openRelative();
+        menu.open(position.x, position.y);
     }
 }
