@@ -15,7 +15,7 @@ podman run --rm -i --tmpfs /tmp:rw,size=1g -v "${ROOT}/build/rpm/RPMS:/rpms:ro,z
 set -euo pipefail
 . /etc/os-release && echo "${PRETTY_NAME}"
 mapfile -t rpms < <(find /rpms -name '*.rpm' ! -name '*-debug*')
-((${#rpms[@]} == 5)) || { echo "FAIL   expected five packages, got ${#rpms[@]}: scripts/dev.sh rpm" >&2; exit 1; }
+((${#rpms[@]} == 6)) || { echo "FAIL   expected six packages, got ${#rpms[@]}: scripts/dev.sh rpm" >&2; exit 1; }
 mapfile -t names < <(rpm -qp --nosignature --qf '%{NAME}\n' "${rpms[@]}")
 # Fedora servers fail now and then while they are being updated: retry the index download, not the tests.
 for _ in 1 2 3; do dnf makecache >/tmp/log 2>&1 && break || sleep 20; done
@@ -33,6 +33,15 @@ while read -r file; do
     echo "ok     loads ${file}"
   fi
 done < <(rpm -ql "${names[@]}" | grep -E '^/usr/(bin|libexec)/|\.so$')
+
+# Without -q, which stops reading as soon as it finds it: semodule would then fail for not being able to write the rest.
+if semodule --list-modules=full | grep '^200 plasmacenter_sharing ' >/dev/null; then
+  echo "ok     SELinux lets the sign-in speak to the service that shares the folders"
+else
+  echo "FAIL   the SELinux module is not installed"
+  grep -iE 'semodule|semanage|scriptlet' /tmp/log || true
+  failed=1
+fi
 
 export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/run QT_QPA_PLATFORM=offscreen
 mkdir -p "${HOME}" && mkdir -pm 700 "${XDG_RUNTIME_DIR}"

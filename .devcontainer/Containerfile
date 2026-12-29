@@ -21,5 +21,14 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         cascadia-mono-fonts kdecoration-devel rpm-build rpmlint fontpackages-filesystem \
     && dnf clean all
 
+# To share folders: its service, the module of the sign-in, and sharectl, in Rust with the crates of Fedora.
+# Those crates include their documentation when they are built, and the image leaves it out.
+RUN dnf install -y --setopt=install_weak_deps=False --setopt=tsflags= \
+        cargo clippy rustfmt \
+        rust-clap+default-devel rust-serde+default-devel rust-serde_json+default-devel rust-zbus5+default-devel \
+    && dnf install -y --setopt=install_weak_deps=False \
+        kf6-kio-devel libxcrypt-devel pam-devel samba-common-tools systemd-rpm-macros \
+    && dnf clean all
+
 WORKDIR /workspace
 CMD ["/bin/bash"]

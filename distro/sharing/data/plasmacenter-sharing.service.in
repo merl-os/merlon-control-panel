@@ -1,0 +1,34 @@
+# Keeps the shared folders open only for the accounts and the networks that were chosen. It starts when
+# somebody asks for it, and with the computer while there is some shared folder.
+[Unit]
+Description=Shared folders
+After=firewalld.service NetworkManager.service
+
+[Service]
+Type=dbus
+BusName=org.plasmacenter.Sharing
+ExecStart=@LIBEXEC@/plasmacenter-sharingd
+Restart=on-failure
+# Where pam_plasmacenter_sharing.so looks.
+RuntimeDirectory=plasmacenter-sharing
+RuntimeDirectoryPreserve=restart
+StateDirectory=plasmacenter-sharing
+StateDirectoryMode=0700
+LimitCORE=0
+# It only looks at the folders: what is inside is served by Samba, as the person who shares it.
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateNetwork=no
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
