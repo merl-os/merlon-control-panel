@@ -133,6 +133,28 @@ ColumnLayout {
             actionGlyph: "window_multiple"
             onClicked: Taskbar.chooseIcons()
         }
+        SettingRow {
+            Layout.fillWidth: true
+            visible: Taskbar.hasOwnIcons
+            text: i18nc("@option:check", "Show desktop button")
+            description: i18nc("@info", "The corner after the clock hides all the windows, and brings them back")
+            glyph: "desktop"
+
+            QQC2.Switch {
+                id: corner
+                objectName: "showsDesktopButton"
+                Accessible.name: i18nc("@option:check", "Show desktop button")
+                onToggled: Taskbar.showsDesktopButton = checked
+                Component.onCompleted: checked = Taskbar.showsDesktopButton
+
+                Connections {
+                    target: Taskbar
+                    function onChanged(): void {
+                        corner.checked = Taskbar.showsDesktopButton;
+                    }
+                }
+            }
+        }
         QQC2.Button {
             objectName: "reset"
             Layout.topMargin: 12
