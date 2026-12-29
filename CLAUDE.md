@@ -120,14 +120,17 @@ fails. For the folders and generators, see `distro/README.md`. Keep in mind:
 - The colour schemes and the Plasma style are written by `tools/theme.py`, and the icon themes by `icons/make.py`: do not edit them by hand.
 - KPackage does not follow links that leave the package: what both global themes share goes in a panel template
   (`layout-templates/org.plasmacenter.taskbar`).
-- The Start menu, the quick settings, the notifications and the show desktop button are plasmoids with texts of their own, translated in `po/es/plasma_applet_<id>.po`. The QML
-  pieces shared by the quick settings and the notifications are in `distro/widgets` and are copied when installing. In them:
+- The Start menu, the clipboard, the quick settings, the notifications and the show desktop button are plasmoids with texts of their own, translated in
+  `po/es/plasma_applet_<id>.po`. The QML pieces shared by the clipboard, the quick settings and the notifications are in `distro/widgets` and are copied when
+  installing. In them:
   - `Toasts.qml` (the floating notifications) is a singleton and does not have the translation domain of the plasmoid: anything used there needs `i18ndc()`.
   - KWin does not move a notification window until it is painted again; hence the `update()` after placing them.
   - In a separate `Component`, `prop: prop` refers to itself even if there is an `id` with that name.
   - A notification without a `desktop-entry` (that of plain `notify-send`) does not stay in the list: that is a Plasma setting, not a bug.
 - Do not use the `SortFilterProxyModel` of `QtQml.Models` with the models of the tray: it brings down `plasmashell` (Qt 6.12.1) when its settings are opened.
   Sorting and filtering are done in C++ (`traylist.cpp`, `trayfilter.cpp`).
+- The widget of the clipboard sees what is copied with `KSystemClipboard` (`distro/clipboard`): the clipboard of Qt, which is also that of
+  `org.kde.kquickcontrolsaddons`, is empty on Wayland while Plasma does not have the keyboard, and the history of Klipper leaves out images and passwords.
 - The tray (`distro/tray`) is that of Plasma with another interface: its C++ cannot be used from a QML-only plasmoid, so `plugin.cpp` asks the original
   factory for the object with our metadata, and Plasma looks for the QML in our resources. A Flatpak program, such as Steam, may give the path of an icon that
   only exists inside its sandbox: `TrayIcons` replaces it with that of the app.

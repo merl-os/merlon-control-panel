@@ -696,8 +696,16 @@ msgid "Size of the icons"
 msgstr "Tamaño de los iconos"
 
 msgctxt "@info"
-msgid "Those of the applications in the background, the network, the sound and the notifications"
-msgstr "Los de las aplicaciones en segundo plano, la red, el sonido y las notificaciones"
+msgid "Those of the applications in the background, the clipboard, the network, the sound and the notifications"
+msgstr "Los de las aplicaciones en segundo plano, el portapapeles, la red, el sonido y las notificaciones"
+
+msgctxt "@option:check"
+msgid "Show the clipboard"
+msgstr "Mostrar el portapapeles"
+
+msgctxt "@info"
+msgid "Whether something is copied, what it is, and when it is cleared"
+msgstr "Si hay algo copiado, qué es y cuándo se borra"
 
 msgctxt "@option:check"
 msgid "Show all the icons"

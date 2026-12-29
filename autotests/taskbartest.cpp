@@ -122,10 +122,11 @@ private Q_SLOTS:
             var tasks = widget("org.kde.plasma.icontasks", { iconSpacing: 1 });
             var tray = widget("org.plasmacenter.tray", {});
             var quick = widget("org.plasmacenter.quicksettings", {});
+            var board = widget("org.plasmacenter.clipboard", {});
             var clock = widget("org.kde.plasma.digitalclock", {});
             var other = bar(30, [clock]);
             var corner = widget("org.plasmacenter.showdesktop", {});
-            bars = [other, bar(52, [tasks, tray, quick, corner])];
+            bars = [other, bar(52, [tasks, tray, board, quick, corner])];
         )"_s);
     }
 
@@ -156,10 +157,11 @@ private Q_SLOTS:
         QCOMPARE(m_taskbar->spacing(), 1);
         QCOMPARE(m_taskbar->systemIconSize(), 20);
         QVERIFY(!m_taskbar->showsAll());
+        QVERIFY(m_taskbar->showsClipboard());
         QVERIFY(m_taskbar->showsDesktopButton());
         QVERIFY(m_taskbar->isDefault());
         // Asking does not write.
-        QCOMPARE(js(u"tasks.saved + tray.saved + quick.saved"_s).toInt(), 0);
+        QCOMPARE(js(u"tasks.saved + tray.saved + board.saved + quick.saved"_s).toInt(), 0);
     }
 
     void size_data()
@@ -209,6 +211,35 @@ private Q_SLOTS:
         QCOMPARE(js(u"tray.config.showAllItems"_s).toBool(), false);
     }
 
+    void clipboard()
+    {
+        const auto types = [this] {
+            return js(u"bars[1].widgets().map(w => w.type.split('.').pop()).join()"_s).toString();
+        };
+        js(u"tray.config.extraItems = 'org.kde.plasma.vault'"_s);
+
+        answered([this] { m_taskbar->setShowsClipboard(false); });
+        QVERIFY(!m_taskbar->showsClipboard());
+        QVERIFY(!m_taskbar->isDefault());
+        QCOMPARE(types(), u"icontasks,tray,quicksettings,showdesktop"_s);
+        // That of Plasma keeps the history.
+        QCOMPARE(js(u"tray.config.extraItems.join()"_s).toString(), u"org.kde.plasma.vault,org.kde.plasma.clipboard"_s);
+
+        // In its place, and as big as the others.
+        answered([this] { m_taskbar->setSystemIconSize(24); });
+        answered([this] { m_taskbar->setShowsClipboard(true); });
+        QVERIFY(m_taskbar->showsClipboard());
+        QCOMPARE(types(), u"icontasks,tray,clipboard,quicksettings,showdesktop"_s);
+        QCOMPARE(js(u"bars[1].widgets()[2].config.iconSize"_s).toInt(), 24);
+        QCOMPARE(js(u"tray.config.extraItems.join()"_s).toString(), u"org.kde.plasma.vault"_s);
+
+        // Not twice, nor in a bar that is not ours.
+        answered([this] { m_taskbar->reset(); });
+        QCOMPARE(types(), u"icontasks,tray,clipboard,quicksettings,showdesktop"_s);
+        QVERIFY(m_taskbar->isDefault());
+        QCOMPARE(js(u"other.widgets().length"_s).toInt(), 1);
+    }
+
     void desktopButton()
     {
         const auto types = [this] {
@@ -217,15 +248,15 @@ private Q_SLOTS:
         answered([this] { m_taskbar->setShowsDesktopButton(false); });
         QVERIFY(!m_taskbar->showsDesktopButton());
         QVERIFY(!m_taskbar->isDefault());
-        QCOMPARE(types(), u"icontasks,tray,quicksettings"_s);
+        QCOMPARE(types(), u"icontasks,tray,clipboard,quicksettings"_s);
 
         answered([this] { m_taskbar->setShowsDesktopButton(true); });
         QVERIFY(m_taskbar->showsDesktopButton());
-        QCOMPARE(types(), u"icontasks,tray,quicksettings,showdesktop"_s);
+        QCOMPARE(types(), u"icontasks,tray,clipboard,quicksettings,showdesktop"_s);
 
         // Not twice, nor in a bar that is not ours.
         answered([this] { m_taskbar->reset(); });
-        QCOMPARE(types(), u"icontasks,tray,quicksettings,showdesktop"_s);
+        QCOMPARE(types(), u"icontasks,tray,clipboard,quicksettings,showdesktop"_s);
         QVERIFY(m_taskbar->showsDesktopButton());
         QVERIFY(m_taskbar->isDefault());
         QCOMPARE(js(u"other.widgets().length"_s).toInt(), 1);
@@ -244,8 +275,9 @@ private Q_SLOTS:
         QVERIFY(m_taskbar->hasTray());
         QVERIFY(m_taskbar->showsAll());
         QVERIFY(!m_taskbar->hasOwnIcons());
-        // Restoring the defaults does not put our button in a bar of Plasma.
+        // Without the bar of the distribution there is nowhere to put ours.
         answered([this] { m_taskbar->reset(); });
+        QVERIFY(!m_taskbar->showsClipboard());
         QVERIFY(!m_taskbar->showsDesktopButton());
         QVERIFY(m_taskbar->isDefault());
     }

@@ -69,7 +69,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: Taskbar.hasOwnIcons
             text: i18nc("@label:listbox", "Size of the icons")
-            description: i18nc("@info", "Those of the applications in the background, the network, the sound and the notifications")
+            description: i18nc("@info", "Those of the applications in the background, the clipboard, the network, the sound and the notifications")
             glyph: "icons"
             value: Taskbar.systemIconSize
             choices: [
@@ -78,6 +78,28 @@ ColumnLayout {
                 { value: 24, text: i18nc("@item:inlistbox size", "Large") }
             ]
             onPicked: value => Taskbar.systemIconSize = value
+        }
+        SettingRow {
+            Layout.fillWidth: true
+            visible: Taskbar.hasOwnIcons
+            text: i18nc("@option:check", "Show the clipboard")
+            description: i18nc("@info", "Whether something is copied, what it is, and when it is cleared")
+            glyph: "clipboard"
+
+            QQC2.Switch {
+                id: clipboard
+                objectName: "showsClipboard"
+                Accessible.name: i18nc("@option:check", "Show the clipboard")
+                onToggled: Taskbar.showsClipboard = checked
+                Component.onCompleted: checked = Taskbar.showsClipboard
+
+                Connections {
+                    target: Taskbar
+                    function onChanged(): void {
+                        clipboard.checked = Taskbar.showsClipboard;
+                    }
+                }
+            }
         }
         SettingRow {
             Layout.fillWidth: true
