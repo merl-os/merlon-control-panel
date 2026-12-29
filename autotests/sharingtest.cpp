@@ -4,6 +4,8 @@
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
 #include <QCursor>
+#include <QDBusConnection>
+#include <QDBusContext>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
@@ -16,11 +18,42 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 
 #include <crypt.h>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
+
+/** Only pretends to be firewalld. It lives in another thread, because the service waits for its answers. */
+class FakeFirewall : public QObject, protected QDBusContext
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.fedoraproject.FirewallD1.zone")
+
+public:
+    QStringList open;
+
+public Q_SLOTS:
+    Q_SCRIPTABLE QString getZoneOfInterface(const QString &)
+    {
+        return u"home"_s;
+    }
+    Q_SCRIPTABLE QString addRichRule(const QString &zone, const QString &rule, int)
+    {
+        if (open.contains(rule)) {
+            sendErrorReply(u"org.fedoraproject.FirewallD1.Exception"_s, u"ALREADY_ENABLED: '%1' already in '%2'"_s.arg(rule, zone));
+        } else {
+            open << rule;
+        }
+        return zone;
+    }
+    Q_SCRIPTABLE QString removeRichRule(const QString &zone, const QString &rule)
+    {
+        open.removeAll(rule);
+        return zone;
+    }
+};
 
 /** The service with folders of its own, invented people, and programs that only take note of what they are asked. */
 class SharingTest : public QObject
@@ -34,6 +67,7 @@ class SharingTest : public QObject
     QStringList m_calls;
     QMap<QString, QByteArray> m_samba; ///< account → password; empty if it is disabled
     bool m_smbInUse = false;
+    QProcess m_bus;
 
     QString at(const QString &path) const
     {
@@ -99,6 +133,23 @@ class SharingTest : public QObject
     }
 
 private Q_SLOTS:
+    /** A system bus of its own: the firewall of the computer that runs it is never touched. */
+    void initTestCase()
+    {
+        qputenv("DBUS_SYSTEM_BUS_ADDRESS", "unix:path=/nonexistent");
+        if (const QString program = QStandardPaths::findExecutable(u"dbus-daemon"_s); !program.isEmpty()) {
+            m_bus.start(program, {u"--session"_s, u"--nofork"_s, u"--print-address"_s});
+            QVERIFY(m_bus.waitForReadyRead());
+            qputenv("DBUS_SYSTEM_BUS_ADDRESS", m_bus.readLine().trimmed());
+        }
+    }
+
+    void cleanupTestCase()
+    {
+        m_bus.kill();
+        m_bus.waitForFinished();
+    }
+
     void init()
     {
         // A home of the people of the test has to be where the data usually is.
@@ -412,6 +463,43 @@ private Q_SLOTS:
         QCOMPARE(sharing->allowNetwork({}, true), u"Router"_s);
         QCOMPARE(sharing->unshare(m_people.first(), at(u"home/ana/Fotos"_s)), QString());
         QCOMPARE(networks(*sharing), QStringList{u" connected"_s});
+    }
+
+    /** What somebody had opened already, for folders of their own, is not closed. */
+    void openingsOfOthersAreKept()
+    {
+        if (m_bus.state() != QProcess::Running) {
+            QSKIP("There is no dbus-daemon");
+        }
+        const Network home{.id = u"1"_s, .name = u"Casa"_s, .interface = u"wlan0"_s, .subnets = {u"192.168.1.0/24"_s}, .cable = false, .router = {}};
+        const QStringList ours = Firewall::rules(home, true);
+        QCOMPARE(ours.size(), 6);
+        FakeFirewall fake;
+        fake.open = {ours.first()};
+        QThread thread;
+        fake.moveToThread(&thread);
+        thread.start();
+        const auto stop = qScopeGuard([&thread] {
+            QDBusConnection::disconnectFromBus(u"firewall"_s);
+            thread.quit();
+            thread.wait();
+        });
+        auto bus = QDBusConnection::connectToBus(qEnvironmentVariable("DBUS_SYSTEM_BUS_ADDRESS"), u"firewall"_s);
+        QVERIFY(bus.registerObject(u"/org/fedoraproject/FirewallD1"_s, &fake, QDBusConnection::ExportScriptableSlots));
+        QVERIFY(bus.registerService(u"org.fedoraproject.FirewallD1"_s));
+
+        m_networks = {home};
+        auto sharing = service();
+        QCOMPARE(sharing->share(m_people.first(), at(u"home/ana/Fotos"_s), u"Fotos"_s, {}), QString());
+        QCOMPARE(fake.open, ours);
+        QCOMPARE(sharing->allowNetwork(u"1"_s, false), QString());
+        QCOMPARE(fake.open, QStringList{ours.first()});
+        QCOMPARE(sharing->allowNetwork(u"1"_s, true), QString());
+        sharing = service(); // it remembers which ones are its own
+        QVERIFY(sharing->apply());
+        QCOMPARE(fake.open, ours);
+        QCOMPARE(sharing->unshare(m_people.first(), at(u"home/ana/Fotos"_s)), QString());
+        QCOMPARE(fake.open, QStringList{ours.first()});
     }
 
     /** The first folder is shared before the router answers. */

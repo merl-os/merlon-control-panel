@@ -61,13 +61,14 @@ Kerberos will do without it: Fedora has [localkdc](https://www.mankier.com/7/loc
 - The whole personal folder, hidden folders and those of the system cannot be shared: writing in `~/.config` or `~/.ssh` is as good as having the account.
 - There are no guests: Windows 11 does not accept them either.
 - The firewall is only opened to the addresses of the networks that are allowed: at first, those that were connected when the first folder was shared. It is never
-  saved in firewalld; the service opens it again when the network changes or the firewall is reloaded.
+  saved in firewalld; the service opens it again when the network changes or the firewall is reloaded. What was already open is left alone.
 - NetworkManager says which networks there are: cables and Wi-Fi, but not VPNs, virtual machines or containers. A Wi-Fi is told by its connection. A cable nearly
   always uses the same one, at home and in a hotel, so it is also told by the hardware address of its router, which the kernel knows. Until the router answers, the
   network is not allowed. A new router has to be allowed again. It tells places apart, but does not stop somebody who pretends to be your router: they would
   still need an account and its password.
 - In SELinux, `samba_enable_home_dirs` is turned on for folders inside a home, and `samba_export_all_rw` for those of other drives. Only while they are shared.
-- If Samba was already in use, its `smb.conf`, its services and its accounts are left as they were, and only a line that includes ours is added. Otherwise the homes
+- If Samba was already in use, its `smb.conf` and its services are left as they were, and only a line that includes ours is added. The password of whoever
+  gets access to a folder of ours does become that of the system, also for the folders that were already shared: Samba only has one for each account. Otherwise the homes
   and the printers of the example configuration of Fedora are turned off, because they would be shared too.
 
 ## In an image

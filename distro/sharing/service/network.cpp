@@ -227,8 +227,11 @@ void Firewall::open(const QList<Network> &connected, const QStringList &allowed)
     for (const Opening &opening : std::as_const(wanted)) {
         if (!m_openings.contains(opening)) {
             const QDBusMessage reply = ask(s_firewall, s_firewallPath, s_firewall + ".zone"_L1, u"addRichRule"_s, {opening.zone, opening.rule, 0});
-            if (reply.type() == QDBusMessage::ErrorMessage && !reply.errorMessage().startsWith("ALREADY_ENABLED"_L1)) {
-                qWarning().noquote() << "The firewall does not open:" << opening.rule << reply.errorMessage();
+            if (reply.type() == QDBusMessage::ErrorMessage) {
+                // It may be open already, by somebody who shares other folders: it is not ours to close.
+                if (!reply.errorMessage().startsWith("ALREADY_ENABLED"_L1)) {
+                    qWarning().noquote() << "The firewall does not open:" << opening.rule << reply.errorMessage();
+                }
                 continue;
             }
         }
