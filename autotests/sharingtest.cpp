@@ -30,6 +30,7 @@ class SharingTest : public QObject
     std::unique_ptr<QTemporaryDir> m_folder;
     QList<Person> m_people;
     QList<Group> m_groups;
+    QList<Network> m_networks;
     QStringList m_calls;
     QMap<QString, QByteArray> m_samba; ///< account → password; empty if it is disabled
     bool m_smbInUse = false;
@@ -74,7 +75,9 @@ class SharingTest : public QObject
         const auto groups = [this](const QList<Person> &) {
             return m_groups;
         };
-        return std::make_unique<Sharing>(Places{at(u"state"_s), at(u"run"_s), at(u"samba"_s), at(u"shadow"_s), at(u"group"_s)}, run, people, groups);
+        return std::make_unique<Sharing>(Places{at(u"state"_s), at(u"run"_s), at(u"samba"_s), at(u"shadow"_s), at(u"group"_s)}, run, people, groups, [this] {
+            return m_networks;
+        });
     }
 
     QByteArray read(const QString &file) const
@@ -112,6 +115,7 @@ private Q_SLOTS:
                     {u"luis"_s, u"Luis"_s, 1001, 1001, at(u"home/luis"_s), hash("dos")},
                     {u"eva"_s, u"Eva"_s, 1002, 1002, at(u"home/eva"_s), {}}};
         m_groups = {{u"ana"_s, 1000, {u"ana"_s}}, {u"family"_s, 1100, {u"ana"_s, u"luis"_s}}, {u"wheel"_s, 10, {u"ana"_s}}};
+        m_networks.clear();
         m_calls.clear();
         m_samba.clear();
         m_smbInUse = false;
@@ -360,11 +364,65 @@ private Q_SLOTS:
         QCOMPARE(Firewall::subnet(u"2a02:9130:1:2:3:4:5:6"_s, 64), u"2a02:9130:1:2::/64"_s);
         QCOMPARE(Firewall::subnet(u"nothing"_s, 24), QString());
         QCOMPARE(Firewall::subnet(u"1.2.3.4"_s, 0), QString()); // it would be all of them
-        const Network network{u"id"_s, u"Casa"_s, u"eth0"_s, {u"192.168.1.0/24"_s}};
+        const Network network{.id = u"id"_s, .name = u"Casa"_s, .interface = u"eth0"_s, .subnets = {u"192.168.1.0/24"_s}, .cable = false, .router = {}};
         const QStringList rules = Firewall::rules(network, false);
         QCOMPARE(rules.size(), 3);
         QCOMPARE(rules.first(), uR"(rule family="ipv4" source address="192.168.1.0/24" port port="445" protocol="tcp" accept)"_s);
         QCOMPARE(Firewall::rules(network, true).size(), 6);
+    }
+
+    void routers()
+    {
+        QCOMPARE(Firewall::hardwareAddress(R"([{"dst":"192.168.1.1","lladdr":"AA:BB:CC:00:11:22","state":["REACHABLE"]}])"), u"aa:bb:cc:00:11:22"_s);
+        QCOMPARE(Firewall::hardwareAddress(R"([{"dst":"192.168.1.1","state":["FAILED"]}])"), QString());
+        QCOMPARE(Firewall::hardwareAddress("[]"), QString());
+        QCOMPARE(Firewall::hardwareAddress({}), QString());
+    }
+
+    /** The same cable in another place is another network. */
+    void networksAreAllowed()
+    {
+        const Network home{.id = u"1/aa"_s, .name = u"Cable"_s, .interface = u"eth0"_s, .subnets = {}, .cable = true, .router = u"aa"_s};
+        const Network hotel{.id = u"1/bb"_s, .name = u"Cable"_s, .interface = u"eth0"_s, .subnets = {}, .cable = true, .router = u"bb"_s};
+        const Network waiting{.id = {}, .name = u"Cable"_s, .interface = u"eth0"_s, .subnets = {}, .cable = true, .router = {}};
+        const auto networks = [](const Sharing &sharing) {
+            QStringList list;
+            for (const QJsonValue &network : QJsonDocument::fromJson(sharing.status())[u"networks"_s].toArray()) {
+                list << network[u"id"_s].toString() + (network[u"connected"_s].toBool() ? " connected"_L1 : ""_L1)
+                        + (network[u"allowed"_s].toBool() ? " allowed"_L1 : ""_L1);
+            }
+            return list;
+        };
+        m_networks = {home};
+        auto sharing = service();
+        QCOMPARE(networks(*sharing), QStringList{u"1/aa connected"_s});
+        QCOMPARE(sharing->share(m_people.first(), at(u"home/ana/Fotos"_s), u"Fotos"_s, {}), QString());
+        QCOMPARE(networks(*sharing), QStringList{u"1/aa connected allowed"_s});
+
+        m_networks = {hotel};
+        sharing = service(); // it is remembered
+        QCOMPARE(networks(*sharing), QStringList({u"1/bb connected"_s, u"1/aa allowed"_s}));
+        QCOMPARE(sharing->allowNetwork(u"3"_s, true), u"Network"_s);
+        QCOMPARE(sharing->allowNetwork(u"1/bb"_s, true), QString());
+        QCOMPARE(sharing->allowNetwork(u"1/aa"_s, false), QString()); // without being there
+        QCOMPARE(networks(*sharing), QStringList{u"1/bb connected allowed"_s});
+
+        m_networks = {waiting};
+        QCOMPARE(networks(*sharing), QStringList({u" connected"_s, u"1/bb allowed"_s}));
+        QCOMPARE(sharing->allowNetwork({}, true), u"Router"_s);
+        QCOMPARE(sharing->unshare(m_people.first(), at(u"home/ana/Fotos"_s)), QString());
+        QCOMPARE(networks(*sharing), QStringList{u" connected"_s});
+    }
+
+    /** The first folder is shared before the router answers. */
+    void networkWithoutAnswerIsNotAllowed()
+    {
+        m_networks = {{.id = {}, .name = u"Cable"_s, .interface = u"eth0"_s, .subnets = {}, .cable = true, .router = {}}};
+        const auto sharing = service();
+        QCOMPARE(sharing->share(m_people.first(), at(u"home/ana/Fotos"_s), u"Fotos"_s, {}), QString());
+        const QJsonValue network = QJsonDocument::fromJson(sharing->status())[u"networks"_s][0];
+        QVERIFY(network[u"connected"_s].toBool());
+        QVERIFY(!network[u"allowed"_s].toBool());
     }
 
     /** The real Samba understands what is written. */
@@ -453,7 +511,7 @@ private Q_SLOTS:
         sharing->receive(0, u"ana"_s, "uno");
         QJsonObject shared = info(fotos);
         shared[u"computer"_s] = u"merlos"_s;
-        shared[u"networks"_s] = QJsonArray{QJsonObject{{u"uuid"_s, u"1"_s}, {u"name"_s, u"Casa"_s}, {u"allowed"_s, true}}};
+        shared[u"networks"_s] = QJsonArray{QJsonObject{{u"id"_s, u"1"_s}, {u"name"_s, u"Casa"_s}, {u"allowed"_s, true}}};
         folder->setInfo(shared);
         QVERIFY(!item(u"accept"_s)->isEnabled()); // nothing to save
         QVERIFY(item(u"remove"_s)->isVisible());

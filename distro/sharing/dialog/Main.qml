@@ -250,10 +250,10 @@ QQC2.ApplicationWindow {
                                 objectName: "network"
                                 // Before sharing the first folder there is nothing to allow yet.
                                 visible: Folder.shared
-                                enabled: !Folder.busy
+                                enabled: !Folder.busy && network.modelData.id.length > 0
                                 checked: network.modelData.allowed
                                 Accessible.name: network.modelData.name
-                                onToggled: Folder.allowNetwork(network.modelData.uuid, checked)
+                                onToggled: Folder.allowNetwork(network.modelData.id, checked)
                             }
                         }
                     }

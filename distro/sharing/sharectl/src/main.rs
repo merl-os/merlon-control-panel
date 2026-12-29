@@ -30,36 +30,121 @@ fn command() -> Command {
             &[],
         ))
     };
+    let network_name = || {
+        Arg::new("network").help(i18nc(
+            "@info:shell",
+            "Its name, or the address of its router",
+            &[],
+        ))
+    };
     let flag = |id: &'static str, help| Arg::new(id).long(id).action(ArgAction::SetTrue).help(help);
     Command::new("sharectl")
         .version(env!("CARGO_PKG_VERSION"))
-        .about(i18nc("@info:shell", "Share folders with other computers, with the people of this one", &[]))
+        .about(i18nc(
+            "@info:shell",
+            "Share folders with other computers, with the people of this one",
+            &[],
+        ))
         .subcommand_required(true)
         .arg_required_else_help(true)
         .subcommands([
             Command::new("add")
-                .about(i18nc("@info:shell", "Share a folder; at first, only you can open it", &[]))
+                .about(i18nc(
+                    "@info:shell",
+                    "Share a folder; at first, only you can open it",
+                    &[],
+                ))
                 .arg(name())
-                .arg(Arg::new("folder").required(true).help(i18nc("@info:shell", "Folder to share", &[]))),
+                .arg(Arg::new("folder").required(true).help(i18nc(
+                    "@info:shell",
+                    "Folder to share",
+                    &[],
+                ))),
             Command::new("grant")
-                .about(i18nc("@info:shell", "Let a person, a @group or everyone open it", &[]))
+                .about(i18nc(
+                    "@info:shell",
+                    "Let a person, a @group or everyone open it",
+                    &[],
+                ))
                 .arg(name())
                 .arg(who())
-                .arg(flag("read", i18nc("@info:shell", "They can only view what is inside; it is so if nothing is said", &[])))
-                .arg(flag("write", i18nc("@info:shell", "They can also edit it", &[])).conflicts_with("read")),
+                .arg(flag(
+                    "read",
+                    i18nc(
+                        "@info:shell",
+                        "They can only view what is inside; it is so if nothing is said",
+                        &[],
+                    ),
+                ))
+                .arg(
+                    flag("write", i18nc("@info:shell", "They can also edit it", &[]))
+                        .conflicts_with("read"),
+                ),
             Command::new("revoke")
                 .about(i18nc("@info:shell", "Take their access back", &[]))
                 .arg(name())
                 .arg(who()),
-            Command::new("remove").about(i18nc("@info:shell", "Stop sharing a folder; its files stay", &[])).arg(name()),
+            Command::new("remove")
+                .about(i18nc(
+                    "@info:shell",
+                    "Stop sharing a folder; its files stay",
+                    &[],
+                ))
+                .arg(name()),
             Command::new("network")
-                .about(i18nc("@info:shell", "Whether the shared folders can be opened from the network that is connected now", &[]))
-                .arg(Arg::new("allowed").required(true).value_parser(["allow", "block"]).help(i18nc("@info:shell", "What to do with it", &[]))),
-            Command::new("list").about(i18nc("@info:shell", "The shared folders and who can open them", &[])),
-            Command::new("users").about(i18nc("@info:shell", "The people of this computer, and whether they can already sign in from others", &[])),
-            Command::new("sessions").about(i18nc("@info:shell", "Who has a shared folder open now", &[])),
-            Command::new("status").about(i18nc("@info:shell", "Whether everything that sharing needs is running", &[])),
-            Command::new("reload").about(i18nc("@info:shell", "Apply everything again, if something was changed by hand", &[])),
+                .about(i18nc(
+                    "@info:shell",
+                    "From which networks the shared folders can be opened",
+                    &[],
+                ))
+                .subcommand_required(true)
+                .arg_required_else_help(true)
+                .subcommands([
+                    Command::new("list").about(i18nc(
+                        "@info:shell",
+                        "The networks that are connected or allowed",
+                        &[],
+                    )),
+                    Command::new("allow")
+                        .about(i18nc(
+                            "@info:shell",
+                            "Allow a network that is connected now, or all of them",
+                            &[],
+                        ))
+                        .arg(network_name()),
+                    Command::new("block")
+                        .about(i18nc(
+                            "@info:shell",
+                            "Block a network, or those that are connected now",
+                            &[],
+                        ))
+                        .arg(network_name()),
+                ]),
+            Command::new("list").about(i18nc(
+                "@info:shell",
+                "The shared folders and who can open them",
+                &[],
+            )),
+            Command::new("users").about(i18nc(
+                "@info:shell",
+                "The people of this computer, and whether they can already sign in from others",
+                &[],
+            )),
+            Command::new("sessions").about(i18nc(
+                "@info:shell",
+                "Who has a shared folder open now",
+                &[],
+            )),
+            Command::new("status").about(i18nc(
+                "@info:shell",
+                "Whether everything that sharing needs is running",
+                &[],
+            )),
+            Command::new("reload").about(i18nc(
+                "@info:shell",
+                "Apply everything again, if something was changed by hand",
+                &[],
+            )),
         ])
 }
 
@@ -77,7 +162,10 @@ fn main() -> ExitCode {
 
 fn run(matches: &ArgMatches) -> Result<ExitCode, String> {
     let (command, arguments) = matches.subcommand().unwrap_or(("", matches));
-    if matches!(command, "add" | "grant" | "revoke" | "remove" | "network")
+    let changes_network = arguments
+        .subcommand_name()
+        .is_some_and(|what| what != "list");
+    if (matches!(command, "add" | "grant" | "revoke" | "remove") || changes_network)
         && std::fs::metadata("/proc/self").is_ok_and(|own| own.uid() == 0)
     {
         // It would not be known whose they are.
@@ -89,12 +177,23 @@ fn run(matches: &ArgMatches) -> Result<ExitCode, String> {
         "users" => users(&service.info("/")?),
         "sessions" => sessions(&service.ask("Sessions")?),
         "status" => return Ok(status(&service.ask("Status")?)),
-        "network" => network(
-            &service,
-            arguments
-                .get_one::<String>("allowed")
-                .is_some_and(|what| what == "allow"),
-        )?,
+        "network" => {
+            let status = service.ask("Status")?;
+            let networks = status["networks"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or_default();
+            match arguments.subcommand() {
+                Some(("list", _)) | None => list_networks(networks),
+                Some((what, chosen)) => {
+                    let allow = what == "allow";
+                    let named = chosen.get_one::<String>("network").map(String::as_str);
+                    for id in networks_to_change(networks, named, allow)? {
+                        service.allow_network(&id, allow)?;
+                    }
+                }
+            }
+        }
         "reload" => service.reload()?,
         _ => change(&service, command, arguments)?,
     }
@@ -155,26 +254,54 @@ fn change(service: &Service, command: &str, arguments: &ArgMatches) -> Result<()
     }
 }
 
-fn network(service: &Service, allow: bool) -> Result<(), String> {
-    let status = service.ask("Status")?;
-    let networks = status["networks"]
-        .as_array()
-        .map(Vec::as_slice)
-        .unwrap_or_default();
-    if networks.is_empty() {
+/// The ids of the networks to allow or block: the one that is named, by its name or by its router, or those connected now.
+fn networks_to_change(
+    networks: &[Value],
+    named: Option<&str>,
+    allow: bool,
+) -> Result<Vec<String>, String> {
+    let connected = |network: &&Value| network["connected"] == true;
+    let chosen: Vec<&Value> = match named {
+        None => networks.iter().filter(connected).collect(),
+        Some(named) => {
+            let is = |value: &Value| {
+                !named.is_empty() && text(value).to_lowercase() == named.to_lowercase()
+            };
+            let of_router: Vec<&Value> = networks.iter().filter(|one| is(&one["router"])).collect();
+            let found = if of_router.is_empty() {
+                networks.iter().filter(|one| is(&one["name"])).collect()
+            } else {
+                of_router.clone()
+            };
+            if found.is_empty() {
+                return Err(i18nc(
+                    "@info:shell",
+                    "There is no network called “%1” that is connected or allowed.",
+                    &[named],
+                ));
+            }
+            if of_router.is_empty() && found.len() > 1 {
+                return Err(i18nc(
+                    "@info:shell",
+                    "There are several networks called “%1”. Say which one with the address of its router, from “sharectl network list”.",
+                    &[named],
+                ));
+            }
+            found
+        }
+    };
+    if chosen.is_empty() {
         return Err(i18nc(
             "@info:shell",
             "This computer is not connected to any network now.",
             &[],
         ));
     }
-    for network in networks
-        .iter()
+    Ok(chosen
+        .into_iter()
         .filter(|network| network["allowed"] != allow)
-    {
-        service.allow_network(&text(&network["uuid"]), allow)?;
-    }
-    Ok(())
+        .map(|network| text(&network["id"]))
+        .collect())
 }
 
 /// How it is written in the service.
@@ -361,6 +488,47 @@ fn sessions(sessions: &Value) {
     print!("{}", table(&rows));
 }
 
+fn list_networks(networks: &[Value]) {
+    if networks.is_empty() {
+        println!(
+            "{}",
+            i18nc(
+                "@info:shell",
+                "This computer is not connected to any network now, and none is allowed.",
+                &[]
+            )
+        );
+        return;
+    }
+    let mut rows = vec![vec![
+        i18nc("@title:column", "NETWORK", &[]),
+        i18nc("@title:column", "TYPE", &[]),
+        i18nc("@title:column", "ROUTER", &[]),
+        i18nc("@title:column", "CONNECTED", &[]),
+        i18nc("@title:column", "ALLOWED", &[]),
+    ]];
+    for network in networks {
+        let cable = network["cable"] == true;
+        let router = text(&network["router"]);
+        rows.push(vec![
+            text(&network["name"]),
+            if cable {
+                i18nc("@item type of network", "cable", &[])
+            } else {
+                i18nc("@item type of network", "Wi-Fi", &[])
+            },
+            if router.is_empty() {
+                "-".to_owned()
+            } else {
+                router
+            },
+            yes_or_no(&network["connected"]),
+            yes_or_no(&network["allowed"]),
+        ]);
+    }
+    print!("{}", table(&rows));
+}
+
 fn status(status: &Value) -> ExitCode {
     let shares = status["shares"].as_u64().unwrap_or(0);
     println!(
@@ -391,7 +559,8 @@ fn status(status: &Value) -> ExitCode {
             &[&yes_or_no(&status["firewall"])]
         )
     );
-    for network in status["networks"].as_array().into_iter().flatten() {
+    let networks = status["networks"].as_array().into_iter().flatten();
+    for network in networks.filter(|network| network["connected"] == true) {
         let allowed = yes_or_no(&network["allowed"]);
         println!(
             "{}",
@@ -432,6 +601,8 @@ mod tests {
             "grant media @family --read",
             "grant media alberto --write",
             "network allow",
+            "network block Casa",
+            "network list",
             "list",
             "users",
             "sessions",
@@ -450,6 +621,8 @@ mod tests {
             "grant media",
             "grant media ana --read --write",
             "list media",
+            "network",
+            "network list Casa",
             "share",
         ] {
             assert!(
@@ -472,6 +645,27 @@ mod tests {
         assert!(granted(&media, "alberto", false, true).is_err());
         assert!(revoked(&media, "@family").unwrap().is_empty());
         assert!(revoked(&media, "ana").is_err());
+    }
+
+    #[test]
+    fn chooses_networks() {
+        let network = |id: &str, name: &str, router: &str, connected: bool, allowed: bool| serde_json::json!({"id": id, "name": name, "router": router, "connected": connected, "allowed": allowed});
+        let networks = [
+            network("1/aa", "Cable", "aa", true, false),
+            network("1/bb", "Cable", "bb", false, true),
+            network("2", "Casa", "", false, true),
+            network("3", "Oficina", "", true, true),
+        ];
+        let change = |named, allow| networks_to_change(&networks, named, allow);
+        assert_eq!(change(None, true).unwrap(), ["1/aa"]);
+        assert_eq!(change(None, false).unwrap(), ["3"]);
+        assert_eq!(change(Some("casa"), false).unwrap(), ["2"]);
+        assert!(change(Some("casa"), true).unwrap().is_empty());
+        assert!(change(Some("Cable"), false).is_err());
+        assert_eq!(change(Some("BB"), false).unwrap(), ["1/bb"]);
+        assert!(change(Some("Hotel"), false).is_err());
+        assert!(networks_to_change(&networks[1..3], None, true).is_err());
+        assert!(networks_to_change(&[], Some(""), true).is_err());
     }
 
     #[test]

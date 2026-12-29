@@ -14,7 +14,9 @@ sharectl list                               # the shared folders and who can ope
 sharectl users                              # the people, and whether they can already sign in from others
 sharectl sessions                           # who has one open now
 sharectl status                             # whether everything it needs is running
-sharectl network allow|block                # the network that is connected now
+sharectl network list                       # those that are connected or allowed
+sharectl network allow [Office]             # one that is connected now, or all of them
+sharectl network block [Office]             # also one where you are not now
 sharectl reload                             # apply everything again, if something was changed by hand
 ```
 
@@ -60,6 +62,10 @@ Kerberos will do without it: Fedora has [localkdc](https://www.mankier.com/7/loc
 - There are no guests: Windows 11 does not accept them either.
 - The firewall is only opened to the addresses of the networks that are allowed: at first, those that were connected when the first folder was shared. It is never
   saved in firewalld; the service opens it again when the network changes or the firewall is reloaded.
+- NetworkManager says which networks there are: cables and Wi-Fi, but not VPNs, virtual machines or containers. A Wi-Fi is told by its connection. A cable nearly
+  always uses the same one, at home and in a hotel, so it is also told by the hardware address of its router, which the kernel knows. Until the router answers, the
+  network is not allowed. A new router has to be allowed again. It tells places apart, but does not stop somebody who pretends to be your router: they would
+  still need an account and its password.
 - In SELinux, `samba_enable_home_dirs` is turned on for folders inside a home, and `samba_export_all_rw` for those of other drives. Only while they are shared.
 - If Samba was already in use, its `smb.conf`, its services and its accounts are left as they were, and only a line that includes ours is added. Otherwise the homes
   and the printers of the example configuration of Fedora are turned off, because they would be shared too.

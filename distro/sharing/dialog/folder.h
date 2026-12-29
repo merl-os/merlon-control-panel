@@ -30,7 +30,7 @@ class Folder : public QObject
     Q_PROPERTY(QVariantList people READ people NOTIFY changed)
     /** name and members of the groups of people. */
     Q_PROPERTY(QVariantList groups READ groups NOTIFY changed)
-    /** uuid, name and allowed. */
+    /** id, empty until its router answers, name and allowed. */
     Q_PROPERTY(QVariantList networks READ networks NOTIFY changed)
 
 public:
@@ -60,7 +60,7 @@ public:
     Q_INVOKABLE QString nameProblem(const QString &name) const;
     Q_INVOKABLE void share(const QString &name, const QVariantMap &access);
     Q_INVOKABLE void unshare();
-    Q_INVOKABLE void allowNetwork(const QString &uuid, bool allowed);
+    Q_INVOKABLE void allowNetwork(const QString &id, bool allowed);
     Q_INVOKABLE void copy(const QString &text) const;
 
     /** For the tests. */

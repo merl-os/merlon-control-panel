@@ -40,7 +40,7 @@ int main(int argc, char **argv)
     umask(022);
     QCoreApplication app(argc, argv);
 
-    Sharing sharing({}, run, Accounts::people, Accounts::groups);
+    Sharing sharing({}, run, Accounts::people, Accounts::groups, Firewall::networks);
     auto bus = QDBusConnection::systemBus();
     if (!bus.registerObject(u"/org/plasmacenter/Sharing"_s, &sharing, QDBusConnection::ExportScriptableContents)
         || !bus.registerService(u"org.plasmacenter.Sharing"_s)) {

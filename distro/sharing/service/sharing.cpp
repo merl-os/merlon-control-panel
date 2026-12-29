@@ -105,12 +105,13 @@ QString configurationFile(const Places &places)
 }
 Q_DECLARE_METATYPE(Subject)
 
-Sharing::Sharing(const Places &places, Runner run, People people, Groups groups, QObject *parent)
+Sharing::Sharing(const Places &places, Runner run, People people, Groups groups, Networks networks, QObject *parent)
     : QObject(parent)
     , m_places(places)
     , m_run(run)
     , m_people(std::move(people))
     , m_groups(std::move(groups))
+    , m_connected(std::move(networks))
     , m_samba(run)
     , m_firewall(places.run + "/openings.json"_L1)
 {
@@ -133,7 +134,7 @@ Sharing::Sharing(const Places &places, Runner run, People people, Groups groups,
         Q_EMIT Changed();
     });
     connect(&m_firewall, &Firewall::changed, this, [this] {
-        m_firewall.open(m_shares.isEmpty() ? QStringList() : m_networks.keys());
+        applyNetworks();
         Q_EMIT Changed();
     });
 
@@ -176,7 +177,7 @@ void Sharing::load()
     }
     const QJsonObject networks = state[u"networks"_s].toObject();
     for (auto it = networks.begin(); it != networks.end(); ++it) {
-        m_networks[it.key()] = it.value().toString();
+        m_networks[it.key()] = AllowedNetwork{it.value()[u"name"_s].toString(), it.value()[u"cable"_s].toBool(), it.value()[u"router"_s].toString()};
     }
     const QJsonObject accounts = state[u"accounts"_s].toObject();
     for (auto it = accounts.begin(); it != accounts.end(); ++it) {
@@ -187,8 +188,8 @@ void Sharing::load()
 void Sharing::save() const
 {
     QJsonObject networks;
-    for (const auto &[uuid, name] : m_networks.asKeyValueRange()) {
-        networks[uuid] = name;
+    for (const auto &[id, network] : m_networks.asKeyValueRange()) {
+        networks[id] = QJsonObject{{u"name"_s, network.name}, {u"cable"_s, network.cable}, {u"router"_s, network.router}};
     }
     QJsonObject accounts;
     for (const auto &[name, account] : m_accounts.asKeyValueRange()) {
@@ -223,8 +224,13 @@ bool Sharing::apply()
     applySecurity();
     save();
     const bool running = applyServices(changed);
-    m_firewall.open(m_shares.isEmpty() ? QStringList() : m_networks.keys());
+    applyNetworks();
     return running;
+}
+
+void Sharing::applyNetworks()
+{
+    m_firewall.open(m_shares.isEmpty() ? QList<Network>() : m_connected(), m_networks.keys());
 }
 
 bool Sharing::applyConfiguration()
@@ -409,8 +415,10 @@ QString Sharing::share(const Person &person, const QString &path, const QString 
     if (m_shares.isEmpty()) {
         m_sambaWasInUse =
             run(u"systemctl"_s, {u"--quiet"_s, u"is-active"_s, u"smb.service"_s}) || run(u"systemctl"_s, {u"--quiet"_s, u"is-enabled"_s, u"smb.service"_s});
-        for (const Network &network : Firewall::networks()) {
-            m_networks[network.uuid] = network.name;
+        for (const Network &network : m_connected()) {
+            if (!network.id.isEmpty()) {
+                m_networks[network.id] = {network.name, network.cable, network.router};
+            }
         }
     }
     const auto old = std::ranges::find_if(m_shares, isThis);
@@ -456,22 +464,49 @@ QString Sharing::unshare(const Person &person, const QString &path)
     return {};
 }
 
-QString Sharing::allowNetwork(const QString &uuid, bool allowed)
+QString Sharing::allowNetwork(const QString &id, bool allowed)
 {
+    if (id.isEmpty()) {
+        return u"Router"_s;
+    }
     if (allowed) {
-        const QList<Network> networks = Firewall::networks();
-        const auto network = std::ranges::find(networks, uuid, &Network::uuid);
+        const QList<Network> networks = m_connected();
+        const auto network = std::ranges::find(networks, id, &Network::id);
         if (network == networks.end()) {
             return u"Network"_s;
         }
-        m_networks[uuid] = network->name;
+        m_networks[id] = {network->name, network->cable, network->router};
     } else {
-        m_networks.remove(uuid);
+        m_networks.remove(id);
     }
     save();
-    m_firewall.open(m_shares.isEmpty() ? QStringList() : m_networks.keys());
+    applyNetworks();
     Q_EMIT Changed();
     return {};
+}
+
+QJsonArray Sharing::networks(bool all) const
+{
+    QJsonArray list;
+    const auto add = [&list](const QString &id, const auto &network, bool connected, bool allowed) {
+        list << QJsonObject{{u"id"_s, id},
+                            {u"name"_s, network.name},
+                            {u"cable"_s, network.cable},
+                            {u"router"_s, network.router},
+                            {u"connected"_s, connected},
+                            {u"allowed"_s, allowed}};
+    };
+    const QList<Network> connected = m_connected();
+    for (const Network &network : connected) {
+        add(network.id, network, true, m_networks.contains(network.id));
+    }
+    for (const auto &[id, network] : m_networks.asKeyValueRange()) {
+        const bool isConnected = std::ranges::find(connected, id, &Network::id) != connected.end();
+        if (all && !isConnected) {
+            add(id, network, false, true);
+        }
+    }
+    return list;
 }
 
 QByteArray Sharing::info(const Person &person, const QString &path) const
@@ -503,12 +538,6 @@ QByteArray Sharing::info(const Person &person, const QString &path) const
             share = ::Shares::toJson({one}).first().toObject();
         }
     }
-    QJsonArray networks;
-    for (const Network &network : Firewall::networks()) {
-        // Before sharing the first one, the networks of now are those that will be allowed.
-        const bool allowed = m_shares.isEmpty() || m_networks.contains(network.uuid);
-        networks << QJsonObject{{u"uuid"_s, network.uuid}, {u"name"_s, network.name}, {u"allowed"_s, allowed}};
-    }
     const QString suggested = ::Shares::suggestedName(canonical, taken);
     return QJsonDocument(QJsonObject{{u"path"_s, canonical},
                                      {u"refusal"_s, ::Shares::refusal(canonical, homes)},
@@ -516,7 +545,7 @@ QByteArray Sharing::info(const Person &person, const QString &path) const
                                      {u"suggestedName"_s, suggested},
                                      {u"people"_s, people},
                                      {u"groups"_s, groups},
-                                     {u"networks"_s, networks},
+                                     {u"networks"_s, networks(false)},
                                      {u"computer"_s, QHostInfo::localHostName().section(u'.', 0, 0)}})
         .toJson(QJsonDocument::Compact);
 }
@@ -560,15 +589,11 @@ QByteArray Sharing::status() const
     const auto isActive = [this](const QString &unit) {
         return run(u"systemctl"_s, {u"--quiet"_s, u"is-active"_s, unit});
     };
-    QJsonArray networks;
-    for (const Network &network : Firewall::networks()) {
-        networks << QJsonObject{{u"uuid"_s, network.uuid}, {u"name"_s, network.name}, {u"allowed"_s, m_networks.contains(network.uuid)}};
-    }
     return QJsonDocument(QJsonObject{{u"shares"_s, m_shares.size()},
                                      {u"samba"_s, isActive(u"smb.service"_s)},
                                      {u"discovery"_s, isActive(u"wsdd.service"_s)},
                                      {u"firewall"_s, isActive(u"firewalld.service"_s)},
-                                     {u"networks"_s, networks},
+                                     {u"networks"_s, networks(true)},
                                      {u"computer"_s, QHostInfo::localHostName().section(u'.', 0, 0)}})
         .toJson(QJsonDocument::Compact);
 }
@@ -787,14 +812,14 @@ void Sharing::Unshare(const QString &path)
     }
 }
 
-void Sharing::AllowNetwork(const QString &uuid, bool allowed)
+void Sharing::AllowNetwork(const QString &id, bool allowed)
 {
     const auto person = caller();
     if (!person) {
         return;
     }
     const auto action = [=, this] {
-        return allowNetwork(uuid, allowed);
+        return allowNetwork(id, allowed);
     };
     const bool shares = std::ranges::find(m_shares, person->name, &SharedFolder::owner) != m_shares.end();
     if (allowed || !shares) {

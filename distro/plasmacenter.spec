@@ -92,6 +92,7 @@ Summary:        Folders shared with other computers, with the accounts of this o
 # Those of the crates inside sharectl are in sharectl-crates.txt.
 License:        %{project_license} AND MIT AND Unicode-3.0
 Requires:       firewalld
+Requires:       iproute
 Requires:       kf6-kirigami
 Requires:       kf6-qqc2-desktop-style
 Requires:       pam

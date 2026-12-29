@@ -87,13 +87,13 @@ impl Service {
         self.call("Unshare", &(path,)).map(drop)
     }
 
-    pub fn allow_network(&self, uuid: &str, allowed: bool) -> Result<(), String> {
+    pub fn allow_network(&self, id: &str, allowed: bool) -> Result<(), String> {
         let _agent = if allowed {
             TerminalAgent::start()
         } else {
             None
         };
-        self.call("AllowNetwork", &(uuid, allowed)).map(drop)
+        self.call("AllowNetwork", &(id, allowed)).map(drop)
     }
 
     pub fn reload(&self) -> Result<(), String> {
@@ -172,6 +172,16 @@ pub fn explain(code: &str) -> String {
         "Samba" => i18nc(
             "@info:shell",
             "The service that shares the folders, smb.service, does not start.",
+            &[],
+        ),
+        "Network" => i18nc(
+            "@info:shell",
+            "This computer is no longer connected to that network.",
+            &[],
+        ),
+        "Router" => i18nc(
+            "@info:shell",
+            "The router of that network does not answer yet, so it cannot be told from others. Try again in a moment.",
             &[],
         ),
         "Caller" => i18nc(

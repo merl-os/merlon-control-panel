@@ -39,7 +39,8 @@ class Sharing : public QObject, protected QDBusContext
 public:
     using People = std::function<QList<Person>()>;
     using Groups = std::function<QList<Group>(const QList<Person> &people)>;
-    Sharing(const Places &places, Runner run, People people, Groups groups, QObject *parent = nullptr);
+    using Networks = std::function<QList<Network>()>;
+    Sharing(const Places &places, Runner run, People people, Groups groups, Networks networks, QObject *parent = nullptr);
 
     /** Whether it has to stay, or can end until it is needed again. */
     bool isNeeded() const;
@@ -52,7 +53,7 @@ public:
     // What the calls do, once it is known who asks and that they may. They return the code of an error.
     QString share(const Person &person, const QString &path, const QString &name, const QMap<QString, QString> &access);
     QString unshare(const Person &person, const QString &path);
-    QString allowNetwork(const QString &uuid, bool allowed);
+    QString allowNetwork(const QString &id, bool allowed);
     QByteArray info(const Person &person, const QString &path) const;
     /** @p person: whose, or nobody for those of everyone. */
     QByteArray list(const std::optional<Person> &person) const;
@@ -83,7 +84,7 @@ public Q_SLOTS:
     /** @p access: account, "@group", or "*" for all → "read" or "write". */
     Q_SCRIPTABLE void Share(const QString &path, const QString &name, const QMap<QString, QString> &access);
     Q_SCRIPTABLE void Unshare(const QString &path);
-    Q_SCRIPTABLE void AllowNetwork(const QString &uuid, bool allowed);
+    Q_SCRIPTABLE void AllowNetwork(const QString &id, bool allowed);
 
 Q_SIGNALS:
     Q_SCRIPTABLE void Changed();
@@ -93,6 +94,11 @@ private:
         QString fingerprint; ///< of the password that Samba has; empty if it has none that is any use
         bool adopted = false; ///< it was in Samba before
     };
+    struct AllowedNetwork {
+        QString name;
+        bool cable = false;
+        QString router;
+    };
 
     bool isAlone() const;
     void load();
@@ -101,6 +107,9 @@ private:
     void applyAccounts(const QList<Person> &people);
     void applySecurity();
     bool applyServices(bool changed);
+    void applyNetworks();
+    /** Those that are connected, and also those that are only allowed if @p all. */
+    QJsonArray networks(bool all) const;
     void watchPasswords();
     void listen();
     void read(QLocalSocket *socket, uint uid);
@@ -119,6 +128,7 @@ private:
     const Runner m_run;
     const People m_people;
     const Groups m_groups;
+    const Networks m_connected;
     const SambaPasswords m_samba;
     Firewall m_firewall;
     QLocalServer m_server;
@@ -127,7 +137,7 @@ private:
 
     QList<SharedFolder> m_shares;
     QMap<QString, Account> m_accounts;
-    QMap<QString, QString> m_networks; ///< uuid → name
+    QMap<QString, AllowedNetwork> m_networks; ///< by their id
     /** Samba was already in use when the first folder was shared: its configuration and its services are left alone. */
     bool m_sambaWasInUse = false;
     QStringList m_booleans; ///< of SELinux, that have been turned on here

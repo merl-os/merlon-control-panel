@@ -48,6 +48,9 @@ QString explain(const QString &code)
     if (code == "Network"_L1) {
         return i18nc("@info", "This computer is no longer connected to that network.");
     }
+    if (code == "Router"_L1) {
+        return i18nc("@info", "The router of that network does not answer yet, so it cannot be told from others. Try again in a moment.");
+    }
     return i18nc("@info", "The folder could not be shared: %1", code);
 }
 }
@@ -243,9 +246,9 @@ void Folder::unshare()
     ask(u"Unshare"_s, {s_path}, &Folder::removed);
 }
 
-void Folder::allowNetwork(const QString &uuid, bool allowed)
+void Folder::allowNetwork(const QString &id, bool allowed)
 {
-    ask(u"AllowNetwork"_s, {uuid, allowed}, nullptr);
+    ask(u"AllowNetwork"_s, {id, allowed}, nullptr);
 }
 
 void Folder::copy(const QString &text) const

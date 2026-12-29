@@ -80,6 +80,10 @@ msgid "The path of this folder has characters that cannot be shared: %, \", \\ o
 msgstr "La ruta de esta carpeta tiene caracteres que no se pueden compartir: %, \", \\ o un espacio al final. Cámbiale antes el nombre."
 
 msgctxt "@info"
+msgid "The router of that network does not answer yet, so it cannot be told from others. Try again in a moment."
+msgstr "El router de esa red todavía no responde, así que no se puede distinguir de otras. Vuelve a intentarlo dentro de un momento."
+
+msgctxt "@info"
 msgid "The service that shares the folders does not answer: %1"
 msgstr "El servicio que comparte las carpetas no responde: %1"
 
@@ -120,8 +124,16 @@ msgid "A person, a @group, or everyone"
 msgstr "Una persona, un @grupo o everyone (todos)"
 
 msgctxt "@info:shell"
+msgid "Allow a network that is connected now, or all of them"
+msgstr "Permitir una red que esté conectada ahora, o todas ellas"
+
+msgctxt "@info:shell"
 msgid "Apply everything again, if something was changed by hand"
 msgstr "Aplicar todo otra vez, por si se ha cambiado algo a mano"
+
+msgctxt "@info:shell"
+msgid "Block a network, or those that are connected now"
+msgstr "Bloquear una red, o las que estén conectadas ahora"
 
 msgctxt "@info:shell"
 msgid "Can be opened from the network “%1”: %2"
@@ -132,12 +144,20 @@ msgid "Folder to share"
 msgstr "Carpeta que se comparte"
 
 msgctxt "@info:shell"
+msgid "From which networks the shared folders can be opened"
+msgstr "Desde qué redes se pueden abrir las carpetas compartidas"
+
+msgctxt "@info:shell"
 msgid "Hidden folders cannot be shared: they are where apps keep passwords and settings."
 msgstr "Las carpetas ocultas no se pueden compartir: ahí guardan las aplicaciones contraseñas y ajustes."
 
 msgctxt "@info:shell"
 msgid "It is already shared, as “%1”."
 msgstr "Ya está compartida, como «%1»."
+
+msgctxt "@info:shell"
+msgid "Its name, or the address of its router"
+msgstr "Su nombre, o la dirección de su router"
 
 msgctxt "@info:shell"
 msgid "Let a person, a @group or everyone open it"
@@ -200,12 +220,20 @@ msgid "The folders of the system cannot be shared, only those of the people and 
 msgstr "Las carpetas del sistema no se pueden compartir, solo las de las personas y las de otras unidades."
 
 msgctxt "@info:shell"
+msgid "The networks that are connected or allowed"
+msgstr "Las redes que están conectadas o permitidas"
+
+msgctxt "@info:shell"
 msgid "The path of the folder has characters that cannot be shared."
 msgstr "La ruta de la carpeta tiene caracteres que no se pueden compartir."
 
 msgctxt "@info:shell"
 msgid "The people of this computer, and whether they can already sign in from others"
 msgstr "Las personas de este equipo, y si ya pueden entrar desde otros"
+
+msgctxt "@info:shell"
+msgid "The router of that network does not answer yet, so it cannot be told from others. Try again in a moment."
+msgstr "El router de esa red todavía no responde, así que no se puede distinguir de otras. Vuelve a intentarlo dentro de un momento."
 
 msgctxt "@info:shell"
 msgid "The service that shares the folders, smb.service, does not start."
@@ -220,8 +248,16 @@ msgid "There are no shared folders."
 msgstr "No hay carpetas compartidas."
 
 msgctxt "@info:shell"
+msgid "There are several networks called “%1”. Say which one with the address of its router, from “sharectl network list”."
+msgstr "Hay varias redes que se llaman «%1». Di cuál con la dirección de su router, que sale en «sharectl network list»."
+
+msgctxt "@info:shell"
 msgid "There is already another shared folder with that name."
 msgstr "Ya hay otra carpeta compartida con ese nombre."
+
+msgctxt "@info:shell"
+msgid "There is no network called “%1” that is connected or allowed."
+msgstr "No hay ninguna red conectada o permitida que se llame «%1»."
 
 msgctxt "@info:shell"
 msgid "There is no such folder, or you cannot open it."
@@ -240,20 +276,20 @@ msgid "They can only view what is inside; it is so if nothing is said"
 msgstr "Solo pueden ver lo que hay dentro; es así si no se dice nada"
 
 msgctxt "@info:shell"
+msgid "This computer is no longer connected to that network."
+msgstr "Este equipo ya no está conectado a esa red."
+
+msgctxt "@info:shell"
+msgid "This computer is not connected to any network now, and none is allowed."
+msgstr "Este equipo no está conectado ahora a ninguna red, y no hay ninguna permitida."
+
+msgctxt "@info:shell"
 msgid "This computer is not connected to any network now."
 msgstr "Este equipo no está conectado ahora a ninguna red."
 
 msgctxt "@info:shell"
-msgid "What to do with it"
-msgstr "Qué hacer con ella"
-
-msgctxt "@info:shell"
 msgid "Whether everything that sharing needs is running"
 msgstr "Si está en marcha todo lo que hace falta para compartir"
-
-msgctxt "@info:shell"
-msgid "Whether the shared folders can be opened from the network that is connected now"
-msgstr "Si las carpetas compartidas se pueden abrir desde la red a la que está conectado ahora el equipo"
 
 msgctxt "@info:shell"
 msgid "Who has a shared folder open now"
@@ -286,6 +322,14 @@ msgstr "Sin compartir"
 msgctxt "@info:status"
 msgid "Shared"
 msgstr "Compartida"
+
+msgctxt "@item type of network"
+msgid "Wi-Fi"
+msgstr "wifi"
+
+msgctxt "@item type of network"
+msgid "cable"
+msgstr "cable"
 
 msgctxt "@item:inlistbox access"
 msgid "Can view"
@@ -376,8 +420,16 @@ msgid "ACCESS"
 msgstr "ACCESO"
 
 msgctxt "@title:column"
+msgid "ALLOWED"
+msgstr "PERMITIDA"
+
+msgctxt "@title:column"
 msgid "COMPUTER"
 msgstr "EQUIPO"
+
+msgctxt "@title:column"
+msgid "CONNECTED"
+msgstr "CONECTADA"
 
 msgctxt "@title:column"
 msgid "FOLDER"
@@ -396,12 +448,24 @@ msgid "NAME"
 msgstr "NOMBRE"
 
 msgctxt "@title:column"
+msgid "NETWORK"
+msgstr "RED"
+
+msgctxt "@title:column"
 msgid "PASSWORD"
 msgstr "CONTRASEÑA"
 
 msgctxt "@title:column"
+msgid "ROUTER"
+msgstr "ROUTER"
+
+msgctxt "@title:column"
 msgid "SINCE"
 msgstr "DESDE"
+
+msgctxt "@title:column"
+msgid "TYPE"
+msgstr "TIPO"
 
 msgctxt "@title:column"
 msgid "USER"

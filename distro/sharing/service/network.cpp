@@ -10,6 +10,8 @@
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QProcess>
+#include <QThread>
 
 using namespace Qt::StringLiterals;
 
@@ -33,6 +35,41 @@ QVariant get(const QString &path, const QString &interface, const QString &name)
     const QDBusMessage reply = ask(s_manager, path, s_properties, u"Get"_s, {interface.isEmpty() ? QString(s_manager) : s_manager + u'.' + interface, name});
     return reply.type() == QDBusMessage::ReplyMessage ? reply.arguments().value(0).value<QDBusVariant>().variant() : QVariant();
 }
+
+QByteArray ip(const QStringList &arguments)
+{
+    QProcess program;
+    program.setStandardErrorFile(QProcess::nullDevice());
+    program.start(u"ip"_s, arguments);
+    return program.waitForFinished(2000) ? program.readAllStandardOutput() : QByteArray();
+}
+
+/** The hardware address of a router. The system nearly always knows it already, because everything goes through there. */
+QString routerAt(const QString &gateway, const QString &interface)
+{
+    for (int attempt = 0; attempt < 5; ++attempt) {
+        const QString address = Firewall::hardwareAddress(ip({u"-json"_s, u"neigh"_s, u"show"_s, u"to"_s, gateway, u"dev"_s, interface}));
+        if (!address.isEmpty()) {
+            return address;
+        }
+        if (attempt == 0) {
+            // The kernel asks for it, without sending anything to the router that a firewall would have to allow.
+            ip({u"neigh"_s, u"replace"_s, gateway, u"dev"_s, interface, u"use"_s});
+        }
+        QThread::msleep(100);
+    }
+    return {};
+}
+}
+
+QString Firewall::hardwareAddress(const QByteArray &neighbours)
+{
+    for (const QJsonValue &neighbour : QJsonDocument::fromJson(neighbours).array()) {
+        if (const QString address = neighbour[u"lladdr"_s].toString(); !address.isEmpty()) {
+            return address.toLower();
+        }
+    }
+    return {};
 }
 
 Firewall::Firewall(const QString &file, QObject *parent)
@@ -50,13 +87,16 @@ Firewall::Firewall(const QString &file, QObject *parent)
     m_settle.setSingleShot(true);
     m_settle.setInterval(700);
     connect(&m_settle, &QTimer::timeout, this, &Firewall::changed);
+    m_retry.setSingleShot(true);
+    connect(&m_retry, &QTimer::timeout, this, &Firewall::changed);
     auto bus = QDBusConnection::systemBus();
     // Any active connection: also the addresses, which arrive later.
     bus.connect(s_manager, u"/org/freedesktop/NetworkManager"_s, s_manager, u"StateChanged"_s, &m_settle, SLOT(start()));
     bus.connect(s_manager, u"/org/freedesktop/NetworkManager"_s, s_properties, u"PropertiesChanged"_s, &m_settle, SLOT(start()));
     bus.connect(s_manager, {}, "org.freedesktop.NetworkManager.Connection.Active"_L1, u"StateChanged"_s, &m_settle, SLOT(start()));
-    for (const auto &config : {u"IP4Config"_s, u"IP6Config"_s}) {
-        bus.connect(s_manager, {}, s_properties, u"PropertiesChanged"_s, {s_manager + u'.' + config}, {}, &m_settle, SLOT(start()));
+    // For a few seconds without a cable, it says that it is the same connection: it may have been plugged in elsewhere.
+    for (const auto &changing : {u"IP4Config"_s, u"IP6Config"_s, u"Device.Wired"_s}) {
+        bus.connect(s_manager, {}, s_properties, u"PropertiesChanged"_s, {s_manager + u'.' + changing}, {}, &m_settle, SLOT(start()));
     }
     bus.connect(s_firewall, s_firewallPath, s_firewall, u"Reloaded"_s, this, SLOT(forget()));
     auto *watcher = new QDBusServiceWatcher(s_firewall, bus, QDBusServiceWatcher::WatchForRegistration, this);
@@ -92,7 +132,11 @@ QList<Network> Firewall::networks()
         if (!physical.contains(value(u"Type"_s).toString())) {
             continue;
         }
-        Network network{value(u"Uuid"_s).toString(), value(u"Id"_s).toString(), {}, {}};
+        const QString uuid = value(u"Uuid"_s).toString();
+        Network network;
+        network.name = value(u"Id"_s).toString();
+        network.cable = value(u"Type"_s).toString() != "802-11-wireless"_L1;
+        QString gateway;
         const auto devices = qdbus_cast<QList<QDBusObjectPath>>(value(u"Devices"_s));
         if (!devices.isEmpty()) {
             network.interface = get(devices.first().path(), u"Device"_s, u"Interface"_s).toString();
@@ -102,6 +146,9 @@ QList<Network> Firewall::networks()
             if (path.size() < 2) {
                 continue;
             }
+            if (gateway.isEmpty()) {
+                gateway = get(path, config, u"Gateway"_s).toString();
+            }
             for (const QVariantMap &address : qdbus_cast<QList<QVariantMap>>(get(path, config, u"AddressData"_s))) {
                 const QString range = subnet(address[u"address"_s].toString(), address[u"prefix"_s].toInt());
                 if (!range.isEmpty() && !range.startsWith("fe80:"_L1) && !network.subnets.contains(range)) {
@@ -109,9 +156,18 @@ QList<Network> Firewall::networks()
                 }
             }
         }
-        if (!network.uuid.isEmpty() && !network.interface.isEmpty()) {
-            networks << network;
+        if (uuid.isEmpty() || network.interface.isEmpty()) {
+            continue;
         }
+        if (network.cable && !gateway.isEmpty()) {
+            network.router = routerAt(gateway, network.interface);
+        }
+        if (!network.cable) {
+            network.id = uuid;
+        } else if (gateway.isEmpty() || !network.router.isEmpty()) {
+            network.id = uuid + u'/' + network.router;
+        }
+        networks << network;
     }
     return networks;
 }
@@ -133,16 +189,22 @@ QStringList Firewall::rules(const Network &network, bool withLinkLocal)
     return rules;
 }
 
-void Firewall::open(const QStringList &uuids)
+void Firewall::open(const QList<Network> &connected, const QStringList &allowed)
 {
-    const QList<Network> connected = uuids.isEmpty() ? QList<Network>() : networks();
+    // Each time later, in case it never answers.
+    if (std::ranges::any_of(connected, &QString::isEmpty, &Network::id)) {
+        m_retry.start(std::clamp(m_retry.interval() * 2, 2000, 5 * 60 * 1000));
+    } else {
+        m_retry.stop();
+        m_retry.setInterval(0);
+    }
     // The link-local addresses are the same in every network: they only tell one from another if all are allowed.
-    const bool all = std::ranges::all_of(connected, [&uuids](const Network &network) {
-        return uuids.contains(network.uuid);
+    const bool all = std::ranges::all_of(connected, [&allowed](const Network &network) {
+        return allowed.contains(network.id);
     });
     QList<Opening> wanted;
     for (const Network &network : connected) {
-        if (!uuids.contains(network.uuid)) {
+        if (!allowed.contains(network.id)) {
             continue;
         }
         QString zone = ask(s_firewall, s_firewallPath, s_firewall + ".zone"_L1, u"getZoneOfInterface"_s, {network.interface}).arguments().value(0).toString();
