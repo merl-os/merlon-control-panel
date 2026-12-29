@@ -12,7 +12,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -75,6 +75,8 @@ Requires:       plasma5support
 Requires:       powerdevil
 Requires:       plasma-workspace
 Recommends:     %{name}%{?_isa} = %{version}-%{release}
+# Merlon Store, which is pinned to the Start menu and the taskbar.
+Recommends:     appstore
 
 %description desktop
 Global themes, light and dark, for KDE Plasma: color schemes, icons, Plasma
@@ -227,14 +229,18 @@ dconf update || :
 dconf update || :
 
 %changelog
-* Tue Dec 29 2026 Merlon - 0.1.0-17
+* Tue Dec 29 2026 Merlon - 0.1.0-18
 - The pages of the first boot assistant were empty, and the one of Security opened on top of it
+
+* Tue Dec 29 2026 Merlon - 0.1.0-17
+- Pin Merlon Store instead of Discover
 
 * Tue Dec 29 2026 Merlon - 0.1.0-16
 - Clipboard in the taskbar: what is copied, clear it, and when it is cleared on its own
 
 * Tue Dec 29 2026 Merlon - 0.1.0-15
 - First boot assistant of MerlOS, in the merlos-setup package
+- Wallpaper Facets, with the logo
 
 * Mon Dec 28 2026 Merlon - 0.1.0-14
 - Nine more wallpapers, three of them also with the logo. Ribbons is the default one
