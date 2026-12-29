@@ -264,6 +264,14 @@ polkit.addRule(function (action, subject) {
                  u"for i in 1 2 3 4 5 6 7 8 9 10; do pkcheck --action-id io.github.catunlock.aegis.setup --process $$ && exit 0; sleep 0.5; done; exit 1"_s});
     const Ran ran = account.run(command, {}, s_download);
     QFile::remove(file);
+    // One that fails does not stop the others.
+    const QJsonArray results = QJsonDocument::fromJson(ran.out).array();
+    for (const QJsonValue &result : results) {
+        const QString part = result[u"part"_s].toString();
+        if (result[u"error"_s].isNull() && (part != u"firewall" || chosen[u"firewall"_s].toBool())) {
+            host.say({{u"on"_s, part}});
+        }
+    }
     if (!ran.ok()) {
         fprintf(stderr, "aegisctl: %s %s\n", ran.out.constData(), qPrintable(ran.error));
     }

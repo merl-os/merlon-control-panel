@@ -81,6 +81,8 @@ Defender. Until the last button nothing changes in the computer, except the netw
 4. Without an account it stops and undoes it, and it can be tried again. Anything else that fails is only told, as it can be changed later.
 5. The protections are turned on by `aegisctl setup --finish` in the name of the new account, so what is left out is not recommended again. If they fail, for
    example without internet, the assistant of Security opens in the first session.
+   Meanwhile, `EndPage.qml` tells one after another what protects the computer (`Strengths.qml`). Only what is true: what comes with the system, if its files
+   are there (`Setup::builtIn()`), and what has been chosen, which is not marked until the helper says that it works. The wait is never longer because of it.
 6. `merlos-first-session` puts the wallpaper and the accent colour in the first session, because only a running Plasma can, and deletes its entry.
 
 `build/bin/merlos-setup --windowed` opens it without changing anything: `Setup::isReal()` is only true in the session of `plasma-setup`. `--page <name>` starts

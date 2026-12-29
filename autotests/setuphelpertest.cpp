@@ -23,6 +23,7 @@ private Q_SLOTS:
     void withoutAnAccountNothingIsLeft_data();
     void withoutAnAccountNothingIsLeft();
     void theRestCanFail();
+    void whatWorksIsTold();
     void withoutProtections();
 
 private:
@@ -44,6 +45,7 @@ private:
     QJsonObject m_request;
     QStringList m_commands;
     QStringList m_failing; // the commands that have one of these
+    QByteArray m_results; // what aegisctl answers
     QList<QJsonObject> m_said;
     QByteArray m_password;
     bool m_exists = false, m_authorized = false;
@@ -54,6 +56,7 @@ void SetupHelperTest::init()
     m_root = std::make_unique<QTemporaryDir>();
     m_commands.clear();
     m_failing.clear();
+    m_results.clear();
     m_said.clear();
     m_password.clear();
     m_exists = m_authorized = false;
@@ -82,6 +85,7 @@ void SetupHelperTest::init()
             return {0, line.contains(u"Dark"_s) ? "org.aerro.dark\n" : "org.aerro.light\n", {}};
         } else if (line.contains(u"aegisctl"_s)) {
             m_authorized = QFile::exists(path(u"/etc/polkit-1/rules.d/00-merlos-setup-protection.rules"_s));
+            return {m_results.contains("no internet") ? 1 : 0, m_results, {}};
         }
         return {0, {}, {}};
     };
@@ -245,6 +249,31 @@ void SetupHelperTest::theRestCanFail()
     QVERIFY(m_commands.contains(u"timedatectl set-timezone Europe/Madrid"_s));
     QVERIFY(QFile::exists(path(u"/etc/plasma-setup-done"_s)));
     QVERIFY(!QFile::exists(path(u"/etc/polkit-1/rules.d/00-merlos-setup-protection.rules"_s)));
+}
+
+void SetupHelperTest::whatWorksIsTold()
+{
+    // As aegisctl writes it: one that fails does not stop the others.
+    m_results = R"([{"part": "dns", "error": null}, {"part": "audit", "error": null}, {"part": "sensor", "error": "no internet"},
+                    {"part": "firewall", "error": null}])";
+    const auto told = [this](const QString &what) {
+        QStringList all;
+        for (const QJsonObject &one : std::as_const(m_said)) {
+            if (one.contains(what)) {
+                all << one[what].toString();
+            }
+        }
+        return all;
+    };
+    QCOMPARE(Steps::run(m_request, m_host), 0);
+    QCOMPARE(told(u"on"_s), (QStringList{u"dns"_s, u"audit"_s, u"firewall"_s}));
+    QCOMPARE(told(u"skipped"_s), QStringList{u"protection"_s});
+    // Turning the firewall off went well too, but it does not protect anything.
+    init();
+    m_results = R"([{"part": "firewall", "error": null}])";
+    m_request[u"protection"_s] = QJsonObject{{u"firewall"_s, false}};
+    QCOMPARE(Steps::run(m_request, m_host), 0);
+    QVERIFY(told(u"on"_s).isEmpty());
 }
 
 void SetupHelperTest::withoutProtections()

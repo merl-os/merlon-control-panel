@@ -36,6 +36,7 @@ private Q_SLOTS:
     void withoutTheMouse();
     void theAccountHasToBeRight();
     void failureCanBeTriedAgain();
+    void theWaitTellsWhatProtects();
     void theAssistantOfKdeIsOneClickAway();
     void shots();
 
@@ -293,6 +294,33 @@ void SetupTest::failureCanBeTriedAgain()
     QTRY_COMPARE(m_setup->state(), u"failed"_s);
 }
 
+void SetupTest::theWaitTellsWhatProtects()
+{
+    if (!m_setup->protects()) {
+        QSKIP("Without Security");
+    }
+    // Only what was chosen is told, and it is not said to work until the helper says so.
+    m_setup->setProperty("protection",
+                         QVariantMap{{u"dns"_s, u"filtered"_s}, {u"vpn"_s, u"warp"_s}, {u"terms"_s, false}, {u"audit"_s, true}, {u"sensor"_s, true}});
+    m_setup->setHelper(
+        {u"/bin/sh"_s, u"-c"_s, u"cat >/dev/null; echo '{\"step\":\"protection\"}'; sleep 1; echo '{\"on\":\"dns\"}'; echo '{\"on\":\"audit\"}'"_s});
+    open(u"look"_s);
+    m_setup->apply();
+    QTRY_VERIFY(item(u"strength-"_s + (m_setup->builtIn() + QStringList{u"dns"_s}).constFirst()));
+    QVERIFY(!item(u"start"_s));
+    // The end does not wait for the rest to be told.
+    QTRY_COMPARE_WITH_TIMEOUT(m_setup->state(), u"done"_s, 3000);
+    QTRY_VERIFY(item(u"start"_s));
+    QTRY_VERIFY(item(u"strength-sensor"_s));
+    for (const QString &name : m_setup->builtIn()) {
+        QVERIFY(item(u"strength-"_s + name)->property("ready").toBool());
+    }
+    QVERIFY(item(u"strength-dns"_s)->property("ready").toBool());
+    QVERIFY(!item(u"strength-sensor"_s)->property("ready").toBool()); // half of it is missing
+    QVERIFY(!item(u"strength-firewall"_s));
+    QVERIFY(!item(u"strength-vpn"_s)); // its terms were not accepted
+}
+
 /** What the session opens: that of KDE unless ours ends well. */
 void SetupTest::theAssistantOfKdeIsOneClickAway()
 {
@@ -357,11 +385,24 @@ void SetupTest::shots()
     shot(u"08-aspecto"_s);
     go(u"protection"_s);
     shot(u"09-proteccion"_s);
-    m_setup->setHelper({u"/bin/sh"_s, u"-c"_s, u"cat >/dev/null; echo '{\"step\":\"protection\"}'; sleep 2"_s});
+    m_setup->setHelper({u"/bin/sh"_s,
+                        u"-c"_s,
+                        u"cat >/dev/null; echo '{\"step\":\"account\"}'; sleep 5; echo '{\"step\":\"protection\"}'; sleep 33;"
+                        "for part in dns audit sensor firewall; do echo '{\"on\":\"'$part'\"}'; done"_s});
     m_setup->apply();
     shot(u"10-preparando"_s);
-    QTRY_COMPARE_WITH_TIMEOUT(m_setup->state(), u"done"_s, 5000);
-    shot(u"11-listo"_s);
+    QTest::qWait(9500);
+    shot(u"11-preparando"_s);
+    QTest::qWait(19000);
+    shot(u"12-preparando"_s);
+    QTRY_COMPARE_WITH_TIMEOUT(m_setup->state(), u"done"_s, 15000);
+    shot(u"13-listo"_s);
+    // Without internet.
+    m_setup->setHelper(
+        {u"/bin/sh"_s, u"-c"_s, u"cat >/dev/null; for part in audit firewall; do echo '{\"on\":\"'$part'\"}'; done; echo '{\"skipped\":\"protection\"}'"_s});
+    m_setup->apply();
+    QTest::qWait(2000);
+    shot(u"14-sin-internet"_s);
 }
 
 QTEST_MAIN(SetupTest)

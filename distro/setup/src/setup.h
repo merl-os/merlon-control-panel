@@ -56,12 +56,16 @@ class Setup : public QObject
     Q_PROPERTY(bool protects READ protects CONSTANT)
     Q_PROPERTY(bool hasFirewall READ hasFirewall CONSTANT)
     Q_PROPERTY(bool hasWarp READ hasWarp CONSTANT)
+    /** What already protects the computer without choosing anything: system, kernel, dumps, wifi, clipboard and updates. */
+    Q_PROPERTY(QStringList builtIn READ builtIn CONSTANT)
 
     /** "" while choosing; then "working", "done" or "failed". */
     Q_PROPERTY(QString state READ state NOTIFY stateChanged)
     /** What is being done now, and what could not be done although the account is ready. */
     Q_PROPERTY(QString step READ step NOTIFY stateChanged)
     Q_PROPERTY(QStringList skipped READ skipped NOTIFY stateChanged)
+    /** The protections that already work: dns, vpn, firewall, audit and sensor. */
+    Q_PROPERTY(QStringList turnedOn READ turnedOn NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
 
 public:
@@ -111,6 +115,7 @@ public:
     bool protects() const;
     bool hasFirewall() const;
     bool hasWarp() const;
+    QStringList builtIn() const;
     QString state() const
     {
         return m_state;
@@ -122,6 +127,10 @@ public:
     QStringList skipped() const
     {
         return m_skipped;
+    }
+    QStringList turnedOn() const
+    {
+        return m_turnedOn;
     }
     QString error() const
     {
@@ -179,5 +188,5 @@ private:
     QStringList m_helper;
     QProcess *m_process = nullptr;
     QString m_state, m_step, m_error;
-    QStringList m_skipped;
+    QStringList m_skipped, m_turnedOn;
 };

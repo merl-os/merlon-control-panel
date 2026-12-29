@@ -168,32 +168,44 @@ msgid "The look could not be saved. You can choose it again in Settings."
 msgstr "No se ha podido guardar el aspecto. Puedes volver a elegirlo en Configuración."
 
 msgctxt "@info"
-msgid "The protections could not be turned on now. Security will open when you sign in, to finish it."
-msgstr "No se han podido activar ahora las protecciones. Seguridad se abrirá cuando inicies sesión para terminarlo."
+msgid "Not all the protections could be turned on now. Security will open when you sign in, to finish it."
+msgstr "No se han podido activar ahora todas las protecciones. Seguridad se abrirá cuando inicies sesión para terminarlo."
 
 msgctxt "@title"
 msgid "Your account could not be created"
 msgstr "No se ha podido crear tu cuenta"
 
-msgctxt "@title"
-msgid "Getting everything ready, %1"
-msgstr "Preparándolo todo, %1"
-
-msgctxt "@title"
-msgid "All ready, %1"
-msgstr "Todo listo, %1"
-
 msgctxt "@info"
 msgid "Nothing has been lost: you can go back, change what is wrong and try again."
 msgstr "No se ha perdido nada: puedes volver, cambiar lo que esté mal e intentarlo otra vez."
+
+msgctxt "@action:button"
+msgid "Go back"
+msgstr "Volver"
+
+msgctxt "@title"
+msgid "Your fortress is almost ready"
+msgstr "Tu fortaleza está casi lista"
+
+msgctxt "@title"
+msgid "Your fortress is ready"
+msgstr "Tu fortaleza está lista"
 
 msgctxt "@info"
 msgid "Sign in with your password and start using MerlOS."
 msgstr "Inicia sesión con tu contraseña y empieza a usar MerlOS."
 
-msgctxt "@action:button"
-msgid "Go back"
-msgstr "Volver"
+msgctxt "@title"
+msgid "All ready, %1"
+msgstr "Todo listo, %1"
+
+msgctxt "@title"
+msgid "Getting everything ready, %1"
+msgstr "Preparándolo todo, %1"
+
+msgctxt "@info"
+msgid "This is what protects your computer from the first day."
+msgstr "Esto es lo que protege tu equipo desde el primer día."
 
 msgctxt "@action:button"
 msgid "Start"
@@ -426,6 +438,146 @@ msgstr "Buscar un país o región"
 msgctxt "@label:listbox"
 msgid "Time zone"
 msgstr "Zona horaria"
+
+msgctxt "@info:status"
+msgid "%1: working"
+msgstr "%1: en marcha"
+
+msgctxt "@info:status"
+msgid "%1: left for later"
+msgstr "%1: queda para después"
+
+msgctxt "@info:status"
+msgid "%1: being turned on"
+msgstr "%1: activándose"
+
+msgctxt "@info:status"
+msgid "For later"
+msgstr "Para después"
+
+msgctxt "@item what protects the computer"
+msgid "System that cannot be altered"
+msgstr "Sistema inalterable"
+
+msgctxt "@title"
+msgid "Solid as a tower"
+msgstr "Sólido como una torre"
+
+msgctxt "@info"
+msgid "The heart of MerlOS is read-only: programs cannot change it behind your back."
+msgstr "El corazón de MerlOS es de solo lectura: los programas no pueden cambiarlo a tus espaldas."
+
+msgctxt "@item what protects the computer"
+msgid "Hardened kernel"
+msgstr "Núcleo reforzado"
+
+msgctxt "@title"
+msgid "Armoured from the inside"
+msgstr "Blindado por dentro"
+
+msgctxt "@info"
+msgid "Your programs cannot look into the memory of the others, where your passwords go through."
+msgstr "Tus programas no pueden mirar en la memoria de los demás, por donde pasan tus contraseñas."
+
+msgctxt "@item what protects the computer"
+msgid "Failures without a trace"
+msgstr "Fallos sin rastro"
+
+msgctxt "@title"
+msgid "What fails tells nothing"
+msgstr "Lo que falla no cuenta nada"
+
+msgctxt "@info"
+msgid "When a program crashes, what it had in memory is not left written on the disk."
+msgstr "Cuando un programa se cierra por un error, lo que tenía en memoria no se queda escrito en el disco."
+
+msgctxt "@item what protects the computer"
+msgid "Anonymous on every Wi-Fi"
+msgstr "Anónimo en cada wifi"
+
+msgctxt "@title"
+msgid "Nobody follows your trail"
+msgstr "Nadie sigue tu rastro"
+
+msgctxt "@info"
+msgid "Each Wi-Fi network sees a different address, so they cannot recognise you from one to another."
+msgstr "Cada red wifi ve una dirección distinta, así que no pueden reconocerte de una a otra."
+
+msgctxt "@item what protects the computer"
+msgid "Clipboard that forgets"
+msgstr "Portapapeles que olvida"
+
+msgctxt "@title"
+msgid "Copy without worries"
+msgstr "Copia sin preocuparte"
+
+msgctxt "@info"
+msgid "What you copy, such as a password, is erased by itself after a while."
+msgstr "Lo que copias, como una contraseña, se borra solo al cabo de un rato."
+
+msgctxt "@item what protects the computer"
+msgid "Automatic updates"
+msgstr "Actualizaciones automáticas"
+
+msgctxt "@title"
+msgid "Always up to date"
+msgstr "Siempre al día"
+
+msgctxt "@info"
+msgid "New versions are downloaded by themselves. If one does not convince you, you can go back to the previous one."
+msgstr "Las nuevas versiones se descargan solas. Si alguna no te convence, puedes volver a la anterior."
+
+msgctxt "@item what protects the computer"
+msgid "Encrypted DNS"
+msgstr "DNS cifrado"
+
+msgctxt "@title"
+msgid "Your visits are only yours"
+msgstr "Tus visitas son solo tuyas"
+
+msgctxt "@info"
+msgid "Your internet provider no longer sees which websites you ask for, and advertisements and trackers are left out."
+msgstr "Tu proveedor de internet deja de ver qué webs pides, y los anuncios y rastreadores se quedan fuera."
+
+msgctxt "@info"
+msgid "Your internet provider no longer sees which websites you ask for, and the dangerous ones do not load."
+msgstr "Tu proveedor de internet deja de ver qué webs pides, y las peligrosas no se cargan."
+
+msgctxt "@item what protects the computer"
+msgid "VPN"
+msgstr "VPN"
+
+msgctxt "@title"
+msgid "A tunnel of your own"
+msgstr "Un túnel solo para ti"
+
+msgctxt "@info"
+msgid "What leaves your computer goes encrypted, also in the network of a café."
+msgstr "Lo que sale de tu equipo va cifrado, también en la red de una cafetería."
+
+msgctxt "@item what protects the computer"
+msgid "Watch over the programs"
+msgstr "Vigilancia de los programas"
+
+msgctxt "@title"
+msgid "A sentinel that does not sleep"
+msgstr "Un centinela que no duerme"
+
+msgctxt "@info"
+msgid "If a program goes for your keys or the passwords of your browser, you will know."
+msgstr "Si un programa va a por tus claves o las contraseñas de tu navegador, lo sabrás."
+
+msgctxt "@item what protects the computer"
+msgid "Firewall that asks"
+msgstr "Cortafuegos que pregunta"
+
+msgctxt "@title"
+msgid "You guard the gate"
+msgstr "La puerta la guardas tú"
+
+msgctxt "@info"
+msgid "No new program goes out to the internet without your permission."
+msgstr "Ningún programa nuevo sale a internet sin tu permiso."
 
 msgctxt "@info"
 msgid "Write a user name."

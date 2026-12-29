@@ -177,6 +177,30 @@ bool Setup::hasWarp() const
     return !QStandardPaths::findExecutable(u"wgcf"_s).isEmpty();
 }
 
+QStringList Setup::builtIn() const
+{
+    // Where each one is set, in the packages of Security and in the image: what is not there is not told.
+    const auto says = [](const QString &path, const QByteArray &line) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) && file.readAll().split('\n').contains(line);
+    };
+    const QList<std::pair<QString, bool>> all{
+        {u"system"_s, QFile::exists(u"/run/ostree-booted"_s)},
+        {u"kernel"_s, says(u"/etc/sysctl.d/99-aegis-hardening.conf"_s, "kernel.yama.ptrace_scope = 2")},
+        {u"dumps"_s, says(u"/etc/systemd/coredump.conf.d/99-aegis-coredump.conf"_s, "Storage=none")},
+        {u"wifi"_s, says(u"/etc/NetworkManager/conf.d/99-aegis-mac-randomization.conf"_s, "wifi.cloned-mac-address=stable")},
+        {u"clipboard"_s, QFile::exists(u"/etc/skel/.config/aegis/privacy.toml"_s)},
+        {u"updates"_s, says(u"/etc/rpm-ostreed.conf"_s, "AutomaticUpdatePolicy=stage")},
+    };
+    QStringList names;
+    for (const auto &[name, here] : all) {
+        if (here) {
+            names << name;
+        }
+    }
+    return names;
+}
+
 // --- What is chosen
 
 void Setup::setLanguage(const QString &language)
@@ -370,6 +394,7 @@ void Setup::apply()
     m_step.clear();
     m_error.clear();
     m_skipped.clear();
+    m_turnedOn.clear();
     Q_EMIT stateChanged();
     m_process = new QProcess(this);
     m_process->setProcessChannelMode(QProcess::ForwardedErrorChannel);
@@ -388,13 +413,15 @@ void Setup::apply()
     m_process->closeWriteChannel();
 }
 
-/** One line for each thing: {"step": …}, {"skipped": …} or {"error": …}. */
+/** One line for each thing: {"step": …}, {"on": …}, {"skipped": …} or {"error": …}. */
 void Setup::hear()
 {
     while (m_process && m_process->canReadLine()) {
         const QJsonObject said = QJsonDocument::fromJson(m_process->readLine()).object();
         if (said.contains(u"step"_s)) {
             m_step = said[u"step"_s].toString();
+        } else if (said.contains(u"on"_s)) {
+            m_turnedOn.append(said[u"on"_s].toString());
         } else if (said.contains(u"skipped"_s)) {
             m_skipped.append(said[u"skipped"_s].toString());
         } else if (said.contains(u"error"_s)) {

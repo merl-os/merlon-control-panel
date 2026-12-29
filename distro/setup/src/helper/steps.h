@@ -42,7 +42,7 @@ struct Host {
     std::function<std::optional<Person>(const QString &user)> person;
     /** Whether somebody can already sign in. */
     std::function<bool()> hasPeople;
-    /** To the assistant: {"step": …}, {"skipped": …} or {"error": …}. */
+    /** To the assistant: {"step": …}, {"on": …} for each protection that works, {"skipped": …} or {"error": …}. */
     std::function<void(const QJsonObject &)> say;
 };
 Host thisComputer();
