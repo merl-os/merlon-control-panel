@@ -32,6 +32,7 @@ private Q_SLOTS:
     void init();
     void cleanup();
 
+    void theProgramShowsItsPages();
     void language();
     void withoutTheMouse();
     void theAccountHasToBeRight();
@@ -134,6 +135,27 @@ void SetupTest::shot(const QString &name)
 {
     QTest::qWait(900);
     m_window->grabWindow().save(qEnvironmentVariable("SETUPTEST_SHOTS") + u'/' + name + u".png"_s);
+}
+
+/** The others make the window themselves: this one is what the session opens. */
+void SetupTest::theProgramShowsItsPages()
+{
+    QTemporaryDir home;
+    QProcess program;
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(u"HOME"_s, home.path());
+    environment.insert(u"QT_FORCE_STDERR_LOGGING"_s, u"1"_s); // or they go to the journal
+    program.setProcessEnvironment(environment);
+    program.setProcessChannelMode(QProcess::MergedChannels);
+    program.start(QStringLiteral(SETUP_PROGRAM), {u"--windowed"_s});
+    QVERIFY(program.waitForStarted());
+    // It has to stay open: it ends by itself if it has nothing to show.
+    const bool ended = program.waitForFinished(4000);
+    program.kill();
+    program.waitForFinished();
+    const QString said = QString::fromUtf8(program.readAll());
+    QVERIFY2(!ended, qPrintable(said));
+    QVERIFY2(!said.contains(u"org/merlos/setup/"_s), qPrintable(said));
 }
 
 void SetupTest::language()
