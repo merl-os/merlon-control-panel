@@ -1,0 +1,7 @@
+// The first boot assistant creates the first account, so there is nobody yet who could authorize it. Its session belongs to
+// "plasma-setup", where nobody can sign in, and the helper refuses once there is an account.
+polkit.addRule(function (action, subject) {
+    if (action.id === "org.merlos.setup.apply" && subject.user === "plasma-setup") {
+        return polkit.Result.YES;
+    }
+});

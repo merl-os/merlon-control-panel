@@ -1,0 +1,600 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: merlos_setup\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@title"
+msgid "Who is going to use it?"
+msgstr "¿Quién lo va a usar?"
+
+msgctxt "@info"
+msgid "This will be your account, and the one that manages the computer."
+msgstr "Esta será tu cuenta, y la que administre el equipo."
+
+msgctxt "@label:textbox"
+msgid "Your name"
+msgstr "Tu nombre"
+
+msgctxt "@label:textbox"
+msgid "User name"
+msgstr "Nombre de usuario"
+
+msgctxt "@info"
+msgid "That of your personal folder. It cannot be changed later."
+msgstr "El de tu carpeta personal. No se puede cambiar después."
+
+msgctxt "@label:textbox"
+msgid "Password"
+msgstr "Contraseña"
+
+msgctxt "@info"
+msgid "It is short: with 8 characters or more it is much harder to guess."
+msgstr "Es corta: con 8 caracteres o más es mucho más difícil de adivinar."
+
+msgctxt "@label:textbox"
+msgid "Repeat the password"
+msgstr "Repite la contraseña"
+
+msgctxt "@info"
+msgid "The two passwords are not the same."
+msgstr "Las dos contraseñas no coinciden."
+
+msgctxt "@title"
+msgid "Choose your picture"
+msgstr "Elige tu imagen"
+
+msgctxt "@info"
+msgid "It goes with your name in the Start menu and when you sign in. In Settings you can use a photo of yours."
+msgstr "Acompaña a tu nombre en el menú Inicio y al iniciar sesión. En Configuración podrás usar una foto tuya."
+
+msgctxt "@option:radio picture of the user"
+msgid "Astronaut"
+msgstr "Astronauta"
+
+msgctxt "@option:radio picture of the user"
+msgid "Bear"
+msgstr "Oso"
+
+msgctxt "@option:radio picture of the user"
+msgid "Blackbird"
+msgstr "Mirlo"
+
+msgctxt "@option:radio picture of the user"
+msgid "Cat"
+msgstr "Gato"
+
+msgctxt "@option:radio picture of the user"
+msgid "Fox"
+msgstr "Zorro"
+
+msgctxt "@option:radio picture of the user"
+msgid "Frog"
+msgstr "Rana"
+
+msgctxt "@option:radio picture of the user"
+msgid "Knight"
+msgstr "Caballero"
+
+msgctxt "@option:radio picture of the user"
+msgid "Koala"
+msgstr "Koala"
+
+msgctxt "@option:radio picture of the user"
+msgid "Octopus"
+msgstr "Pulpo"
+
+msgctxt "@option:radio picture of the user"
+msgid "Owl"
+msgstr "Búho"
+
+msgctxt "@option:radio picture of the user"
+msgid "Panda"
+msgstr "Panda"
+
+msgctxt "@option:radio picture of the user"
+msgid "Penguin"
+msgstr "Pingüino"
+
+msgctxt "@option:radio picture of the user"
+msgid "Rabbit"
+msgstr "Conejo"
+
+msgctxt "@option:radio picture of the user"
+msgid "Robot"
+msgstr "Robot"
+
+msgctxt "@option:radio picture of the user"
+msgid "Tiger"
+msgstr "Tigre"
+
+msgctxt "@option:radio picture of the user"
+msgid "Tower"
+msgstr "Torre"
+
+msgctxt "@info"
+msgid "Nothing has that name"
+msgstr "No hay nada con ese nombre"
+
+msgctxt "@title"
+msgid "Give your computer a name"
+msgstr "Ponle nombre a tu equipo"
+
+msgctxt "@info"
+msgid "You will see it with this name from your other devices, for example when sharing files."
+msgstr "Con este nombre lo verás desde tus otros dispositivos, por ejemplo al compartir archivos."
+
+msgctxt "@label:textbox"
+msgid "Name of the computer"
+msgstr "Nombre del equipo"
+
+msgctxt "@info"
+msgid "Up to 63 letters, numbers and hyphens, without spaces."
+msgstr "Hasta 63 letras, números y guiones, sin espacios."
+
+msgctxt "@info"
+msgid "Use only letters without accents, numbers and hyphens, and do not start or end with a hyphen."
+msgstr "Usa solo letras sin acentos, números y guiones, y no empieces ni termines con un guion."
+
+msgctxt "@info:progress"
+msgid "Setting the language, the time and the name of the computer…"
+msgstr "Poniendo el idioma, la hora y el nombre del equipo…"
+
+msgctxt "@info:progress"
+msgid "Creating your account…"
+msgstr "Creando tu cuenta…"
+
+msgctxt "@info:progress"
+msgid "Leaving the desktop to your liking…"
+msgstr "Dejando el escritorio a tu gusto…"
+
+msgctxt "@info:progress"
+msgid "Turning on the protections. This can take a few minutes…"
+msgstr "Activando las protecciones. Puede tardar unos minutos…"
+
+msgctxt "@info"
+msgid "Part of the language, the time or the name of the computer could not be saved. You can set them in Settings."
+msgstr "No se ha podido guardar parte del idioma, la hora o el nombre del equipo. Puedes ponerlos en Configuración."
+
+msgctxt "@info"
+msgid "Your picture could not be saved. You can choose it again in Settings."
+msgstr "No se ha podido guardar tu imagen. Puedes volver a elegirla en Configuración."
+
+msgctxt "@info"
+msgid "The look could not be saved. You can choose it again in Settings."
+msgstr "No se ha podido guardar el aspecto. Puedes volver a elegirlo en Configuración."
+
+msgctxt "@info"
+msgid "Not all the protections could be turned on now. Security will open when you sign in, to finish it."
+msgstr "No se han podido activar ahora todas las protecciones. Seguridad se abrirá cuando inicies sesión para terminarlo."
+
+msgctxt "@title"
+msgid "Your account could not be created"
+msgstr "No se ha podido crear tu cuenta"
+
+msgctxt "@info"
+msgid "Nothing has been lost: you can go back, change what is wrong and try again."
+msgstr "No se ha perdido nada: puedes volver, cambiar lo que esté mal e intentarlo otra vez."
+
+msgctxt "@action:button"
+msgid "Go back"
+msgstr "Volver"
+
+msgctxt "@title"
+msgid "Your fortress is almost ready"
+msgstr "Tu fortaleza está casi lista"
+
+msgctxt "@title"
+msgid "Your fortress is ready"
+msgstr "Tu fortaleza está lista"
+
+msgctxt "@info"
+msgid "Sign in with your password and start using MerlOS."
+msgstr "Inicia sesión con tu contraseña y empieza a usar MerlOS."
+
+msgctxt "@title"
+msgid "All ready, %1"
+msgstr "Todo listo, %1"
+
+msgctxt "@title"
+msgid "Getting everything ready, %1"
+msgstr "Preparándolo todo, %1"
+
+msgctxt "@info"
+msgid "This is what protects your computer from the first day."
+msgstr "Esto es lo que protege tu equipo desde el primer día."
+
+msgctxt "@action:button"
+msgid "Start"
+msgstr "Empezar"
+
+msgctxt "@action:button"
+msgid "Hide the password"
+msgstr "Ocultar la contraseña"
+
+msgctxt "@action:button"
+msgid "Show the password"
+msgstr "Mostrar la contraseña"
+
+msgctxt "@title"
+msgid "Is this your keyboard?"
+msgstr "¿Es este tu teclado?"
+
+msgctxt "@info"
+msgid "Your password will be written with it: try the letters and symbols that you use."
+msgstr "Con él escribirás tu contraseña: prueba las letras y los símbolos que uses."
+
+msgctxt "@info:placeholder"
+msgid "Look for a keyboard"
+msgstr "Buscar un teclado"
+
+msgctxt "@info:placeholder"
+msgid "Write here to try it"
+msgstr "Escribe aquí para probarlo"
+
+msgctxt "@title"
+msgid "Hello! Which language do you speak?"
+msgstr "¡Hola! ¿En qué idioma hablas?"
+
+msgctxt "@info"
+msgid "MerlOS and its applications will use it."
+msgstr "Es el que usarán MerlOS y sus aplicaciones."
+
+msgctxt "@info:placeholder"
+msgid "Look for a language"
+msgstr "Buscar un idioma"
+
+msgctxt "@title"
+msgid "Make it yours"
+msgstr "Ponlo a tu gusto"
+
+msgctxt "@info"
+msgid "All of this can be changed later in Settings, in Personalization."
+msgstr "Todo esto se puede cambiar después en Configuración, en Personalización."
+
+msgctxt "@option:radio theme"
+msgid "Light"
+msgstr "Claro"
+
+msgctxt "@option:radio theme"
+msgid "Dark"
+msgstr "Oscuro"
+
+msgctxt "@label"
+msgid "Accent color"
+msgstr "Color de énfasis"
+
+msgctxt "@option:radio accent color"
+msgid "The one of MerlOS"
+msgstr "El de MerlOS"
+
+msgctxt "@label"
+msgid "Background"
+msgstr "Fondo"
+
+msgctxt "@label:listbox"
+msgid "Size of the text and the windows"
+msgstr "Tamaño del texto y las ventanas"
+
+msgctxt "@item:inlistbox scale of the screen"
+msgid "%1%"
+msgstr "%1 %"
+
+msgctxt "@title:window"
+msgid "Welcome to MerlOS"
+msgstr "Te damos la bienvenida a MerlOS"
+
+msgctxt "@action:button"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "@action:button"
+msgid "Create my account"
+msgstr "Crear mi cuenta"
+
+msgctxt "@action:button"
+msgid "Shut down and other options"
+msgstr "Apagar y otras opciones"
+
+msgctxt "@action:inmenu"
+msgid "Shut down"
+msgstr "Apagar"
+
+msgctxt "@action:inmenu"
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgctxt "@action:inmenu"
+msgid "Use the assistant of KDE"
+msgstr "Usar el asistente de KDE"
+
+msgctxt "@info status of a network"
+msgid "Connected"
+msgstr "Conectado"
+
+msgctxt "@info status of a network"
+msgid "Connecting…"
+msgstr "Conectando…"
+
+msgctxt "@info status of a network"
+msgid "Protected"
+msgstr "Protegida"
+
+msgctxt "@info status of a network"
+msgid "Open"
+msgstr "Abierta"
+
+msgctxt "@info:placeholder"
+msgid "Password of the network"
+msgstr "Contraseña de la red"
+
+msgctxt "@action:button"
+msgid "Connect"
+msgstr "Conectar"
+
+msgctxt "@title"
+msgid "You are connected"
+msgstr "Ya tienes conexión"
+
+msgctxt "@title"
+msgid "Connect to the internet"
+msgstr "Conéctate a internet"
+
+msgctxt "@info"
+msgid "With the internet, the protections that you choose are downloaded now."
+msgstr "Con internet, las protecciones que elijas se descargan ahora."
+
+msgctxt "@info"
+msgid "Without it you can go on as well: the protections that have to be downloaded are left for later."
+msgstr "También puedes seguir sin ella: las protecciones que haya que descargar quedan para después."
+
+msgctxt "@action:button"
+msgid "Next"
+msgstr "Siguiente"
+
+msgctxt "@action:button"
+msgid "Continue without internet"
+msgstr "Continuar sin internet"
+
+msgctxt "@info"
+msgid "The cable is plugged in and working."
+msgstr "El cable está conectado y funciona."
+
+msgctxt "@info"
+msgid "The Wi-Fi of this computer is off."
+msgstr "El wifi de este equipo está apagado."
+
+msgctxt "@info"
+msgid "This computer has no Wi-Fi. If you have a network cable, plug it in."
+msgstr "Este equipo no tiene wifi. Si tienes un cable de red, conéctalo."
+
+msgctxt "@action:button"
+msgid "Turn on the Wi-Fi"
+msgstr "Encender el wifi"
+
+msgctxt "@title"
+msgid "Protect this computer"
+msgstr "Protege este equipo"
+
+msgctxt "@info"
+msgid "What is on is what we recommend. What you leave off will not bother you with warnings, and you can turn it on at any time in Security."
+msgstr "Lo que está activado es lo que recomendamos. Lo que dejes apagado no te molestará con avisos, y puedes activarlo cuando quieras en Seguridad."
+
+msgctxt "@option:check"
+msgid "Encrypted DNS"
+msgstr "DNS cifrado"
+
+msgctxt "@info"
+msgid "Your internet provider no longer sees which websites you visit, and the dangerous ones do not load."
+msgstr "Tu proveedor de internet deja de ver qué webs visitas, y las peligrosas no se cargan."
+
+msgctxt "@option:check"
+msgid "Block advertisements and trackers too"
+msgstr "Bloquear también anuncios y rastreadores"
+
+msgctxt "@option:check"
+msgid "Ask me before a program connects"
+msgstr "Preguntarme antes de que un programa se conecte"
+
+msgctxt "@info"
+msgid "The first time that each one wants to use the internet, you decide. It asks more on the first days."
+msgstr "La primera vez que cada uno quiera usar internet, decides tú. Los primeros días pregunta más."
+
+msgctxt "@option:check"
+msgid "Watch for suspicious programs"
+msgstr "Vigilar los programas sospechosos"
+
+msgctxt "@info"
+msgid "Warns you if one reads your keys or the passwords of your browser. Nothing leaves this computer."
+msgstr "Te avisa si alguno lee tus claves o las contraseñas de tu navegador. Nada sale de este equipo."
+
+msgctxt "@option:check"
+msgid "Free VPN of Cloudflare, WARP"
+msgstr "VPN gratuita de Cloudflare, WARP"
+
+msgctxt "@info"
+msgid "Encrypts all that leaves your computer, for example in the network of a café. If you already have another VPN, set it up later in Security."
+msgstr "Cifra todo lo que sale de tu equipo, por ejemplo en la red de una cafetería. Si ya tienes otra VPN, configúrala después en Seguridad."
+
+msgctxt "@option:check"
+msgid "I accept the terms of Cloudflare"
+msgstr "Acepto las condiciones de Cloudflare"
+
+msgctxt "@title"
+msgid "Where are you?"
+msgstr "¿Dónde estás?"
+
+msgctxt "@info"
+msgid "The time and how dates, numbers and prices are written depend on it."
+msgstr "De ello dependen la hora y cómo se escriben las fechas, los números y los precios."
+
+msgctxt "@info:placeholder"
+msgid "Look for a country or region"
+msgstr "Buscar un país o región"
+
+msgctxt "@label:listbox"
+msgid "Time zone"
+msgstr "Zona horaria"
+
+msgctxt "@info:status"
+msgid "%1: working"
+msgstr "%1: en marcha"
+
+msgctxt "@info:status"
+msgid "%1: left for later"
+msgstr "%1: queda para después"
+
+msgctxt "@info:status"
+msgid "%1: being turned on"
+msgstr "%1: activándose"
+
+msgctxt "@info:status"
+msgid "For later"
+msgstr "Para después"
+
+msgctxt "@item what protects the computer"
+msgid "System that cannot be altered"
+msgstr "Sistema inalterable"
+
+msgctxt "@title"
+msgid "Solid as a tower"
+msgstr "Sólido como una torre"
+
+msgctxt "@info"
+msgid "The heart of MerlOS is read-only: programs cannot change it behind your back."
+msgstr "El corazón de MerlOS es de solo lectura: los programas no pueden cambiarlo a tus espaldas."
+
+msgctxt "@item what protects the computer"
+msgid "Hardened kernel"
+msgstr "Núcleo reforzado"
+
+msgctxt "@title"
+msgid "Armoured from the inside"
+msgstr "Blindado por dentro"
+
+msgctxt "@info"
+msgid "Your programs cannot look into the memory of the others, where your passwords go through."
+msgstr "Tus programas no pueden mirar en la memoria de los demás, por donde pasan tus contraseñas."
+
+msgctxt "@item what protects the computer"
+msgid "Failures without a trace"
+msgstr "Fallos sin rastro"
+
+msgctxt "@title"
+msgid "What fails tells nothing"
+msgstr "Lo que falla no cuenta nada"
+
+msgctxt "@info"
+msgid "When a program crashes, what it had in memory is not left written on the disk."
+msgstr "Cuando un programa se cierra por un error, lo que tenía en memoria no se queda escrito en el disco."
+
+msgctxt "@item what protects the computer"
+msgid "Anonymous on every Wi-Fi"
+msgstr "Anónimo en cada wifi"
+
+msgctxt "@title"
+msgid "Nobody follows your trail"
+msgstr "Nadie sigue tu rastro"
+
+msgctxt "@info"
+msgid "Each Wi-Fi network sees a different address, so they cannot recognise you from one to another."
+msgstr "Cada red wifi ve una dirección distinta, así que no pueden reconocerte de una a otra."
+
+msgctxt "@item what protects the computer"
+msgid "Clipboard that forgets"
+msgstr "Portapapeles que olvida"
+
+msgctxt "@title"
+msgid "Copy without worries"
+msgstr "Copia sin preocuparte"
+
+msgctxt "@info"
+msgid "What you copy, such as a password, is erased by itself after a while."
+msgstr "Lo que copias, como una contraseña, se borra solo al cabo de un rato."
+
+msgctxt "@item what protects the computer"
+msgid "Automatic updates"
+msgstr "Actualizaciones automáticas"
+
+msgctxt "@title"
+msgid "Always up to date"
+msgstr "Siempre al día"
+
+msgctxt "@info"
+msgid "New versions are downloaded by themselves. If one does not convince you, you can go back to the previous one."
+msgstr "Las nuevas versiones se descargan solas. Si alguna no te convence, puedes volver a la anterior."
+
+msgctxt "@item what protects the computer"
+msgid "Encrypted DNS"
+msgstr "DNS cifrado"
+
+msgctxt "@title"
+msgid "Your visits are only yours"
+msgstr "Tus visitas son solo tuyas"
+
+msgctxt "@info"
+msgid "Your internet provider no longer sees which websites you ask for, and advertisements and trackers are left out."
+msgstr "Tu proveedor de internet deja de ver qué webs pides, y los anuncios y rastreadores se quedan fuera."
+
+msgctxt "@info"
+msgid "Your internet provider no longer sees which websites you ask for, and the dangerous ones do not load."
+msgstr "Tu proveedor de internet deja de ver qué webs pides, y las peligrosas no se cargan."
+
+msgctxt "@item what protects the computer"
+msgid "VPN"
+msgstr "VPN"
+
+msgctxt "@title"
+msgid "A tunnel of your own"
+msgstr "Un túnel solo para ti"
+
+msgctxt "@info"
+msgid "What leaves your computer goes encrypted, also in the network of a café."
+msgstr "Lo que sale de tu equipo va cifrado, también en la red de una cafetería."
+
+msgctxt "@item what protects the computer"
+msgid "Watch over the programs"
+msgstr "Vigilancia de los programas"
+
+msgctxt "@title"
+msgid "A sentinel that does not sleep"
+msgstr "Un centinela que no duerme"
+
+msgctxt "@info"
+msgid "If a program goes for your keys or the passwords of your browser, you will know."
+msgstr "Si un programa va a por tus claves o las contraseñas de tu navegador, lo sabrás."
+
+msgctxt "@item what protects the computer"
+msgid "Firewall that asks"
+msgstr "Cortafuegos que pregunta"
+
+msgctxt "@title"
+msgid "You guard the gate"
+msgstr "La puerta la guardas tú"
+
+msgctxt "@info"
+msgid "No new program goes out to the internet without your permission."
+msgstr "Ningún programa nuevo sale a internet sin tu permiso."
+
+msgctxt "@info"
+msgid "Write a user name."
+msgstr "Escribe un nombre de usuario."
+
+msgctxt "@info"
+msgid "It can have up to 32 characters."
+msgstr "Puede tener hasta 32 caracteres."
+
+msgctxt "@info"
+msgid "It has to start with a lowercase letter, without accents."
+msgstr "Tiene que empezar por una letra minúscula sin acento."
+
+msgctxt "@info"
+msgid "Use only lowercase letters without accents, numbers, hyphens and underscores."
+msgstr "Usa solo minúsculas sin acentos, números, guiones y guiones bajos."
+
+msgctxt "@info"
+msgid "The system already uses that name. Choose another one."
+msgstr "El sistema ya usa ese nombre. Elige otro."
