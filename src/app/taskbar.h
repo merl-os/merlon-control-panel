@@ -18,6 +18,8 @@ class Taskbar : public QObject
     Q_PROPERTY(int systemIconSize READ systemIconSize WRITE setSystemIconSize NOTIFY changed)
     /** Whether they can be resized: those of Plasma cannot. */
     Q_PROPERTY(bool hasOwnIcons READ hasOwnIcons NOTIFY changed)
+    /** The one that tells whether something is copied. Without it, that of Plasma is among the others. */
+    Q_PROPERTY(bool showsClipboard READ showsClipboard WRITE setShowsClipboard NOTIFY changed)
     /** Whether there is a place for the icons of what runs in the background. */
     Q_PROPERTY(bool hasTray READ hasTray NOTIFY changed)
     /** None of them is behind the arrow. */
@@ -41,6 +43,8 @@ public:
     int systemIconSize() const;
     void setSystemIconSize(int size);
     bool hasOwnIcons() const;
+    bool showsClipboard() const;
+    void setShowsClipboard(bool shown);
     bool hasTray() const;
     bool showsAll() const;
     void setShowsAll(bool all);
