@@ -1,6 +1,6 @@
 """The scenes. Each function builds one, by day or by night, and returns how to develop the picture.
 
-Those in LOGO also have a version with the logo.
+Those with more pieces are in collage.py, and those in LOGO also have a version with the logo.
 """
 
 import math
@@ -748,4 +748,4 @@ def plumage(dark):
 
 
 SCENES = {scene.__name__: scene for scene in (ribbons, layers, mosaic, facets, battlements, arches, blocks, emblem, plumage)}
-LOGO = {"ribbons", "layers", "mosaic", "facets"}
+LOGO = {"ribbons", "layers", "mosaic", "facets", "dna"}
