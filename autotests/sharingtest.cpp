@@ -555,6 +555,10 @@ private Q_SLOTS:
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         auto *folder = engine.singletonInstance<Folder *>("org.plasmacenter.sharing", "Folder");
         QVERIFY(window && folder);
+        // Without the answer of the service it would only have the header and the buttons, and KWin can leave it at that size.
+        QVERIFY(!window->isVisible());
+        QTRY_VERIFY(window->isVisible());
+        QVERIFY2(window->height() >= 420, qPrintable(QString::number(window->height())));
         const auto item = [window](const QString &name) {
             const std::function<QQuickItem *(QQuickItem *)> find = [&](QQuickItem *parent) -> QQuickItem * {
                 for (QQuickItem *child : parent->childItems()) {
@@ -579,6 +583,8 @@ private Q_SLOTS:
         };
 
         folder->setInfo(info(fotos));
+        QTRY_COMPARE(window->height(), window->property("wanted").toInt());
+        QVERIFY(!item(u"loading"_s)->isVisible());
         QCOMPARE(item(u"name"_s)->property("text").toString(), u"Fotos"_s);
         QVERIFY(item(u"accept"_s)->isEnabled());
         QVERIFY(!item(u"remove"_s)->isVisible());
