@@ -24,6 +24,8 @@ def domains(name):
         return ["merlos_setup"]
     if name.startswith("distro/tray/"):
         return ["plasma_applet_org.plasmacenter.tray"]
+    if name.startswith("distro/shutdown/"):
+        return ["merlos_shutdown"]
     if name.startswith("distro/sharing/"):
         return ["plasmacenter_sharing"]
     if name.startswith("distro/widgets/"):  # copied into both when installing
@@ -50,6 +52,8 @@ for file in sources:
     for domain in domains(name):
         used.setdefault(domain, set()).update(here)
     for domain, context, one in elsewhere:
+        if domain == "kwin":  # to recognise what it says, which is already translated
+            continue
         used.setdefault(domain, set()).add((context, one, ""))
     if len(any_call.findall(text)) != len(plain.findall(text)) + len(plural.findall(text)) + len(elsewhere):
         wrong.append(f"{name}: a call that is not i18nc, i18ncp or i18ndc with its texts in double quotes")

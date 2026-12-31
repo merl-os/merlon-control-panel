@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        25%{?dist}
+Release:        26%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -39,12 +39,17 @@ BuildRequires:  cmake(KF6IconThemes)
 BuildRequires:  cmake(KF6KCMUtils)
 BuildRequires:  cmake(KF6KIO)
 BuildRequires:  cmake(KF6Kirigami)
+BuildRequires:  cmake(KF6Service)
+BuildRequires:  cmake(LayerShellQt)
+BuildRequires:  cmake(PlasmaWaylandProtocols)
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
 BuildRequires:  cmake(Qt6Quick)
 BuildRequires:  cmake(Qt6QuickWidgets)
+BuildRequires:  cmake(Qt6WaylandClient)
 BuildRequires:  libxcrypt-devel
 BuildRequires:  pam-devel
+BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  systemd-rpm-macros
 # Those of sharectl.
 BuildRequires:  (crate(clap/default) >= 4.0.0 with crate(clap/default) < 5.0.0~)
@@ -77,6 +82,7 @@ Requires:       bluedevil
 Requires:       breeze-icon-theme
 Requires:       kf6-bluez-qt
 Requires:       kf6-kdeclarative
+Requires:       kf6-kirigami
 Requires:       kf6-kirigami-addons
 Requires:       kf6-kitemmodels
 Requires:       plasma-breeze
@@ -93,7 +99,8 @@ Recommends:     appstore
 %description desktop
 Global themes, light and dark, for KDE Plasma: color schemes, icons, Plasma
 style, window decoration, wallpapers, taskbar, Start menu, notifications and
-quick settings. The icons are from Fluent System Icons, under the MIT license.
+quick settings. When the session ends, shows the applications that do not let
+it, to save, close or end each one. The icons are from Fluent System Icons, under the MIT license.
 
 %package sharing
 Summary:        Folders shared with other computers, with the accounts of this one
@@ -195,7 +202,8 @@ for widget in clipboard notifications quicksettings showdesktop startmenu tray; 
 done
 %find_lang plasma_shell_org.plasmacenter.desktop
 %find_lang merlos_setup
-cat plasma_applet_*.lang plasma_shell_*.lang > desktop.lang
+%find_lang merlos_shutdown
+cat plasma_applet_*.lang plasma_shell_*.lang merlos_shutdown.lang > desktop.lang
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
@@ -215,6 +223,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %files desktop -f desktop.lang
 %license LICENSE
 %license fluentui-system-icons.txt
+%{_libexecdir}/merlos-shutdown
+%{_libexecdir}/merlos-shutdown-service
+%{_datadir}/applications/org.merlos.shutdown.desktop
 %{_datadir}/color-schemes/PlasmaCenter*.colors
 %{_datadir}/icons/PlasmaCenter/
 %{_datadir}/icons/PlasmaCenter-dark/
@@ -302,6 +313,9 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
+* Thu Dec 31 2026 Merlon - 0.1.0-26
+- Signing out, restarting and shutting down show the applications that do not let it, to save, close or end each one
+
 * Thu Dec 31 2026 Merlon - 0.1.0-25
 - The settings take care of the system and the firmware, and say it in a notification; where Merlon Store is installed, the applications are left to it
 

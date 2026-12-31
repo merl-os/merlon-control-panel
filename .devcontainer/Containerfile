@@ -30,5 +30,10 @@ RUN dnf install -y --setopt=install_weak_deps=False --setopt=tsflags= \
         kf6-kio-devel libxcrypt-devel pam-devel samba-common-tools systemd-rpm-macros \
     && dnf clean all
 
+# To end the session: the windows that KWin knows, and a screen over all of them.
+RUN dnf install -y --setopt=install_weak_deps=False \
+        layer-shell-qt-devel plasma-wayland-protocols-devel qt6-qtwayland-devel wayland-devel \
+    && dnf clean all
+
 WORKDIR /workspace
 CMD ["/bin/bash"]

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sign Out and Shut Down
+Name[es]=Cerrar sesión y apagar
+Exec=/usr/libexec/merlos-shutdown
+Icon=system-shutdown
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-StartupNotify=false
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management

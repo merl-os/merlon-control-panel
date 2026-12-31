@@ -145,6 +145,8 @@ fails. For the folders and generators, see `distro/README.md`. Keep in mind:
 - The screen of Ctrl+Alt+Del is that of Plasma with one more button (`shells/org.plasmacenter.desktop`, texts in `po/es/plasma_shell_<id>.po`). That shell
   package has nothing else: only the program that shows the screen may use it (`plasma-workspace/env/logout-screen.sh`), or the user's panels disappear.
 - For icon sizes and visual weight, see `distro/README.md`. `Kirigami.Icon` rounds down.
+- `distro/shutdown` ends the session instead of `plasma-shutdown`: read “Signing out and shutting down” in `distro/README.md` before touching it. **Never run it on
+  the host**: it signs out. `merlos-shutdown-service` has to go on opening that of Plasma when ours fails. Its texts are in `po/es/merlos_shutdown.po`.
 - The first boot assistant (`distro/setup`, see “First boot” in `distro/README.md`) is the only way to create an account in a new installation: whatever
   changes in it, `merlos-setup-session` has to open that of KDE when ours fails. Its texts are in `po/es/merlos_setup.po`. In it:
   - Its QML files are in the catalogue `merlos_setup`: `setupLocalizedContext()` takes the domain of the file that calls it, also in the tests.

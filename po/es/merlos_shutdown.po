@@ -1,0 +1,160 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmacenter\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "@action:button"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "@action:button"
+msgid "Force to close"
+msgstr "Forzar cierre"
+
+msgctxt "@action:button"
+msgid "Restart anyway"
+msgstr "Reiniciar de todas formas"
+
+msgctxt "@action:button"
+msgid "Save and close"
+msgstr "Guardar y cerrar"
+
+msgctxt "@action:button"
+msgid "Save and close all"
+msgstr "Guardar y cerrar todas"
+
+msgctxt "@action:button"
+msgid "Shut down anyway"
+msgstr "Apagar de todas formas"
+
+msgctxt "@action:button"
+msgid "Sign out anyway"
+msgstr "Cerrar sesión de todas formas"
+
+msgctxt "@action:button go back to shutting down"
+msgid "Go on"
+msgstr "Continuar"
+
+msgctxt "@action:button go to the application"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "@action:button go to the application that is asking"
+msgid "Answer"
+msgstr "Responder"
+
+msgctxt "@action:button second press, to confirm"
+msgid "Do not wait for it"
+msgstr "No esperar a que termine"
+
+msgctxt "@action:button second press, to confirm"
+msgid "Lose what is not saved"
+msgstr "Perder lo que no esté guardado"
+
+msgctxt "@info"
+msgid "Signing out is waiting for %1"
+msgstr "El cierre de sesión está esperando a %1"
+
+msgctxt "@info"
+msgid "The restart is waiting for %1"
+msgstr "El reinicio está esperando a %1"
+
+msgctxt "@info"
+msgid "The shutdown is waiting for %1"
+msgstr "El apagado está esperando a %1"
+
+msgctxt "@info"
+msgid "The system has to finish this first"
+msgstr "El sistema tiene que terminar esto antes"
+
+msgctxt "@info %1 is why the system cannot be shut down yet"
+msgid "The system has to finish this first: %1"
+msgstr "El sistema tiene que terminar esto antes: %1"
+
+msgctxt "@info"
+msgid "This application does not let it end. Save your work or close it, and it goes on by itself."
+msgid_plural "These applications do not let it end. Save your work or close them one by one: when none is left, it goes on by itself."
+msgstr[0] "Esta aplicación lo impide. Guarda tu trabajo o ciérrala y seguirá solo."
+msgstr[1] "Estas aplicaciones lo impiden. Guarda tu trabajo o ciérralas una a una: cuando no quede ninguna, seguirá solo."
+
+msgctxt "@info"
+msgid "When it finishes, it goes on by itself."
+msgstr "Cuando termine, seguirá solo."
+
+msgctxt "@info state of an application"
+msgid "Closing…"
+msgstr "Cerrándose…"
+
+msgctxt "@info state of an application"
+msgid "Forcing it to close…"
+msgstr "Forzando el cierre…"
+
+msgctxt "@info state of an application"
+msgid "It has changes that are not saved"
+msgstr "Tiene cambios sin guardar"
+
+msgctxt "@info state of an application"
+msgid "It is asking you something before it closes"
+msgstr "Te está preguntando algo antes de cerrarse"
+
+msgctxt "@info state of an application"
+msgid "It is not responding"
+msgstr "No responde"
+
+msgctxt "@info state of an application"
+msgid "It is still open. It may be waiting for you"
+msgstr "Sigue abierta. Puede que te esté esperando"
+
+msgctxt "@info state of an application"
+msgid "Saving…"
+msgstr "Guardando…"
+
+msgctxt "@title"
+msgid "Closing %1 application and restarting"
+msgid_plural "Closing %1 applications and restarting"
+msgstr[0] "Cerrando %1 aplicación y reiniciando"
+msgstr[1] "Cerrando %1 aplicaciones y reiniciando"
+
+msgctxt "@title"
+msgid "Closing %1 application and shutting down"
+msgid_plural "Closing %1 applications and shutting down"
+msgstr[0] "Cerrando %1 aplicación y apagando"
+msgstr[1] "Cerrando %1 aplicaciones y apagando"
+
+msgctxt "@title"
+msgid "Closing %1 application and signing out"
+msgid_plural "Closing %1 applications and signing out"
+msgstr[0] "Cerrando %1 aplicación y la sesión"
+msgstr[1] "Cerrando %1 aplicaciones y la sesión"
+
+msgctxt "@title"
+msgid "Restarting"
+msgstr "Reiniciando"
+
+msgctxt "@title"
+msgid "Shutting down"
+msgstr "Apagando"
+
+msgctxt "@title"
+msgid "Signing out"
+msgstr "Cerrando sesión"
+
+msgctxt "@title"
+msgid "The system is not ready to restart"
+msgstr "El sistema no está listo para reiniciar"
+
+msgctxt "@title"
+msgid "The system is not ready to shut down"
+msgstr "El sistema no está listo para apagarse"
+
+msgctxt "name of an application, and title of its window"
+msgid "%1 · %2"
+msgstr "%1 · %2"
