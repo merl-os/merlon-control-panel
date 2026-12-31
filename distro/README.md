@@ -14,7 +14,7 @@ scripts/kinoite.sh                       # installs them on the Kinoite image; t
 | Package | Contents |
 | --- | --- |
 | `plasmacenter` | The settings app |
-| `plasmacenter-desktop` | Light and dark global themes, “Merlon Breeze”: colours, icons, Plasma style, window decoration, taskbar, tray, clipboard, Start menu, notifications, quick settings, wallpapers and splash screen |
+| `plasmacenter-desktop` | Light and dark global themes, “Merlon Breeze”: colours, icons, Plasma style, window decoration, taskbar, tray, clipboard, Start menu, notifications, quick settings, wallpapers, splash screen, and the screen of what does not let the session end |
 | `plasmacenter-sharing` | Folders shared with other computers, from their menu and with `sharectl`: see [`sharing/`](sharing/README.md) |
 | `selawik-fonts` | The font of the interface, with its licence |
 | `merlos-setup` | The assistant of the first boot: account, picture, look and protection. It takes the place of `plasma-setup`, which it needs |
@@ -46,6 +46,7 @@ missing, the default one is shown.
 | `decoration/` | Window decoration (C++, KDecoration3) |
 | [`sharing/`](sharing/README.md) | Folders shared with other computers (C++, QML and Rust) |
 | `tray/` | The tray of the taskbar (C++ and QML on top of that of Plasma) |
+| `shutdown/` | What ends the session, with the applications that do not let it (C++ and QML) |
 | `setup/` | The first boot assistant (C++ and QML), its helper and its avatars |
 | `icons/` | `icons.map` says which drawing each KDE name has; `make.py` generates both themes at build time |
 | `tools/theme.py` | Generates the colour schemes and the Plasma style in `rootfs`. **Do not edit them by hand** |
@@ -160,6 +161,33 @@ screen just asks to confirm a restart or a shutdown.
 - `logout-screen.sh` makes only the program that shows the screen use it, with a D-Bus service that lasts as long as the session. **Do not set
   `PLASMA_DEFAULT_SHELL` for the whole session**: the panels are stored under the name of the shell, and the user would find new ones.
 - It is in `plasmacenter-defaults`, and takes effect when you sign in again.
+
+## Signing out and shutting down
+
+`merlos-shutdown` (`shutdown/`) ends the session instead of `plasma-shutdown`, with its name on D-Bus (`org.kde.Shutdown`), so everything that signs out,
+restarts or shuts down goes through it. If the applications close at once, nothing is seen. If not, after a second and a half it covers the screen with
+those that are left, as Windows does, and with each one it can be done what it lets: save and close, answer to what it asks, close it again, or force it.
+When none is left it goes on by itself. It never ends one that has not closed until the user says so; KWin does it after two minutes.
+
+1. The order is that of `plasma-shutdown`, and has to stay the same: `ksmserver` closes the applications of X11 that know how to save themselves,
+   `plasma-fallback-session-save` writes down what to open the next time, the windows are closed, the services are stopped and, last, the computer.
+   **When Plasma changes its `shutdown.cpp`, look at ours.**
+2. The windows come from KWin, by the protocol of the taskbar. It only tells them to the program named in `org.merlos.shutdown.desktop`. Without them, or if the
+   screen cannot be shown, it is KWin that closes them, as in Plasma.
+3. A window with another above it that is its dialog is asking something. Which ones do not respond, KWin says: in the title of their windows,
+   and with a `kwin_killer_helper`.
+4. **Saving from outside is only possible in the applications of KDE with a main window**: they say over D-Bus whether they have changes
+   (`windowModified`), and have an action to save. They are not asked to close until then, because they would open their question. The rest, such as
+   LibreOffice, GIMP or a browser, have nothing of the kind: “Answer” takes the user to the question of the application itself, and a bar on top stays to
+   go on.
+5. What asks `systemd` not to shut down (`systemd-inhibit --list`), such as an update that is being installed, is in the list too. Not waiting for it needs
+   the password of an administrator, which is asked for while there is still a desktop.
+6. “Force to close” sends `SIGTERM` and, after three seconds, `SIGKILL`, to the process that owns the window and to no other.
+
+`merlos-shutdown-service` starts it, and `plasma-shutdown` if it fails: **this cannot be removed**, or a fault in ours would leave no way to shut down.
+`logout-screen.sh` puts it in place, and takes effect when you sign in again. **Never try it on the host**: it ends the session. `shutdowntest` has buses
+and windows of its own, and `scripts/desktop.sh` opens it in the throwaway session with applications that do not close (`stubbornapp`).
+`SHUTDOWNTEST_SHOTS=<folder>` saves a picture of each page.
 
 ## Trademarks and licences
 

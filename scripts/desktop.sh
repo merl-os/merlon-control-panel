@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Opens the desktop of the distribution in the throwaway session of sandbox.sh and captures it: desktop,
 # windows, Start menu, notifications, quick settings, tray and the screen of Ctrl+Alt+Del. In the quick
-# settings and in that screen it also presses the buttons, with fake devices, and checks what they do.
+# settings and in that screen it also presses the buttons, with fake devices, and checks what they do. And
+# the one that shows the applications that do not let the session end, with some that do not.
 #
 #   scripts/dev.sh distro && scripts/desktop.sh <folder>
 set -euo pipefail
@@ -19,6 +20,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   session devices dark
   SANDBOX_HEIGHT=1200 session sound dark
   session logout dark
+  session shutdown light
   session panels-light light
   session panels-dark dark
   session light light
@@ -32,7 +34,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   ! grep -h '^FAIL' "${OUT}"/*.log || exit 1
   # Warnings from our QML. Those of Plasma do not count.
   ! grep -hE 'org\.plasmacenter.*(Error|Warning|TypeError|not |Unable|[Ff]ailed)|org\.plasmacenter[^ ]*\.qml:[0-9]+' "${OUT}"/*.log | sort | uniq -c | grep . || exit 1
-  [[ "$(ls "${OUT}"/*.png | wc -l)" == 31 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
+  [[ "$(ls "${OUT}"/*.png | wc -l)" == 32 ]] || { echo "FAIL: screenshots are missing" && exit 1; }
   exit 0
 fi
 
@@ -156,6 +158,36 @@ if [[ "${name}" == logout ]]; then
   ask promptAll 'find(screen, "taskManagerButton").click()'
   expect "it opens the Task Manager" opened ls /tmp
   expect "and closes the screen" "0 open" screens
+  exit 0
+fi
+if [[ "${name}" == shutdown ]]; then
+  python3 -I /tmp/app/distro/tools/fakesession.py >/tmp/session.log 2>&1 &
+  wait_for grep -q ready /tmp/session.log || cat /tmp/session.log >&2
+  dbus-update-activation-environment --all 2>/dev/null
+  mkdir -p "${HOME}/.local/share/applications"
+  for app in "asks Notebook accessories-text-editor" "freezes Pictures gwenview" "ignores Terminal utilities-terminal"; do
+    read -r how title icon <<<"${app}"
+    printf '[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=true\n' "${title}" "${icon}" >"${HOME}/.local/share/applications/stubborn-${how}.desktop"
+  done
+  kbuildsycoca6 >/dev/null 2>&1
+  for app in "asks Shopping" "freezes Holidays" "ignores Backup"; do
+    read -r how title <<<"${app}"
+    /tmp/app/build/bin/stubbornapp "${how}" "${title}" >/dev/null 2>&1 &
+  done
+  dolphin "${HOME}" >/dev/null 2>&1 & # this one does close
+  sleep 4
+  end() { gdbus call --session --dest org.kde.Shutdown --object-path /Shutdown --method "org.kde.Shutdown.$1" >/dev/null; }
+  running() { pgrep -cf '^/usr/libexec/merlos-shutdown$'; }
+  done_() { cat /tmp/session.log; }
+  end logout
+  expect "ours is the one that ends the session" 1 running
+  # KWin takes some seconds to say that one does not respond.
+  sleep 10
+  shot blockers
+  expect "one that closes is not waited for" 0 pgrep -cx dolphin
+  expect "and nothing is forced on the others" 3 pgrep -cx stubbornapp
+  pkill -KILL -x stubbornapp
+  expect "without them, the session ends" quit done_
   exit 0
 fi
 /usr/libexec/kactivitymanagerd >/dev/null 2>&1 &

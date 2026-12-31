@@ -80,3 +80,14 @@ target_compile_definitions(setuptest PRIVATE
 )
 add_dependencies(setuptest merlos-setup)
 set_tests_properties(setuptest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+
+ecm_add_test(shutdowntest.cpp
+    TEST_NAME shutdowntest
+    LINK_LIBRARIES merlos_shutdown_ui Qt6::Test
+)
+set_tests_properties(shutdowntest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+
+# Not a test: scripts/desktop.sh opens it to see what happens with one that does not close.
+add_executable(stubbornapp EXCLUDE_FROM_ALL stubbornapp.cpp)
+target_link_libraries(stubbornapp PRIVATE Qt6::Widgets)
+add_dependencies(shutdowntest stubbornapp)

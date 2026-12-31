@@ -1,0 +1,7 @@
+#!/bin/sh
+# What D-Bus starts to end the session (logout-screen.sh). If ours cannot, for whatever reason, that of Plasma takes its
+# place: signing out and shutting down have to be always possible.
+/usr/libexec/merlos-shutdown && exit
+# If it was left half way, the session server is still waiting, and would not answer to the next one.
+gdbus call --session --dest org.kde.ksmserver --object-path /KSMServer --method org.kde.KSMServerInterface.resetLogout >/dev/null 2>&1
+exec /usr/bin/plasma-shutdown
