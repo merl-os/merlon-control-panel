@@ -14,6 +14,9 @@ QQC2.ApplicationWindow {
     /** What is chosen, until it is saved: account, or "*" → "read" or "write". */
     property var chosen: ({})
     property bool started: false
+    /** There is something to show: until then it only has the header and the buttons. */
+    readonly property bool ready: Folder.loaded || Folder.error.length > 0
+    readonly property real wanted: Math.round(Math.min(Math.max(content.implicitHeight, ready ? 0 : 420), Screen.desktopAvailableHeight * 0.9))
     readonly property bool editable: Folder.loaded && Folder.refusal.length === 0 && !Folder.busy
     readonly property bool everyone: chosen["*"] !== undefined
     readonly property bool dirty: !Folder.shared || nameField.text !== Folder.name || JSON.stringify(sorted(chosen)) !== JSON.stringify(sorted(Folder.access))
@@ -50,13 +53,21 @@ QQC2.ApplicationWindow {
 
     title: i18nc("@title:window", "Share on the network")
     width: 480
-    height: Math.min(content.implicitHeight, Screen.desktopAvailableHeight * 0.9)
+    height: wanted
     minimumWidth: 400
-    minimumHeight: Math.min(content.implicitHeight, 420)
+    minimumHeight: Math.min(wanted, 420)
     flags: Qt.Dialog
     color: Kirigami.Theme.backgroundColor
-    visible: true
+    // It opens with its final size: the first time the service takes a while to start, and KWin may not let it grow later.
+    visible: ready || patience.late
 
+    Timer {
+        id: patience
+        property bool late: false
+        interval: 1500
+        running: true
+        onTriggered: late = true
+    }
     Shortcut {
         sequence: "Esc"
         onActivated: window.close()
@@ -132,6 +143,13 @@ QQC2.ApplicationWindow {
                             opacity: 0.7
                         }
                     }
+                }
+                QQC2.BusyIndicator {
+                    objectName: "loading"
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 60
+                    visible: !window.ready
+                    running: visible
                 }
                 Kirigami.InlineMessage {
                     objectName: "problem"
