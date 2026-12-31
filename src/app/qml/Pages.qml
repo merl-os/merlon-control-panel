@@ -141,6 +141,15 @@ Rectangle {
                     onClicked: modelData.isSection ? Navigator.openSection(modelData.id) : Navigator.openModule(modelData.id)
                 }
             }
+            SettingsCard {
+                Layout.fillWidth: true
+                visible: root.updates && !Updates.includesApps && Store.library.toString().length > 0
+                text: i18nc("@title", "App updates")
+                description: i18nc("@info", "Apps are updated from the Store")
+                icon.name: "appstore"
+                actionGlyph: "window_multiple"
+                onClicked: Qt.openUrlExternally(Store.library)
+            }
             VersionsCard {
                 Layout.fillWidth: true
                 visible: root.updates && Updates.versions.length > 0
@@ -152,7 +161,7 @@ Rectangle {
                 description: i18nc("@info", "On this system they are updated from Discover")
                 glyph: "laptop"
                 actionGlyph: "window_multiple"
-                onClicked: Updates.openStore()
+                onClicked: Updates.openDiscover()
             }
             Text {
                 Layout.topMargin: 40

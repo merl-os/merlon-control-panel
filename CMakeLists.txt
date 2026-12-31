@@ -32,4 +32,14 @@ endif()
 ki18n_install(po)
 install(FILES data/plasmacenter.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 
+configure_file(data/systemd/plasmacenter-updates.service.in plasmacenter-updates.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/plasmacenter-updates.service data/systemd/plasmacenter-updates.timer DESTINATION ${KDE_INSTALL_DATADIR}/systemd/user)
+# In share and not in lib because that is also where systemd looks in the folder of a user. It is asked
+# for by the session itself, without anybody having to turn it on.
+install(CODE "
+    set(wants \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${KDE_INSTALL_DATADIR}/systemd/user/graphical-session.target.wants\")
+    file(MAKE_DIRECTORY \"\${wants}\")
+    file(CREATE_LINK ../plasmacenter-updates.timer \"\${wants}/plasmacenter-updates.timer\" SYMBOLIC)
+")
+
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

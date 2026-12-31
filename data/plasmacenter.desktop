@@ -8,3 +8,5 @@ Exec=plasmacenter %u
 Icon=preferences-system
 Categories=Qt;KDE;Settings;
 StartupNotify=true
+# So that its notifications can be chosen in the settings.
+X-GNOME-UsesNotifications=true

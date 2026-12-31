@@ -1,5 +1,6 @@
 #include "updates.h"
 
+#include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -98,6 +99,16 @@ class UpdatesTest : public QObject
         "printf 'Runtime\\torg.kde.Platform\\t\\t6.9\\truntime/org.kde.Platform/x86_64/6.9\\t90 MB\\tflathub\\t222222222222\\n'\n"
         "printf 'KMines\\torg.kde.kmines\\t4.0\\tstable\\tapp/org.kde.kmines/x86_64/stable\\t9 MB\\tfedora\\t333333333333\\n'\n";
 
+    /** As fwupd 2.1.10 answers, with its test device. */
+    static constexpr auto s_firmware = R"(case $1 in
+        get-updates) if [[ -e "$dir/installed" ]]; then echo '{"Devices":[]}'; else echo '{"Devices":[
+            {"Name":"SSD","DeviceId":"a1","Version":"1","Releases":[{"Version":"2","Description":"<p>Fixes &amp; more:</p><ul><li>One</li><li>Two</li></ul>",
+             "UpdateMessage":"Plug it again"}]},
+            {"Name":"Dock","DeviceId":"b2","Version":"5","Releases":[{"Version":"6"}]}]}'; fi ;;
+        check-reboot-needed) [[ -e "$dir/installed" ]] || { echo '{"Error":{"Message":"No reboot is necessary"}}'; exit 2; } ;;
+        update) [[ $2 == a1 ]] || { echo '{"Error":{"Message":"The battery is low"}}'; exit 1; }; : >"$dir/installed" ;;
+    esac)";
+
 private Q_SLOTS:
     void initTestCase()
     {
@@ -168,7 +179,9 @@ private Q_SLOTS:
     {
         fake(u"rpm-ostree"_s, "[[ $1 == status ]] && exec /usr/bin/cat \"$dir/status.json\"; exit 77");
         fake(u"flatpak"_s, s_apps);
-        fake(u"fwupdmgr"_s, R"(echo '{"Devices":[{"Name":"SSD","DeviceId":"a1","Version":"1","Releases":[{"Version":"2"}]},{"Name":"Dock"}]}')");
+        fake(
+            u"fwupdmgr"_s,
+            R"([[ $1 == get-updates ]] || exit 2; echo '{"Devices":[{"Name":"SSD","DeviceId":"a1","Version":"1","Releases":[{"Version":"2"}]},{"Name":"Dock"}]}')");
         const auto all = updates();
         QVERIFY(all->includesSystem());
         QList<Updates::State> states;
@@ -280,6 +293,76 @@ private Q_SLOTS:
         QCOMPARE(current, QStringList({u"system"_s, u"org.kde.kcalc"_s, u"org.kde.kmines"_s}));
         QCOMPARE(calls().filter(u"upgrade"_s).size(), 2); // the check and the installation
         QCOMPARE(calls().filter(u"flatpak update --noninteractive --assumeyes"_s).size(), 1);
+    }
+
+    void firmwareIsOnlyInstalledIfAsked()
+    {
+        fake(u"fwupdmgr"_s, s_firmware);
+        fake(u"flatpak"_s, "[[ $1 == update ]] && exit; "_ba + s_apps);
+        const auto all = updates();
+        all->check();
+        QTRY_COMPARE(all->state(), Updates::Available);
+        QCOMPARE(ids(all->optionalItems()), QStringList({u"a1"_s, u"b2"_s}));
+        QCOMPARE(all->optionalItems().first().toMap()[u"changes"_s].toStringList(),
+                 QStringList({u"Fixes & more:"_s, u"• One"_s, u"• Two"_s, u"Plug it again"_s}));
+        QVERIFY(!all->isRestartPending());
+        QCOMPARE(calls().filter(u"fwupdmgr"_s).first(), u"fwupdmgr refresh --json"_s);
+
+        const QSignalSpy installed(all.get(), &Updates::installed);
+        all->install();
+        QTRY_COMPARE(installed.size(), 1);
+        QVERIFY(calls().filter(u"fwupdmgr update"_s).isEmpty());
+
+        all->installOptional(u"nothing"_s);
+        QCOMPARE(all->state(), Updates::UpToDate);
+        all->installOptional(u"a1"_s);
+        QCOMPARE(all->state(), Updates::Installing);
+        QCOMPARE(all->optionalItems().first().toMap()[u"current"_s].toBool(), true);
+        QCOMPARE(all->optionalItems().last().toMap()[u"current"_s].toBool(), false);
+        all->installOptional(u"b2"_s); // one at a time
+        QTRY_COMPARE(installed.size(), 2);
+        const QStringList updates = calls().filter(u"fwupdmgr update"_s);
+        QCOMPARE(updates.size(), 1);
+        QVERIFY(updates.first().startsWith(u"fwupdmgr update a1 --json --assume-yes"_s));
+        QVERIFY(all->error().isEmpty());
+        QVERIFY(all->optionalItems().isEmpty());
+        QVERIFY(all->isRestartPending());
+    }
+
+    void firmwareThatFailsSaysWhy()
+    {
+        fake(u"fwupdmgr"_s, s_firmware);
+        const auto all = updates();
+        all->check();
+        QTRY_COMPARE(all->state(), Updates::UpToDate);
+        const QSignalSpy installed(all.get(), &Updates::installed);
+        all->installOptional(u"b2"_s);
+        QTRY_COMPARE(installed.size(), 1);
+        QCOMPARE(all->error(), u"The battery is low"_s);
+        QCOMPARE(ids(all->optionalItems()), QStringList({u"a1"_s, u"b2"_s}));
+        QVERIFY(!all->isRestartPending());
+    }
+
+    void theStoreTakesTheApps()
+    {
+        fake(u"flatpak"_s, s_apps);
+        const Updates without(false);
+        QVERIFY(!without.includesApps());
+        const Updates with(true);
+        QVERIFY(with.includesApps());
+    }
+
+    void automaticUpdatesOfTheSystem()
+    {
+        const QString root = m_programs->path();
+        QVERIFY(!OstreeSource::isAutomatic(root));
+        QVERIFY(QDir(root).mkpath(u"etc/systemd/system/timers.target.wants"_s));
+        write(u"etc/rpm-ostreed.conf"_s, "# Something\n[Daemon]\n#AutomaticUpdatePolicy=none\nAutomaticUpdatePolicy=stage\n");
+        QVERIFY(!OstreeSource::isAutomatic(root));
+        QVERIFY(QFile::link(u"/usr/lib/systemd/system/nothing.timer"_s, root + u"/etc/systemd/system/timers.target.wants/rpm-ostreed-automatic.timer"_s));
+        QVERIFY(OstreeSource::isAutomatic(root));
+        write(u"etc/rpm-ostreed.conf"_s, "[Daemon]\nAutomaticUpdatePolicy=check\n");
+        QVERIFY(!OstreeSource::isAutomatic(root));
     }
 
     void whatFailsToInstallIsStillThere()

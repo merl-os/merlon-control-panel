@@ -3,8 +3,11 @@
 #include "sections.h"
 
 #include <KAuthorized>
+#include <KConfigGroup>
+#include <KDesktopFile>
 #include <KJsonUtils>
 #include <QSet>
+#include <QStandardPaths>
 
 #include <algorithm>
 
@@ -36,6 +39,13 @@ QString folded(const QString &text)
         }
     }
     return result;
+}
+
+/** Whether Discover starts with the session to look for updates. An account can turn it off with a file of its own. */
+bool discoverNotifies()
+{
+    const QString file = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, u"autostart/org.kde.discover.notifier.desktop"_s);
+    return !file.isEmpty() && !KDesktopFile(file).desktopGroup().readEntry("Hidden", false);
 }
 
 QVariantMap toMap(const Module &module)
@@ -131,6 +141,11 @@ QList<Module> ModuleCatalog::discover(const QString &platform)
         std::ranges::for_each(plugins, add);
     }
     add(KPluginMetaData(s_trashModule));
+    // It only says what the notifier of Discover does, and without it nothing would listen.
+    const auto options = std::ranges::find(result, u"kcm_updates"_s, &Module::id);
+    if (options != result.end()) {
+        options->relevant = discoverNotifies();
+    }
     return result;
 }
 
