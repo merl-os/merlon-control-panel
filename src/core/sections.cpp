@@ -21,7 +21,7 @@ const std::array s_sections{
             "system-software-update",
             kli18nc("@title settings section", "Software update"),
             nullptr,
-            kli18nc("@info settings section", "Updates for the system and the apps, installed versions"),
+            kli18nc("@info settings section", "Updates for the system and the firmware, installed versions"),
             true},
 
     Section{"taskbar",

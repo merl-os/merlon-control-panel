@@ -1,25 +1,14 @@
 #include "taskmanager.h"
 
-#include <KConfigGroup>
-#include <KDesktopFile>
+#include "companions.h"
+
 #include <QHash>
-#include <QStandardPaths>
 
 using namespace Qt::StringLiterals;
 
-namespace
-{
-/** Whether there is something that opens its addresses, whoever has installed it. */
-bool isInstalled()
-{
-    const QString file = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, u"taskmanager.desktop"_s);
-    return !file.isEmpty() && KDesktopFile(file).desktopGroup().readXdgListEntry("MimeType").contains("x-scheme-handler/taskmanager"_L1);
-}
-}
-
 TaskManager::TaskManager(QObject *parent)
     : QObject(parent)
-    , m_installed(isInstalled())
+    , m_installed(Companions::opens(u"taskmanager.desktop"_s, u"taskmanager"_s))
 {
 }
 

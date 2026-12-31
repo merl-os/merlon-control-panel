@@ -30,6 +30,11 @@ ecm_add_test(taskmanagertest.cpp
     LINK_LIBRARIES plasmacenter_ui Qt6::Test
 )
 
+ecm_add_test(updatenoticetest.cpp
+    TEST_NAME updatenoticetest
+    LINK_LIBRARIES plasmacenter_ui Qt6::Test
+)
+
 ecm_add_test(taskbartest.cpp
     TEST_NAME taskbartest
     LINK_LIBRARIES plasmacenter_ui Qt6::Test

@@ -1,4 +1,5 @@
 #include "taskmanager.h"
+#include "companions.h"
 
 #include <QDir>
 #include <QFile>
@@ -37,6 +38,16 @@ private Q_SLOTS:
         QCOMPARE(taskManager.home().isEmpty(), !installed);
         QCOMPARE(taskManager.about(u"kcm_cpu"_s), installed ? QUrl(u"taskmanager:performance/cpu"_s) : QUrl());
         QCOMPARE(taskManager.about(u"kcm_fonts"_s), QUrl());
+        QVERIFY(Store().library().isEmpty());
+        if (installed) {
+            QVERIFY(QFile::copy(folder.filePath(u"applications/taskmanager.desktop"_s), folder.filePath(u"applications/appstore.desktop"_s)));
+            QVERIFY(Store().library().isEmpty()); // it opens those of another one
+            QFile desktop(folder.filePath(u"applications/appstore.desktop"_s));
+            QVERIFY(desktop.open(QIODevice::WriteOnly));
+            desktop.write("[Desktop Entry]\nType=Application\nExec=true %u\nMimeType=x-scheme-handler/appstream;x-scheme-handler/appstore;\n");
+            desktop.close();
+            QCOMPARE(Store().library(), QUrl(u"appstore:library"_s));
+        }
     }
 };
 

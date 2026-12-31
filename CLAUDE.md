@@ -67,10 +67,15 @@ After a change in the skin or in `ModulePage`, run `test`, the whole of `gallery
   - `Navigator`: the single source of truth about the visible page (section, module, history, search). QML and the window only react to it. Its *leave
     guard* can cancel leaving a module with unsaved changes.
   - `Updates`: the “Software update” page. It gathers several `UpdateSource`, which call the programs of the system (`rpm-ostree`, `flatpak`,
-    `fwupdmgr`) and read their output; `updatestest` replaces them with fake programs in `PATH`. **Never try `install()` on the host**: it really
-    updates.
+    `fwupdmgr`) and read their output; `updatestest` replaces them with fake programs in `PATH`. **Never try `install()` or `installOptional()` on the
+    host**: they really update, and firmware cannot be undone. fwupd has a fake device for that: in a container, `TestDevices=true` under `[fwupd]` in
+    `/etc/fwupd/fwupd.conf` (and `NeedsReboot=true` under `[test]`).
   - `HostName`: the name of the computer, which is changed by `systemd-hostnamed` (polkit asks for the password). `hostnametest` uses a fake one on its own
     D-Bus. **Never try `rename()` on the host.**
+- Who updates what: the system, its packages and the firmware, here; the Flatpak applications, Merlon Store, where it is installed (`Store`, in
+  `companions.h`; its page is `appstore:library`). `UpdateNotice` (`plasmacenter --notify-updates`) is what the timer of `data/systemd` starts, without a
+  window. With automatic updates (`AutomaticUpdatePolicy=stage`) it only speaks of the system once the new version is ready. `kcm_updates` only
+  configures the notifier of Discover, so it is hidden where that does not start.
 - `TaskManager` (in `src/app`): the links to the Task Manager (`../merlon-taskmanager`), which opens with `taskmanager:<page>` addresses. They are only
   shown if a `.desktop` file that handles them is installed. The module → page table is here.
 - `Taskbar` (in `src/app`): the Personalization → Taskbar page. It stores nothing: it sends a script to `plasmashell` over D-Bus (`evaluateScript`), which

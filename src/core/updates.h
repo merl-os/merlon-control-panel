@@ -16,11 +16,13 @@ class Updates : public QObject
     Q_PROPERTY(State state READ state NOTIFY changed)
     /** Maps with: id, name, detail, icon, glyph, changes (list of texts), current (being installed). */
     Q_PROPERTY(QVariantList items READ items NOTIFY changed)
-    /** The same, for those that are not installed from here. */
+    /** The same, for those that are only installed one by one. */
     Q_PROPERTY(QVariantList optionalItems READ optionalItems NOTIFY changed)
     /** Of the system, newest first. See OstreeSource::Status. */
     Q_PROPERTY(QVariantList versions READ versions NOTIFY changed)
     Q_PROPERTY(bool restartPending READ isRestartPending NOTIFY changed)
+    /** False if the applications are updated by another one, the store. */
+    Q_PROPERTY(bool includesApps READ includesApps CONSTANT)
     /** False if the system's own packages are updated by another application. */
     Q_PROPERTY(bool includesSystem READ includesSystem CONSTANT)
     Q_PROPERTY(QString error READ error NOTIFY changed)
@@ -40,15 +42,17 @@ public:
     };
     Q_ENUM(State)
 
-    explicit Updates(QObject *parent = nullptr);
+    /** @param withApps is false where the store updates the Flatpak applications */
+    explicit Updates(bool withApps = true, QObject *parent = nullptr);
     /** With other sources, for the tests. The system's one has to be there too if it is used. */
-    Updates(std::vector<std::unique_ptr<UpdateSource>> sources, QObject *parent = nullptr);
+    explicit Updates(std::vector<std::unique_ptr<UpdateSource>> sources, QObject *parent = nullptr);
 
     State state() const;
     QVariantList items() const;
     QVariantList optionalItems() const;
     QVariantList versions() const;
     bool isRestartPending() const;
+    bool includesApps() const;
     bool includesSystem() const;
     QString error() const;
     QString lastCheck() const;
@@ -62,10 +66,12 @@ public:
     Q_INVOKABLE void checkOnce();
     /** All but the optional ones. It goes on if the window is closed. */
     Q_INVOKABLE void install();
+    /** One of the optional ones, by its id. */
+    Q_INVOKABLE void installOptional(const QString &id);
     /** Plasma asks first. */
     Q_INVOKABLE void restart() const;
-    /** Discover, for what is not installed from here. */
-    Q_INVOKABLE void openStore() const;
+    /** Discover, for the packages of the systems that are not an image. */
+    Q_INVOKABLE void openDiscover() const;
 
 Q_SIGNALS:
     void changed();
@@ -78,6 +84,7 @@ private:
     void sourceFinished(UpdateSource *source, const QString &error);
     void setProgress(double done, const QString &step);
     bool isBusy() const;
+    void startInstalling(const QList<UpdateSource *> &queue);
     QVariantList list(bool optional) const;
 
     std::vector<std::unique_ptr<UpdateSource>> m_sources;

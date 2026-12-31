@@ -10,6 +10,11 @@ ColumnLayout {
 
     readonly property bool busy: Updates.state === Updates.Checking || Updates.state === Updates.Installing
     readonly property bool pending: Updates.items.length > 0
+    readonly property bool firmware: Updates.optionalItems.some(item => item.current)
+
+    FirmwareDialog {
+        id: firmwareDialog
+    }
 
     spacing: 4
     Component.onCompleted: Updates.checkOnce()
@@ -95,13 +100,14 @@ ColumnLayout {
                 visible: text.length > 0
                 text: {
                     if (Updates.state === Updates.Installing) {
-                        return i18nc("@info", "You can keep using the computer, and even close this window.");
+                        return root.firmware ? i18nc("@info", "Keep the computer on and plugged in, and do not unplug the device, until it finishes.")
+                                             : i18nc("@info", "You can keep using the computer, and even close this window.");
                     }
                     if (Updates.state === Updates.Checking) {
                         return Updates.step;
                     }
                     if (Updates.restartPending) {
-                        return i18nc("@info", "The system is already updated and will be used after restarting.");
+                        return i18nc("@info", "What was installed will be used after restarting.");
                     }
                     return Updates.lastCheck ? i18nc("@info %1 is a date or a time ago", "Last checked: %1", Updates.lastCheck) : "";
                 }
@@ -157,6 +163,7 @@ ColumnLayout {
 
             Layout.fillWidth: true
             update: modelData
+            installing: Updates.state === Updates.Installing && !root.firmware
         }
     }
 
@@ -179,10 +186,16 @@ ColumnLayout {
 
             Layout.fillWidth: true
             text: modelData.name
-            description: i18nc("@info %1 are versions", "Firmware %1, installed from Discover", modelData.detail)
+            objectName: "firmware"
+            actionGlyph: root.busy ? "" : "chevron_right"
+            description: modelData.current ? Updates.step : i18nc("@info %1 are versions", "Firmware %1", modelData.detail)
             glyph: modelData.glyph
-            actionGlyph: "window_multiple"
-            onClicked: Updates.openStore()
+            onClicked: {
+                if (!root.busy) {
+                    firmwareDialog.update = modelData;
+                    firmwareDialog.open();
+                }
+            }
         }
     }
 }

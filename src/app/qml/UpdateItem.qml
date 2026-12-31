@@ -7,6 +7,8 @@ ExpandingCard {
 
     /** One of Updates.items. */
     required property var update
+    /** Whether those of its list are being installed. */
+    required property bool installing
 
     text: update.name
     description: update.detail
@@ -14,7 +16,7 @@ ExpandingCard {
     icon.name: update.icon
     details: update.changes
     status: {
-        if (Updates.state !== Updates.Installing) {
+        if (!installing) {
             return "";
         }
         return update.current ? Updates.step : i18nc("@info:status of an update", "Waiting");

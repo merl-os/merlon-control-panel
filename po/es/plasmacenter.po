@@ -108,8 +108,8 @@ msgid "File manager"
 msgstr "Administrador de archivos"
 
 msgctxt "@info settings section"
-msgid "Updates for the system and the apps, installed versions"
-msgstr "Actualizaciones del sistema y de las aplicaciones, versiones instaladas"
+msgid "Updates for the system and the firmware, installed versions"
+msgstr "Actualizaciones del sistema y del firmware, versiones instaladas"
 
 msgctxt "@info settings section"
 msgid "Dolphin's behavior and views, trash"
@@ -402,8 +402,8 @@ msgid "Not connected"
 msgstr "Sin conexión"
 
 msgctxt "@info"
-msgid "Updates and frequency"
-msgstr "Actualizaciones y frecuencia"
+msgid "System and firmware"
+msgstr "Sistema y firmware"
 
 msgctxt "@title settings page"
 msgid "Update options"
@@ -458,8 +458,8 @@ msgid "You can keep using the computer, and even close this window."
 msgstr "Puede seguir usando el equipo, e incluso cerrar esta ventana."
 
 msgctxt "@info"
-msgid "The system is already updated and will be used after restarting."
-msgstr "El sistema ya está actualizado; los cambios se usarán al reiniciar."
+msgid "What was installed will be used after restarting."
+msgstr "Lo que se ha instalado se usará al reiniciar."
 
 msgctxt "@action:button"
 msgid "Check for updates"
@@ -478,8 +478,8 @@ msgid "Optional updates"
 msgstr "Actualizaciones opcionales"
 
 msgctxt "@info %1 are versions"
-msgid "Firmware %1, installed from Discover"
-msgstr "Firmware %1; se instala desde Discover"
+msgid "Firmware %1"
+msgstr "Firmware %1"
 
 msgctxt "@info:status of an update"
 msgid "Waiting"
@@ -572,12 +572,12 @@ msgid "Some updates could not be installed"
 msgstr "No se han podido instalar algunas actualizaciones"
 
 msgctxt "@info notification"
-msgid "Restart the computer to finish updating the system."
-msgstr "Reinicie el equipo para terminar de actualizar el sistema."
+msgid "Restart the computer to finish updating."
+msgstr "Reinicie el equipo para terminar de actualizar."
 
 msgctxt "@info notification"
-msgid "The apps are up to date."
-msgstr "Las aplicaciones están al día."
+msgid "There is nothing else to do."
+msgstr "No hay que hacer nada más."
 
 msgctxt "@action:button changes the name of the computer"
 msgid "Rename"
@@ -734,3 +734,53 @@ msgstr "La esquina que hay después del reloj oculta todas las ventanas y las vu
 msgctxt "@action:button"
 msgid "Restore defaults"
 msgstr "Restablecer"
+
+msgctxt "@title"
+msgid "App updates"
+msgstr "Actualizaciones de las aplicaciones"
+
+msgctxt "@info"
+msgid "Apps are updated from the Store"
+msgstr "Las aplicaciones se actualizan desde la Tienda"
+
+msgctxt "@info"
+msgid "Keep the computer on and plugged in, and do not unplug the device, until it finishes."
+msgstr "No apague ni desenchufe el equipo, ni desconecte el dispositivo, hasta que termine."
+
+msgctxt "@info"
+msgid "The firmware could not be installed."
+msgstr "No se pudo instalar el firmware."
+
+msgctxt "@info:shell"
+msgid "Look for updates, say it in a notification if there are any, and quit"
+msgstr "Buscar actualizaciones, avisar con una notificación si las hay y salir"
+
+msgctxt "@info notification %1 is a device"
+msgid "Firmware of %1"
+msgstr "Firmware de %1"
+
+msgctxt "@title:window notification"
+msgid "Restart to finish updating"
+msgstr "Reinicie para terminar de actualizar"
+
+msgctxt "@title:window notification"
+msgid "%1 update available"
+msgid_plural "%1 updates available"
+msgstr[0] "%1 actualización disponible"
+msgstr[1] "%1 actualizaciones disponibles"
+
+msgctxt "@info notification"
+msgid "Version %1 of the system is ready, and will be used after restarting."
+msgstr "La versión %1 del sistema está lista y se usará al reiniciar."
+
+msgctxt "@info notification %1 is a list of updates and %2 a number"
+msgid "%1 and %2 more"
+msgstr "%1 y %2 más"
+
+msgctxt "@action:button opens the page of the updates"
+msgid "See updates"
+msgstr "Ver actualizaciones"
+
+msgctxt "@action:button"
+msgid "Install"
+msgstr "Instalar"

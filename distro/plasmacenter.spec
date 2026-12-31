@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        24%{?dist}
+Release:        25%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -204,6 +204,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %files -f %{name}.lang
 %{_bindir}/%{name}
 %{_datadir}/applications/%{name}.desktop
+%dir %{_datadir}/systemd/user/graphical-session.target.wants
+%{_datadir}/systemd/user/graphical-session.target.wants/%{name}-updates.timer
+%{_datadir}/systemd/user/%{name}-updates.service
+%{_datadir}/systemd/user/%{name}-updates.timer
 %dir %{_datadir}/licenses/%{name}
 %license %{_datadir}/licenses/%{name}/LICENSE
 %license %{_datadir}/licenses/%{name}/fluentui-system-icons.txt
@@ -298,6 +302,9 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
+* Thu Dec 31 2026 Merlon - 0.1.0-25
+- The settings take care of the system and the firmware, and say it in a notification; where Merlon Store is installed, the applications are left to it
+
 * Thu Dec 31 2026 Merlon - 0.1.0-24
 - The window that shares a folder opens with its final size
 

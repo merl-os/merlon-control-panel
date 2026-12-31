@@ -1,0 +1,12 @@
+[Unit]
+Description=Look for updates of the system and the firmware several times a day
+PartOf=graphical-session.target
+
+# More often than the system downloads its new versions, which is once a day: only then is it said the same day.
+[Timer]
+OnActiveSec=10min
+OnUnitInactiveSec=6h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=graphical-session.target

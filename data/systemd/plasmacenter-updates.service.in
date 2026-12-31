@@ -1,0 +1,11 @@
+[Unit]
+Description=Look for updates of the system and the firmware
+
+[Service]
+Type=oneshot
+ExecStart=@KDE_INSTALL_FULL_BINDIR@/plasmacenter --notify-updates
+Nice=10
+IOSchedulingClass=idle
+# It waits for a while for its notification to be answered, and for the system to end what it is doing.
+TimeoutStartSec=30min
+Slice=background.slice
