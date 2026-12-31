@@ -31,8 +31,10 @@ public:
     virtual void check() = 0;
     /** Installs everything in items(). Ends with finished(). */
     virtual void install() = 0;
-    /** Optional updates are only listed: installing them is left to another application. */
+    /** Optional updates are only installed one by one, when somebody asks for that one. */
     virtual bool isOptional() const;
+    /** Installs one of the optional ones. Ends with finished(). */
+    virtual void installOne(const QString &id);
     /** Something is installed that will not be used until the computer restarts. */
     virtual bool isRestartPending() const;
 
@@ -78,6 +80,9 @@ public:
     bool isRestartPending() const override;
     QVariantList versions() const;
 
+    /** Whether new versions are downloaded and left ready without asking. @param root is only for the tests */
+    static bool isAutomatic(const QString &root = {});
+
 private:
     void readStatus(const QString &earlierError);
 
@@ -121,4 +126,11 @@ public:
     void check() override;
     void install() override;
     bool isOptional() const override;
+    void installOne(const QString &id) override;
+    bool isRestartPending() const override;
+
+private:
+    void list(const QString &earlierError);
+
+    bool m_restartPending = false;
 };

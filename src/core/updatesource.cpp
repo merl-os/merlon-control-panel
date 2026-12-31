@@ -1,10 +1,13 @@
 #include "updatesource.h"
 
+#include <KConfig>
+#include <KConfigGroup>
 #include <KLazyLocalizedString>
 #include <KLocalizedString>
 #include <KOSRelease>
 #include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -34,6 +37,29 @@ bool isInstalled(const QString &program)
     return !QStandardPaths::findExecutable(program).isEmpty();
 }
 
+/** What the makers of the firmware write, which is a bit of HTML, as lines of plain text. */
+QStringList plainLines(QString html)
+{
+    static const QRegularExpression item(u"<li>\\s*"_s);
+    static const QRegularExpression end(u"</(p|li)>"_s);
+    static const QRegularExpression tag(u"<[^>]*>"_s);
+    html.replace(item, u"• "_s).replace(end, u"\n"_s).remove(tag);
+    html.replace("&lt;"_L1, "<"_L1).replace("&gt;"_L1, ">"_L1).replace("&quot;"_L1, "\""_L1).replace("&apos;"_L1, "'"_L1).replace("&amp;"_L1, "&"_L1);
+    QStringList lines;
+    for (const QString &line : html.split(u'\n')) {
+        if (const QString text = line.simplified(); !text.isEmpty()) {
+            lines << text;
+        }
+    }
+    return lines;
+}
+
+/** With --json, fwupdmgr says what went wrong in its output. */
+QString firmwareError(const QByteArray &output)
+{
+    return QJsonDocument::fromJson(output).object()["Error"_L1].toObject()["Message"_L1].toString();
+}
+
 /** The last thing a program complained about, without its "error:". */
 QString lastError(const QByteArray &output)
 {
@@ -54,6 +80,12 @@ void UpdateSource::load()
 bool UpdateSource::isOptional() const
 {
     return false;
+}
+
+void UpdateSource::installOne(const QString &id)
+{
+    Q_UNUSED(id)
+    Q_EMIT finished({});
 }
 
 bool UpdateSource::isRestartPending() const
@@ -113,6 +145,14 @@ bool OstreeSource::isRestartPending() const
 QVariantList OstreeSource::versions() const
 {
     return m_status.versions;
+}
+
+bool OstreeSource::isAutomatic(const QString &root)
+{
+    const KConfig config(root + "/etc/rpm-ostreed.conf"_L1, KConfig::SimpleConfig);
+    // A link that leads nowhere when seen from outside of the system is enough.
+    const QFileInfo timer(root + "/etc/systemd/system/timers.target.wants/rpm-ostreed-automatic.timer"_L1);
+    return config.group(u"Daemon"_s).readEntry("AutomaticUpdatePolicy") == "stage"_L1 && (timer.exists() || timer.isSymLink());
 }
 
 OstreeSource::Status OstreeSource::parse(const QByteArray &json)
@@ -423,13 +463,19 @@ QList<UpdateSource::Item> FirmwareSource::parse(const QByteArray &json)
         if (releases.isEmpty()) {
             continue;
         }
+        const QJsonObject release = releases.first().toObject();
+        QStringList changes = plainLines(release["Description"_L1].toString());
+        // What has to be done by hand afterwards, such as unplugging it.
+        if (const QString message = release["UpdateMessage"_L1].toString(device["UpdateMessage"_L1].toString()); !message.isEmpty()) {
+            changes << message;
+        }
         items.append(Item{
             .id = device["DeviceId"_L1].toString(),
             .name = device["Name"_L1].toString(),
-            .detail = i18nc("@info installed version and new one", "%1 → %2", device["Version"_L1].toString(), releases.first()["Version"_L1].toString()),
+            .detail = i18nc("@info installed version and new one", "%1 → %2", device["Version"_L1].toString(), release["Version"_L1].toString()),
             .icon = {},
             .glyph = u"developer_board"_s,
-            .changes = {},
+            .changes = changes,
         });
     }
     return items;
@@ -445,17 +491,57 @@ bool FirmwareSource::isOptional() const
     return true;
 }
 
+bool FirmwareSource::isRestartPending() const
+{
+    return m_restartPending;
+}
+
 void FirmwareSource::check()
 {
+    // The list of what there is, which not every system downloads by itself. It does nothing if it already has that of
+    // today, and without network the one from before is enough.
+    run(s_fwupd, {u"refresh"_s, u"--json"_s}, [this](int, const QByteArray &, const QString &) {
+        list({});
+    });
+}
+
+void FirmwareSource::list(const QString &earlierError)
+{
     const QStringList arguments{u"get-updates"_s, u"--json"_s, u"--no-unreported-check"_s, u"--no-metadata-check"_s};
-    run(s_fwupd, arguments, [this](int exitCode, const QByteArray &output, const QString &) {
+    run(s_fwupd, arguments, [this, earlierError](int exitCode, const QByteArray &output, const QString &) {
         m_items = exitCode == 0 || exitCode == s_fwupdNothing ? parse(output) : QList<Item>();
-        // Many computers have nothing that it can handle, and that is not worth a warning.
-        Q_EMIT finished({});
+        // It is only a yes if it says so: the ones before 2.0.5 do not know the question.
+        run(s_fwupd, {u"check-reboot-needed"_s, u"--json"_s}, [this, earlierError](int exitCode, const QByteArray &, const QString &) {
+            m_restartPending = exitCode == 0;
+            // Many computers have nothing that it can handle, and that is not worth a warning.
+            Q_EMIT finished(earlierError);
+        });
     });
 }
 
 void FirmwareSource::install()
 {
     Q_EMIT finished({});
+}
+
+void FirmwareSource::installOne(const QString &id)
+{
+    // How far it is goes back and forth, and with --json it is not said. The questions are asked here, before this.
+    Q_EMIT progress(-1, i18nc("@info:status", "Installing"), id);
+    const QStringList arguments{u"update"_s,
+                                id,
+                                u"--json"_s,
+                                u"--assume-yes"_s,
+                                u"--no-unreported-check"_s,
+                                u"--no-metadata-check"_s,
+                                u"--no-remote-check"_s,
+                                u"--no-reboot-check"_s};
+    run(s_fwupd, arguments, [this](int exitCode, const QByteArray &output, const QString &error) {
+        if (exitCode == 0) {
+            list({});
+            return;
+        }
+        const QString reason = firmwareError(output);
+        list(!reason.isEmpty() ? reason : !error.isEmpty() ? error : i18nc("@info", "The firmware could not be installed."));
+    });
 }

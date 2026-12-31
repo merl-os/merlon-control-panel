@@ -67,6 +67,20 @@ class HostNameTest : public QObject
     QString m_address;
     std::unique_ptr<FakeHostnamed> m_fake;
 
+    /** Among what is seen: what a dialog puts in PageDialog belongs to the dialog. */
+    static QQuickItem *find(QQuickItem *item, const QString &name)
+    {
+        if (item->objectName() == name) {
+            return item;
+        }
+        for (QQuickItem *child : item->childItems()) {
+            if (QQuickItem *found = find(child, name)) {
+                return found;
+            }
+        }
+        return nullptr;
+    }
+
     QDBusConnection service()
     {
         return QDBusConnection::connectToBus(m_address, u"service"_s);
@@ -238,7 +252,7 @@ private Q_SLOTS:
 
         auto dialog = root->property("dialog").value<QObject *>();
         const auto item = [dialog](const char *name) {
-            return dialog->property("contentItem").value<QObject *>()->findChild<QQuickItem *>(QString::fromLatin1(name));
+            return find(dialog->property("contentItem").value<QQuickItem *>(), QString::fromLatin1(name));
         };
         const auto type = [&view, &item](const char *text) {
             item("name")->setProperty("text", QString());

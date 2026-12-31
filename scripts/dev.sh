@@ -50,14 +50,21 @@ case "${cmd}" in
     prefix="${1:-${HOME}/.local}"
     build
     in_container bash -c 'rm -rf build/stage && cmake --install build --prefix build/stage >/dev/null'
-    (cd "${ROOT}/build/stage" && find . -type f -printf '%P\n') | while read -r file; do
-      if [[ "${cmd}" == install ]]; then
+    (cd "${ROOT}/build/stage" && find . ! -type d -printf '%P\n') | while read -r file; do
+      if [[ "${cmd}" == install && -L "${ROOT}/build/stage/${file}" ]]; then
+        mkdir -p "$(dirname "${prefix}/${file}")"
+        cp -Pf "${ROOT}/build/stage/${file}" "${prefix}/${file}"
+      elif [[ "${cmd}" == install ]]; then
         install -D -m "$(stat -c %a "${ROOT}/build/stage/${file}")" "${ROOT}/build/stage/${file}" "${prefix}/${file}"
       else
         rm -f "${prefix}/${file}"
       fi
       echo "${prefix}/${file}"
     done
+    # systemd starts the program with its full path, and that path was not known at build time.
+    [[ "${cmd}" == uninstall ]] || sed -i "s,^ExecStart=[^ ]*,ExecStart=${prefix}/bin/plasmacenter," "${prefix}/share/systemd/user/plasmacenter-updates.service"
+    # So that systemd learns about the timer that looks for updates; this does not start it.
+    [[ "${prefix}" != "${HOME}/.local" ]] || systemctl --user daemon-reload
     ;;
   distro)
     # The app and the additions of the distribution as they end up in the system: sandbox.sh and the RPM.

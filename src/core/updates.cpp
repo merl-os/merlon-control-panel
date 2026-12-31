@@ -13,11 +13,13 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-std::vector<std::unique_ptr<UpdateSource>> allSources()
+std::vector<std::unique_ptr<UpdateSource>> allSources(bool withApps)
 {
     std::vector<std::unique_ptr<UpdateSource>> sources;
     sources.push_back(std::make_unique<OstreeSource>());
-    sources.push_back(std::make_unique<FlatpakSource>());
+    if (withApps) {
+        sources.push_back(std::make_unique<FlatpakSource>());
+    }
     sources.push_back(std::make_unique<FirmwareSource>());
     return sources;
 }
@@ -30,8 +32,8 @@ KConfigGroup state()
 constexpr auto s_lastCheck = "LastCheck";
 }
 
-Updates::Updates(QObject *parent)
-    : Updates(allSources(), parent)
+Updates::Updates(bool withApps, QObject *parent)
+    : Updates(allSources(withApps), parent)
 {
 }
 
@@ -126,6 +128,13 @@ bool Updates::isRestartPending() const
     });
 }
 
+bool Updates::includesApps() const
+{
+    return std::ranges::any_of(m_sources, [](const auto &source) {
+        return qobject_cast<const FlatpakSource *>(source.get()) != nullptr;
+    });
+}
+
 bool Updates::includesSystem() const
 {
     return std::ranges::any_of(m_sources, [](const auto &source) {
@@ -211,21 +220,41 @@ void Updates::install()
     if (isBusy()) {
         return;
     }
+    QList<UpdateSource *> queue;
     for (const auto &source : m_sources) {
         if (!source->isOptional() && !source->items().isEmpty()) {
-            m_queue.append(source.get());
+            queue.append(source.get());
         }
     }
-    if (m_queue.isEmpty()) {
+    if (!queue.isEmpty()) {
+        startInstalling(queue);
+        queue.first()->install();
+    }
+}
+
+void Updates::installOptional(const QString &id)
+{
+    if (isBusy()) {
         return;
     }
-    m_queued = m_queue.size();
+    const auto source = std::ranges::find_if(m_sources, [&id](const auto &source) {
+        return source->isOptional() && std::ranges::find(source->items(), id, &UpdateSource::Item::id) != source->items().end();
+    });
+    if (source != m_sources.end()) {
+        startInstalling({source->get()});
+        (*source)->installOne(id);
+    }
+}
+
+void Updates::startInstalling(const QList<UpdateSource *> &queue)
+{
+    m_queue = queue;
+    m_queued = queue.size();
     m_errors.clear();
     m_state = Installing;
     m_keepRunning.emplace();
     setProgress(0, {});
     Q_EMIT changed();
-    m_queue.first()->install();
 }
 
 void Updates::sourceFinished(UpdateSource *source, const QString &error)
@@ -272,7 +301,7 @@ void Updates::restart() const
     QDBusConnection::sessionBus().asyncCall(message);
 }
 
-void Updates::openStore() const
+void Updates::openDiscover() const
 {
     QProcess::startDetached(u"plasma-discover"_s, {u"--mode"_s, u"update"_s});
 }

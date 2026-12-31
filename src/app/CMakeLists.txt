@@ -1,11 +1,13 @@
 # Everything but main(), so that the tests can use it too.
 qt_add_library(plasmacenter_ui STATIC
+    companions.cpp
     hardwarewatcher.cpp
     mainwindow.cpp
     modulepage.cpp
     systeminfo.cpp
     taskbar.cpp
     taskmanager.cpp
+    updatenotice.cpp
 )
 file(GLOB icons RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS icons/*.svg)
 qt_add_qml_module(plasmacenter_ui
@@ -16,9 +18,11 @@ qt_add_qml_module(plasmacenter_ui
         qml/ChoiceRow.qml
         qml/DeviceCard.qml
         qml/ExpandingCard.qml
+        qml/FirmwareDialog.qml
         qml/Glyph.qml
         qml/ModuleHeader.qml
         qml/ModuleNavigation.qml
+        qml/PageDialog.qml
         qml/PageTitle.qml
         qml/Pages.qml
         qml/RenameDialog.qml

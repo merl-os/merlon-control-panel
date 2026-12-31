@@ -147,7 +147,7 @@ RowLayout {
             if (Updates.items.length > 0) {
                 return i18nc("@info:status", "Updates available");
             }
-            return Updates.lastCheck ? i18nc("@info %1 is a date or a time ago", "Last checked: %1", Updates.lastCheck) : i18nc("@info", "Updates and frequency");
+            return Updates.lastCheck ? i18nc("@info %1 is a date or a time ago", "Last checked: %1", Updates.lastCheck) : i18nc("@info", "System and firmware");
         }
         onClicked: Navigator.openSection("update")
     }

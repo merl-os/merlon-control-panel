@@ -19,8 +19,12 @@ The app is shown as Settings. The program, the packages and the configuration ar
 - Names, descriptions and icons (Fluent, MIT licence) like those of Windows 11 on the pages that also exist there; the search still finds
   the names of Plasma.
 - Windows 11 cards, switches and controls inside the modules too, in light and dark.
-- System updates (rpm-ostree) and app updates (Flatpak) on a single page, like Windows Update: check, install, restart, and which version is
-  installed. Firmware is offered as optional and installed from Discover.
+- System updates (rpm-ostree) with the packages added to it, and those of the firmware (fwupd), on a single page like Windows Update: check,
+  install, restart, and which version is installed. Firmware is optional: each device is updated when you ask for it. Apps (Flatpak) are left to
+  [Merlon Store](https://github.com/merl-os/merlon-store); where it is not installed, they are on this page too.
+- A notification says, once for each version, that the system only has to restart to use what it has downloaded, or that there is something to
+  install. It takes the place of that of Discover, which has to be turned off apart: MerlOS does, and elsewhere an account does it with a
+  `~/.config/autostart/org.kde.discover.notifier.desktop` that says `Hidden=true` under `[Desktop Entry]`.
 - The name of the computer can be changed from Home, System or About, with the password of an administrator.
 - Changes are saved right away in the modules that support it; the others show “Apply”.
 

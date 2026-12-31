@@ -4,6 +4,7 @@
 #include "singletons.h"
 #include "skin.h"
 #include "skinstyle.h"
+#include "updatenotice.h"
 
 #include <KAboutData>
 #include <KCrash>
@@ -49,8 +50,8 @@ void notifyInstalled(const Updates &updates)
     const QString title = updates.error().isEmpty() ? i18nc("@title:window notification", "Updates installed")
                                                     : i18nc("@title:window notification", "Some updates could not be installed");
     const QString text = !updates.error().isEmpty() ? updates.error()
-        : updates.isRestartPending()                ? i18nc("@info notification", "Restart the computer to finish updating the system.")
-                                                    : i18nc("@info notification", "The apps are up to date.");
+        : updates.isRestartPending()                ? i18nc("@info notification", "Restart the computer to finish updating.")
+                                                    : i18nc("@info notification", "There is nothing else to do.");
     auto message = QDBusMessage::createMethodCall(u"org.freedesktop.Notifications"_s,
                                                   u"/org/freedesktop/Notifications"_s,
                                                   u"org.freedesktop.Notifications"_s,
@@ -93,8 +94,18 @@ int main(int argc, char **argv)
     parser.addPositionalArgument(u"page"_s, i18nc("@info:shell", "Module or section to open, such as kcm_kscreen or network"), u"[page]"_s);
     parser.addOption({u"list-modules"_s, i18nc("@info:shell", "List the installed modules by section and quit")});
     parser.addOption({u"screenshot"_s, i18nc("@info:shell", "Save a picture of the window to a file and quit"), u"file"_s});
+    parser.addOption({u"notify-updates"_s, i18nc("@info:shell", "Look for updates, say it in a notification if there are any, and quit")});
     parser.process(app);
     about.processCommandLine(&parser);
+
+    if (parser.isSet(u"notify-updates"_s)) {
+        const Store store;
+        Updates updates(store.library().isEmpty());
+        UpdateNotice notice(&updates, OstreeSource::isAutomatic());
+        QObject::connect(&notice, &UpdateNotice::finished, &app, &QCoreApplication::quit, Qt::QueuedConnection);
+        notice.start();
+        return app.exec();
+    }
 
     Singletons singletons(ModuleCatalog::discover(QGuiApplication::platformName()));
     ModuleCatalog &catalog = singletons.catalog;
