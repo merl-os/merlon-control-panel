@@ -457,7 +457,16 @@ void Setup::leave()
 {
     if (isReal()) {
         auto call = QDBusMessage::createMethodCall(u"org.kde.Shutdown"_s, u"/Shutdown"_s, u"org.kde.Shutdown"_s, u"logout"_s);
-        QDBusConnection::sessionBus().call(call, QDBus::NoBlock);
+        // Wait for the call to be delivered before exiting: NoBlock can drop it when the process tears down.
+        const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
+        if (reply.type() == QDBusMessage::ErrorMessage) {
+            auto stop = QDBusMessage::createMethodCall(u"org.freedesktop.systemd1"_s,
+                                                       u"/org/freedesktop/systemd1"_s,
+                                                       u"org.freedesktop.systemd1.Manager"_s,
+                                                       u"StopUnit"_s);
+            stop << u"graphical-session.target"_s << u"fail"_s;
+            QDBusConnection::sessionBus().call(stop, QDBus::Block, 5000);
+        }
     }
     QCoreApplication::exit(0);
 }
