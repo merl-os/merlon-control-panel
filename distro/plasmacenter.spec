@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        26%{?dist}
+Release:        27%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -313,6 +313,9 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
+* Fri Jan 01 2027 Merlon - 0.1.0-27
+- Pin Security, Task Manager and Media Player in the Start menu, in place of System Monitor
+
 * Thu Dec 31 2026 Merlon - 0.1.0-26
 - Signing out, restarting and shutting down show the applications that do not let it, to save, close or end each one
 
