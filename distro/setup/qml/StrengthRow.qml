@@ -9,39 +9,24 @@ Item {
 
     property string text
     property string icon
+    /** Already part of the system image (not something being turned on now). */
+    property bool builtIn: false
     property bool ready: false
-    /** It is the one that is being told about. */
+    /** It is the one that is being turned on now. */
     property bool now: false
     /** Nothing more is going to be done: what is not ready stays that way. */
     property bool over: false
 
     implicitHeight: 38
     Accessible.role: Accessible.ListItem
-    Accessible.name: ready ? i18nc("@info:status", "%1: working", text)
+    Accessible.name: builtIn ? i18nc("@info:status", "%1: included", text)
+        : ready ? i18nc("@info:status", "%1: working", text)
         : over ? i18nc("@info:status", "%1: left for later", text)
         : i18nc("@info:status", "%1: being turned on", text)
-
-    onVisibleChanged: {
-        if (visible) {
-            entering.restart();
-        }
-    }
-    Component.onCompleted: {
-        if (visible) {
-            entering.restart();
-        }
-    }
-
-    ParallelAnimation {
-        id: entering
-        NumberAnimation { target: content; property: "opacity"; from: 0; to: 1; duration: Look.slide * 1.4 }
-        NumberAnimation { target: shift; property: "x"; from: 28; to: 0; duration: Look.slide * 1.8; easing.type: Easing.OutCubic }
-    }
 
     Item {
         id: content
         anchors.fill: parent
-        transform: Translate { id: shift }
 
         Rectangle {
             anchors.fill: parent
@@ -70,14 +55,21 @@ Item {
                 Accessible.ignored: true
             }
             Words {
-                visible: row.over && !row.ready
+                visible: row.builtIn
+                text: i18nc("@info:status", "Included")
+                small: true
+                dim: true
+                Accessible.ignored: true
+            }
+            Words {
+                visible: !row.builtIn && row.over && !row.ready
                 text: i18nc("@info:status", "For later")
                 small: true
                 dim: true
                 Accessible.ignored: true
             }
             Item {
-                visible: row.ready || !row.over
+                visible: !row.builtIn && (row.ready || !row.over)
                 implicitWidth: 22
                 implicitHeight: 22
 

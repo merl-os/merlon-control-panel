@@ -325,12 +325,16 @@ void SetupTest::theWaitTellsWhatProtects()
     m_setup->setProperty("protection",
                          QVariantMap{{u"dns"_s, u"filtered"_s}, {u"vpn"_s, u"warp"_s}, {u"terms"_s, false}, {u"audit"_s, true}, {u"sensor"_s, true}});
     m_setup->setHelper(
-        {u"/bin/sh"_s, u"-c"_s, u"cat >/dev/null; echo '{\"step\":\"protection\"}'; sleep 1; echo '{\"on\":\"dns\"}'; echo '{\"on\":\"audit\"}'"_s});
+        {u"/bin/sh"_s, u"-c"_s, u"cat >/dev/null; echo '{\"step\":\"protection\"}'; sleep 0.4; echo '{\"on\":\"dns\"}'; sleep 0.6; echo '{\"on\":\"audit\"}'"_s});
     open(u"look"_s);
     m_setup->apply();
-    QTRY_VERIFY(item(u"strength-"_s + (m_setup->builtIn() + QStringList{u"dns"_s}).constFirst()));
+    // Chosen rows are visible immediately (no fake delayed reveal), and DNS turns ready mid-run.
+    QTRY_VERIFY(item(u"strength-dns"_s));
+    QTRY_VERIFY(item(u"strength-sensor"_s));
+    QVERIFY(!item(u"strength-dns"_s)->property("ready").toBool());
     QVERIFY(!item(u"start"_s));
-    // The end does not wait for the rest to be told.
+    QTRY_VERIFY_WITH_TIMEOUT(item(u"strength-dns"_s)->property("ready").toBool(), 2000);
+    // The end does not wait for anything extra.
     QTRY_COMPARE_WITH_TIMEOUT(m_setup->state(), u"done"_s, 3000);
     QTRY_VERIFY(item(u"start"_s));
     QTRY_VERIFY(item(u"strength-sensor"_s));

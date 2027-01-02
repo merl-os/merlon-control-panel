@@ -3,6 +3,7 @@
 #include "username.h"
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -55,6 +56,27 @@ public:
     /** Never as administrator: its folder is its own, with whatever links it may have. */
     Ran run(const QStringList &command, const QByteArray &input = {}, int seconds = s_soon) const
     {
+        return m_host.run(wrapped(command), input, seconds);
+    }
+    Ran runStreaming(const QStringList &command,
+                     const QByteArray &input,
+                     int seconds,
+                     const std::function<void(const QByteArray &)> &onLine) const
+    {
+        const QStringList full = wrapped(command);
+        if (m_host.runStreaming) {
+            return m_host.runStreaming(full, input, seconds, onLine);
+        }
+        const Ran ran = m_host.run(full, input, seconds);
+        for (const QByteArray &line : ran.out.split('\n')) {
+            if (!line.trimmed().isEmpty()) {
+                onLine(line);
+            }
+        }
+        return ran;
+    }
+    QStringList wrapped(const QStringList &command) const
+    {
         const QStringList clean{
             u"runuser"_s,
             u"-u"_s,
@@ -69,7 +91,7 @@ public:
             u"LOGNAME="_s + m_name,
             u"SHELL=/bin/bash"_s,
         };
-        return m_host.run(clean + command, input, seconds);
+        return clean + command;
     }
     bool config(const QString &file, const QStringList &groups, const QString &key, const QString &value) const
     {
@@ -227,7 +249,7 @@ bool setLook(const Account &account, const QJsonObject &request, const Host &hos
 /** With aegisctl and in the name of the new account, so that it remembers what was chosen. */
 bool protect(const Account &account, const QJsonObject &chosen, const Host &host)
 {
-    QStringList command{u"aegisctl"_s, u"setup"_s, u"--finish"_s, u"--pkexec"_s, u"--json"_s};
+    QStringList command{u"aegisctl"_s, u"setup"_s, u"--finish"_s, u"--pkexec"_s, u"--stream"_s};
     if (const QString dns = chosen[u"dns"_s].toString(); !dns.isEmpty()) {
         command << u"--dns"_s << dns;
     }
@@ -262,14 +284,26 @@ polkit.addRule(function (action, subject) {
     account.run({u"sh"_s,
                  u"-c"_s,
                  u"for i in 1 2 3 4 5 6 7 8 9 10; do pkcheck --action-id io.github.catunlock.aegis.setup --process $$ && exit 0; sleep 0.5; done; exit 1"_s});
-    const Ran ran = account.run(command, {}, s_download);
-    QFile::remove(file);
-    // One that fails does not stop the others.
-    const QJsonArray results = QJsonDocument::fromJson(ran.out).array();
-    for (const QJsonValue &result : results) {
+    const auto report = [&](const QJsonObject &result) {
         const QString part = result[u"part"_s].toString();
-        if (result[u"error"_s].isNull() && (part != u"firewall" || chosen[u"firewall"_s].toBool())) {
+        if (!part.isEmpty() && result[u"error"_s].isNull() && (part != u"firewall" || chosen[u"firewall"_s].toBool())) {
             host.say({{u"on"_s, part}});
+        }
+    };
+    bool streamed = false;
+    const Ran ran = account.runStreaming(command, {}, s_download, [&](const QByteArray &line) {
+        const QJsonDocument doc = QJsonDocument::fromJson(line.trimmed());
+        if (doc.isObject()) {
+            streamed = true;
+            report(doc.object());
+        }
+    });
+    QFile::remove(file);
+    // Fallback if aegisctl returned a JSON array instead of NDJSON lines.
+    if (!streamed) {
+        const QJsonArray results = QJsonDocument::fromJson(ran.out).array();
+        for (const QJsonValue &result : results) {
+            report(result.toObject());
         }
     }
     if (!ran.ok()) {
@@ -378,7 +412,7 @@ int run(const QJsonObject &request, const Host &host)
 Host thisComputer()
 {
     Host host;
-    host.run = [](const QStringList &command, const QByteArray &input, int seconds) {
+    const auto exec = [](const QStringList &command, const QByteArray &input, int seconds, const std::function<void(const QByteArray &)> &onLine) {
         QProcess process;
         process.setWorkingDirectory(u"/"_s);
         process.start(command.first(), command.mid(1));
@@ -389,17 +423,57 @@ Host thisComputer()
         }
         process.write(input);
         process.closeWriteChannel();
-        if (!process.waitForFinished(seconds * 1000)) {
-            process.kill();
-            process.waitForFinished();
-            ran.error = process.errorString();
-            return ran;
+        QByteArray pending;
+        QByteArray errBuf;
+        const auto flushLines = [&](bool all) {
+            while (true) {
+                const qsizetype nl = pending.indexOf('\n');
+                if (nl < 0) {
+                    break;
+                }
+                const QByteArray line = pending.left(nl);
+                pending.remove(0, nl + 1);
+                if (onLine && !line.trimmed().isEmpty()) {
+                    onLine(line);
+                }
+            }
+            if (all && onLine && !pending.trimmed().isEmpty()) {
+                onLine(pending);
+                pending.clear();
+            }
+        };
+        QElapsedTimer elapsed;
+        elapsed.start();
+        const qint64 limitMs = qint64(seconds) * 1000;
+        while (process.state() != QProcess::NotRunning) {
+            const qint64 left = limitMs - elapsed.elapsed();
+            if (left <= 0) {
+                process.kill();
+                process.waitForFinished();
+                ran.error = process.errorString();
+                return ran;
+            }
+            if (process.waitForReadyRead(int(std::min<qint64>(left, 500)))) {
+                const QByteArray chunk = process.readAllStandardOutput();
+                ran.out.append(chunk);
+                pending.append(chunk);
+                flushLines(false);
+            }
+            errBuf.append(process.readAllStandardError());
         }
+        const QByteArray tail = process.readAllStandardOutput();
+        ran.out.append(tail);
+        pending.append(tail);
+        flushLines(true);
+        errBuf.append(process.readAllStandardError());
         ran.code = process.exitStatus() == QProcess::NormalExit ? process.exitCode() : -1;
-        ran.out = process.readAllStandardOutput();
-        ran.error = QString::fromLocal8Bit(process.readAllStandardError()).trimmed();
+        ran.error = QString::fromLocal8Bit(errBuf).trimmed();
         return ran;
     };
+    host.run = [exec](const QStringList &command, const QByteArray &input, int seconds) {
+        return exec(command, input, seconds, {});
+    };
+    host.runStreaming = exec;
     host.person = [](const QString &user) -> std::optional<Person> {
         const passwd *found = getpwnam(user.toUtf8().constData());
         return found ? std::optional(Person{found->pw_uid, QString::fromLocal8Bit(found->pw_dir)}) : std::nullopt;

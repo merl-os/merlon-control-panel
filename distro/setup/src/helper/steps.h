@@ -39,6 +39,8 @@ struct Host {
     QString root;
     /** Runs a program and waits for it: with what goes in and, at most, for how many seconds. */
     std::function<Ran(const QStringList &command, const QByteArray &input, int seconds)> run;
+    /** Optional streaming runner: calls onLine for each stdout line as soon as it arrives. */
+    std::function<Ran(const QStringList &command, const QByteArray &input, int seconds, const std::function<void(const QByteArray &)> &onLine)> runStreaming;
     std::function<std::optional<Person>(const QString &user)> person;
     /** Whether somebody can already sign in. */
     std::function<bool()> hasPeople;

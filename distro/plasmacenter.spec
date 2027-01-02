@@ -13,7 +13,7 @@
 
 Name:           plasmacenter
 Version:        %{app_version}
-Release:        28%{?dist}
+Release:        29%{?dist}
 Summary:        Settings application for Plasma
 
 License:        %{project_license} AND MIT
@@ -313,6 +313,9 @@ fi || :
 %systemd_postun_with_restart plasmacenter-sharing.service
 
 %changelog
+* Sat Jan 02 2027 Merlon - 0.1.0-29
+- First boot assistant: stream real per-protection progress from aegisctl instead of revealing built-in rows on a fixed timer
+
 * Fri Jan 01 2027 Merlon - 0.1.0-28
 - First boot assistant: do not start plasmashell or ksplash in the plasma-setup session so its empty top "Add Widgets" panel never shows, and wait for the logout D-Bus call before exiting
 
