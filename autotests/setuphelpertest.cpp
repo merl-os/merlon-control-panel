@@ -146,7 +146,7 @@ void SetupHelperTest::everything()
         }
         QVERIFY2(!line.contains(u"a:b c"_s), "The password can be seen in the list of processes");
     }
-    QVERIFY(command(u"aegisctl setup"_s).endsWith(u"aegisctl setup --finish --pkexec --json --dns filtered --firewall on --audit --tetragon"_s));
+    QVERIFY(command(u"aegisctl setup"_s).endsWith(u"aegisctl setup --finish --pkexec --stream --dns filtered --firewall on --audit --tetragon"_s));
     QVERIFY(m_authorized);
     QVERIFY(!QFile::exists(path(u"/etc/polkit-1/rules.d/00-merlos-setup-protection.rules"_s)));
 
@@ -253,9 +253,9 @@ void SetupHelperTest::theRestCanFail()
 
 void SetupHelperTest::whatWorksIsTold()
 {
-    // As aegisctl writes it: one that fails does not stop the others.
-    m_results = R"([{"part": "dns", "error": null}, {"part": "audit", "error": null}, {"part": "sensor", "error": "no internet"},
-                    {"part": "firewall", "error": null}])";
+    // As aegisctl --stream writes it (one JSON line per finished protection): one that fails does not stop the others.
+    m_results = "{\"part\": \"dns\", \"error\": null}\n{\"part\": \"audit\", \"error\": null}\n{\"part\": \"sensor\", \"error\": \"no internet\"}\n"
+                "{\"part\": \"firewall\", \"error\": null}\n";
     const auto told = [this](const QString &what) {
         QStringList all;
         for (const QJsonObject &one : std::as_const(m_said)) {
@@ -268,9 +268,14 @@ void SetupHelperTest::whatWorksIsTold()
     QCOMPARE(Steps::run(m_request, m_host), 0);
     QCOMPARE(told(u"on"_s), (QStringList{u"dns"_s, u"audit"_s, u"firewall"_s}));
     QCOMPARE(told(u"skipped"_s), QStringList{u"protection"_s});
+    // Legacy JSON array output still works too.
+    init();
+    m_results = R"([{"part": "dns", "error": null}, {"part": "firewall", "error": null}])";
+    QCOMPARE(Steps::run(m_request, m_host), 0);
+    QCOMPARE(told(u"on"_s), (QStringList{u"dns"_s, u"firewall"_s}));
     // Turning the firewall off went well too, but it does not protect anything.
     init();
-    m_results = R"([{"part": "firewall", "error": null}])";
+    m_results = "{\"part\": \"firewall\", \"error\": null}\n";
     m_request[u"protection"_s] = QJsonObject{{u"firewall"_s, false}};
     QCOMPARE(Steps::run(m_request, m_host), 0);
     QVERIFY(told(u"on"_s).isEmpty());
@@ -282,12 +287,12 @@ void SetupHelperTest::withoutProtections()
     m_request[u"protection"_s] =
         QJsonObject{{u"dns"_s, u""_s}, {u"vpn"_s, u"warp"_s}, {u"terms"_s, false}, {u"firewall"_s, false}, {u"audit"_s, false}, {u"sensor"_s, false}};
     QCOMPARE(Steps::run(m_request, m_host), 0);
-    QVERIFY(command(u"aegisctl setup"_s).endsWith(u"aegisctl setup --finish --pkexec --json --firewall off"_s));
+    QVERIFY(command(u"aegisctl setup"_s).endsWith(u"aegisctl setup --finish --pkexec --stream --firewall off"_s));
     // Without OpenSnitch there is nothing to turn off.
     init();
     m_request[u"protection"_s] = QJsonObject{{u"dns"_s, u"encrypted"_s}, {u"vpn"_s, u"warp"_s}, {u"terms"_s, true}, {u"firewall"_s, QJsonValue()}};
     QCOMPARE(Steps::run(m_request, m_host), 0);
-    QVERIFY(command(u"aegisctl setup"_s).endsWith(u"aegisctl setup --finish --pkexec --json --dns encrypted --warp --accept-warp-terms"_s));
+    QVERIFY(command(u"aegisctl setup"_s).endsWith(u"aegisctl setup --finish --pkexec --stream --dns encrypted --warp --accept-warp-terms"_s));
     init();
     m_request[u"protection"_s] = QJsonValue();
     QCOMPARE(Steps::run(m_request, m_host), 0);

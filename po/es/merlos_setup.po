@@ -598,3 +598,11 @@ msgstr "Usa solo minúsculas sin acentos, números, guiones y guiones bajos."
 msgctxt "@info"
 msgid "The system already uses that name. Choose another one."
 msgstr "El sistema ya usa ese nombre. Elige otro."
+
+msgctxt "@info:status"
+msgid "%1: included"
+msgstr "%1: incluido"
+
+msgctxt "@info:status"
+msgid "Included"
+msgstr "Incluido"

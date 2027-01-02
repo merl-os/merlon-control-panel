@@ -6,8 +6,9 @@ import org.kde.kirigami as Kirigami
 /**
  * While everything is being prepared, and how it ended. It takes the whole card.
  *
- * The wait is used to tell what protects the computer, one thing after another. It never makes it longer: when the
- * work ends, whatever had not been told yet appears at once, and it can be left.
+ * Built-in protections are shown right away as already included, and chosen protections turn ready
+ * as soon as the helper streams their completion. The left column cycles through informative cards
+ * while work is running without adding any extra wait.
  */
 Item {
     id: end
@@ -29,10 +30,11 @@ Item {
         protection: i18nc("@info", "Not all the protections could be turned on now. Security will open when you sign in, to finish it."),
     })
 
-    /** How many have been told, and which one is being told now. */
-    property int told: Math.min(1, strengths.all.length)
+    /** Which informative protection card is shown on the left while waiting. */
     property int now: 0
     readonly property var current: strengths.all[now]
+    /** Index of the first chosen protection still being turned on, or -1 if none. */
+    readonly property int activeTask: strengths.all.findIndex(one => Boolean(one.parts) && !strengths.isReady(one))
 
     onVisibleChanged: {
         if (visible) {
@@ -48,18 +50,12 @@ Item {
     Strengths {
         id: strengths
     }
+    // Cycles only the informational description on the left while work is in progress; never fakes progress ticks.
     Timer {
-        interval: end.working ? 3200 : 140
+        interval: 4000
         repeat: true
-        running: end.working ? strengths.all.length > 1 : end.done && end.told < strengths.all.length
-        onTriggered: {
-            if (end.told < strengths.all.length) {
-                end.told += 1;
-                end.now = end.told - 1;
-            } else {
-                end.now = (end.now + 1) % strengths.all.length;
-            }
-        }
+        running: end.working && strengths.all.length > 1
+        onTriggered: end.now = (end.now + 1) % strengths.all.length
     }
 
     // If there is no account there is nothing to boast about.
@@ -240,8 +236,10 @@ Item {
                 contentHeight: list.height
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                // The one being told is always in sight, also in a small screen.
-                contentY: Math.max(0, Math.min(contentHeight - height, (end.now + 1) * (rowHeight + list.spacing) - height))
+                // Keep the protection currently being turned on in sight on small screens.
+                contentY: end.activeTask >= 0
+                    ? Math.max(0, Math.min(contentHeight - height, (end.activeTask + 1) * (rowHeight + list.spacing) - height))
+                    : 0
                 // Smaller, if that way there is room for all of them.
                 readonly property real rowHeight: Math.max(28, Math.min(38, height / strengths.all.length - list.spacing))
                 Behavior on contentY {
@@ -262,11 +260,11 @@ Item {
                             objectName: "strength-" + modelData.id
                             width: list.width
                             height: flick.rowHeight
-                            visible: index < end.told
+                            builtIn: !modelData.parts
                             text: modelData.name
                             icon: modelData.icon
                             ready: strengths.isReady(modelData)
-                            now: end.working && index === end.now
+                            now: end.working && index === end.activeTask
                             over: end.done
                         }
                     }
